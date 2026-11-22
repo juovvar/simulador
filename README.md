@@ -20,6 +20,7 @@ El proyecto sigue la convención estándar de Maven:
 ```text
 SimuladorTablasVerdad/
 ├── pom.xml
+├── Dockerfile
 └── src/
     └── main/
         ├── java/
