@@ -1,0 +1,4 @@
+{
+  "name": "Truth Table Simulator",
+  "description_en": "Propositional logic evaluator with its own HTTP server, no frameworks."
+}
