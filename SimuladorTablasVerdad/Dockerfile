@@ -1,9 +1,11 @@
-# compilacion con JDK 21
-FROM maven:3.9.6-eclipse-temurin-21 AS build
+# compilacion con JDK 21 y el Maven Wrapper del repositorio (misma version de Maven que en local y en CI)
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
-COPY pom.xml .
+COPY .mvn ./.mvn
+COPY mvnw pom.xml ./
 COPY src ./src
-RUN mvn clean package -DskipTests
+# chmod por si el contexto viene de Windows sin bit de ejecucion; las pruebas corren en CI
+RUN chmod +x mvnw && ./mvnw -B package -DskipTests
 
 # ejecucion con JRE 21
 FROM eclipse-temurin:21-jre
@@ -13,7 +15,7 @@ RUN groupadd --system app && useradd --system --gid app --no-create-home --shell
 
 WORKDIR /app
 # el jar queda propiedad de root: el proceso puede leerlo pero no modificarlo
-COPY --from=build /app/target/simulador-app-1.0-SNAPSHOT-jar-with-dependencies.jar simulador-app.jar
+COPY --from=build /app/target/simulador-app.jar simulador-app.jar
 
 USER app
 
