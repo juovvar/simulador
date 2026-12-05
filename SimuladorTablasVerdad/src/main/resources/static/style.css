@@ -206,3 +206,12 @@ padding:11px 14px;white-space:nowrap;border-bottom:1px solid var(--accent)}
 .tt-steps[aria-pressed="true"] .tt-sw::after{transform:translateX(11px);background:var(--accent)}
 .tt .pill{display:inline-block;min-width:30px;padding:3px 0;border-radius:7px;font-weight:700;font-size:13px}
 .tt .pill.V{background:var(--v-bg)}.tt .pill.F{background:var(--f-bg)}
+.copyright a,
+.copyright a:visited {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.copyright a:hover {
+  color: #4da3ff;
+}
