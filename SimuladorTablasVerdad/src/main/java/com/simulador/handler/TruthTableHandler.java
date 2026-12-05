@@ -50,7 +50,7 @@ public class TruthTableHandler implements HttpHandler {
             String expression = Json.parseFlatObject(new String(body, StandardCharsets.UTF_8)).get("expresion");
 
             // Genera la tabla usando nuestro motor logico
-            HttpResponses.sendJson(exchange, 200, TableGenerator.generateJsonTable(expression));
+            HttpResponses.sendJson(exchange, 200, TruthTableJson.write(TableGenerator.generate(expression)));
         } catch (IllegalArgumentException e) {
             // Solo los errores de validacion controlados se devuelven al cliente
             HttpResponses.sendJsonError(exchange, 400, e.getMessage());

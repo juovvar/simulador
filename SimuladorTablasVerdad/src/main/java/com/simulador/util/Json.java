@@ -34,6 +34,11 @@ public final class Json {
         return sb.toString();
     }
 
+    // Cadena JSON completa: comillas + contenido escapado
+    public static String quote(String text) {
+        return "\"" + escape(text) + "\"";
+    }
+
     // Parsea estrictamente un objeto JSON plano cuyos valores son cadenas: {"clave": "valor", ...}
     public static Map<String, String> parseFlatObject(String json) {
         return new Parser(json).parseObject();
@@ -99,17 +104,24 @@ public final class Json {
                     case 'r':  sb.append('\r'); break;
                     case 't':  sb.append('\t'); break;
                     case 'u':
-                        if (pos + 4 > src.length()) throw invalid();
-                        try {
-                            sb.append((char) Integer.parseInt(src.substring(pos, pos + 4), 16));
-                        } catch (NumberFormatException e) {
-                            throw invalid();
-                        }
-                        pos += 4;
+                        sb.append(parseHex4());
                         break;
                     default: throw invalid();
                 }
             }
+        }
+
+        // Exactamente 4 digitos hexadecimales (RFC 8259); Integer.parseInt aceptaria un signo + o -
+        private char parseHex4() {
+            if (pos + 4 > src.length()) throw invalid();
+            int value = 0;
+            for (int k = 0; k < 4; k++) {
+                int digit = Character.digit(src.charAt(pos + k), 16);
+                if (digit < 0) throw invalid();
+                value = value * 16 + digit;
+            }
+            pos += 4;
+            return (char) value;
         }
 
         private void skipWhitespace() {

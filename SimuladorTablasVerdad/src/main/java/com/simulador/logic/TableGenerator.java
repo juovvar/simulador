@@ -1,179 +1,103 @@
 package com.simulador.logic;
 
-import com.simulador.util.Json;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
-import java.util.*;
+/**
+ * Calcula la tabla de verdad de una expresion. No sabe nada de HTTP ni de JSON.
+ */
+public final class TableGenerator {
 
-public class TableGenerator {
+    private TableGenerator() {
+    }
 
-    // Maximo de variables proposicionales (8 variables = 256 filas)
-    private static final int MAX_VARIABLES = 8;
+    public static TruthTable generate(String rawExpression) {
+        return generate(rawExpression, Syntax.MAX_VARIABLES);
+    }
 
-    public static String generateJsonTable(String rawExpression) {
-        // Validaciones de seguridad estrictas antes de procesar
-        Evaluator.validateStrict(rawExpression);
+    // Con las variables p-w el limite de 8 no se alcanza desde la entrada; este parametro permite probarlo
+    static TruthTable generate(String rawExpression, int maxVariables) {
+        // Validacion del alfabeto, longitud y delimitadores
+        List<Token> tokens = Lexer.tokenize(rawExpression);
 
-        // Normaliza unicamente delimitadores ([ { a ()
-        String cleanExpr = Evaluator.normalizeDelimiters(rawExpression);
-
-        // Extraccion de variables
-        List<Character> vars = Evaluator.extractVariables(cleanExpr);
+        // Variables distintas en orden alfabetico (columnas de la tabla)
+        List<Character> vars = distinctVariables(tokens);
         if (vars.isEmpty()) {
-            throw new IllegalArgumentException("La expresión debe contener al menos una variable proposicional.");
+            throw new ExpressionException("La expresión debe contener al menos una variable proposicional.");
         }
 
-        // Control de consumo de RAM (Maximo 8 variables = 256 filas)
-        if (vars.size() > MAX_VARIABLES) {
-            throw new IllegalArgumentException("El simulador admite un máximo de " + MAX_VARIABLES + " variables proposicionales.");
+        // Control de consumo de RAM (2^n filas), tambien ante llamadas directas a la API
+        if (vars.size() > maxVariables) {
+            throw new ExpressionException("La expresión tiene " + vars.size()
+                    + " variables distintas; el máximo permitido es " + maxVariables + ".");
         }
 
-        List<String> rpn = Evaluator.toRPN(cleanExpr);
+        Expr root = Parser.parse(tokens);
 
-        // Pasos intermedios: indice de columna por token RPN (-1 = variable o resultado final)
-        List<String> stepLabels = new ArrayList<>();
-        int[] stepOf = buildSteps(rpn, stepLabels);
-        int stepCount = stepLabels.size();
+        // Pasos intermedios: subexpresiones sin duplicados, en orden de evaluacion (sin variables ni la raiz)
+        List<Expr> steps = intermediateSteps(root);
 
         int numRows = 1 << vars.size();
-
-        StringBuilder json = new StringBuilder(numRows * (vars.size() + stepCount + 1) * 5 + 256);
-        json.append("{");
-        json.append("\"varCount\":").append(vars.size()).append(",");
-        json.append("\"stepCount\":").append(stepCount).append(",");
-
-        // Construye encabezados con escape JSON; el cliente los renderiza como texto, no como HTML
-        json.append("\"headers\":[");
-        for (Character var : vars) {
-            json.append("\"").append(var).append("\",");
-        }
-        for (String label : stepLabels) {
-            json.append("\"").append(Json.escape(label)).append("\",");
-        }
-        json.append("\"").append(Json.escape(rawExpression)).append("\"],");
-
-        // Construccion de filas: variables, pasos intermedios y resultado
-        json.append("\"rows\":[");
-        Map<Character, Boolean> varMap = new HashMap<>();
-        boolean[] steps = new boolean[stepCount];
+        List<TruthTable.Row> rows = new ArrayList<>(numRows);
+        Map<Character, Boolean> assignment = new HashMap<>();
         for (int i = 0; i < numRows; i++) {
-            json.append("[");
-
+            // La variable de la izquierda cambia mas despacio; el bit 0 significa V (la tabla empieza en V)
+            List<Boolean> values = new ArrayList<>(vars.size());
             for (int j = 0; j < vars.size(); j++) {
                 int shift = vars.size() - 1 - j;
-                boolean val = ((i >> shift) & 1) == 0;
-                varMap.put(vars.get(j), val);
-
-                json.append("\"").append(val ? "V" : "F").append("\",");
+                boolean value = ((i >> shift) & 1) == 0;
+                assignment.put(vars.get(j), value);
+                values.add(value);
             }
 
-            boolean result = evaluateWithSteps(rpn, varMap, stepOf, steps);
-            for (boolean step : steps) {
-                json.append("\"").append(step ? "V" : "F").append("\",");
+            List<Boolean> stepValues = new ArrayList<>(steps.size());
+            for (Expr step : steps) {
+                stepValues.add(step.evaluate(assignment));
             }
-            json.append("\"").append(result ? "V" : "F").append("\"");
-
-            json.append("]").append(i < numRows - 1 ? "," : "");
-        }
-        json.append("]}");
-
-        return json.toString();
-    }
-
-    private static boolean isVariable(String token) {
-        return token.length() == 1 && token.charAt(0) >= 'a' && token.charAt(0) <= 'z';
-    }
-
-    // Reconstruye el texto de cada subexpresion desde el RPN, sin duplicados y en orden de evaluacion
-    private static int[] buildSteps(List<String> rpn, List<String> labels) {
-        int[] stepOf = new int[rpn.size()];
-        Map<String, Integer> seen = new LinkedHashMap<>();
-        Deque<String> text = new ArrayDeque<>();
-        Deque<Boolean> binary = new ArrayDeque<>();
-        int last = rpn.size() - 1;
-
-        for (int k = 0; k < rpn.size(); k++) {
-            String token = rpn.get(k);
-            String label;
-            boolean isBinary;
-
-            if (isVariable(token)) {
-                stepOf[k] = -1;
-                text.push(token);
-                binary.push(false);
-                continue;
-            } else if (token.equals("~")) {
-                if (text.isEmpty()) throw new IllegalArgumentException("Operando faltante para ~");
-                label = "~" + wrap(text.pop(), binary.pop());
-                isBinary = false;
-            } else {
-                if (text.size() < 2) throw new IllegalArgumentException("Expresión mal formada.");
-                String b = wrap(text.pop(), binary.pop());
-                String a = wrap(text.pop(), binary.pop());
-                label = a + " " + token + " " + b;
-                isBinary = true;
-            }
-
-            text.push(label);
-            binary.push(isBinary);
-
-            // La raiz es la columna de resultado, no un paso intermedio
-            if (k == last) {
-                stepOf[k] = -1;
-            } else {
-                Integer idx = seen.get(label);
-                if (idx == null) {
-                    idx = labels.size();
-                    seen.put(label, idx);
-                    labels.add(label);
-                }
-                stepOf[k] = idx;
-            }
-        }
-        return stepOf;
-    }
-
-    private static String wrap(String label, boolean isBinary) {
-        return isBinary ? "(" + label + ")" : label;
-    }
-
-    // Evalua el RPN guardando el valor de cada paso intermedio en 'steps'
-    private static boolean evaluateWithSteps(List<String> rpn, Map<Character, Boolean> values,
-                                             int[] stepOf, boolean[] steps) {
-        Deque<Boolean> stack = new ArrayDeque<>();
-
-        for (int k = 0; k < rpn.size(); k++) {
-            String token = rpn.get(k);
-            boolean value;
-
-            if (isVariable(token)) {
-                stack.push(values.get(token.charAt(0)));
-                continue;
-            } else if (token.equals("~")) {
-                if (stack.isEmpty()) throw new IllegalArgumentException("Operando faltante para ~");
-                value = !stack.pop();
-            } else {
-                if (stack.size() < 2) throw new IllegalArgumentException("Expresión mal formada.");
-                boolean b = stack.pop();
-                boolean a = stack.pop();
-                switch (token) {
-                    case "∧": value = a && b; break;
-                    case "∨": value = a || b; break;
-                    case "Δ": value = a != b; break;
-                    case "→": value = !a || b; break;
-                    case "↔": value = a == b; break;
-                    default: throw new IllegalArgumentException("Operador desconocido: " + token);
-                }
-            }
-
-            stack.push(value);
-            if (stepOf[k] >= 0) {
-                steps[stepOf[k]] = value;
-            }
+            rows.add(new TruthTable.Row(values, stepValues, root.evaluate(assignment)));
         }
 
-        if (stack.size() != 1) {
-            throw new IllegalArgumentException("Sintaxis de expresión inválida.");
+        List<String> labels = steps.stream().map(Expr::label).toList();
+        return new TruthTable(vars, labels, rawExpression, rows);
+    }
+
+    private static List<Character> distinctVariables(List<Token> tokens) {
+        Set<Character> vars = new TreeSet<>();
+        for (Token t : tokens) {
+            if (t.kind() == Token.Kind.VARIABLE) {
+                vars.add(t.symbol());
+            }
         }
-        return stack.pop();
+        return new ArrayList<>(vars);
+    }
+
+    // Recorrido en post-orden (hijos antes que el padre): el mismo orden en que se evalua la expresion
+    static List<Expr> intermediateSteps(Expr root) {
+        Set<Expr> steps = new LinkedHashSet<>();
+        collect(root, steps);
+        steps.remove(root);
+        return List.copyOf(steps);
+    }
+
+    private static void collect(Expr e, Set<Expr> steps) {
+        switch (e) {
+            case Expr.Var v -> {
+                // Las variables ya tienen su propia columna
+            }
+            case Expr.Not(Expr operand) -> {
+                collect(operand, steps);
+                steps.add(e);
+            }
+            case Expr.Binary(Operator op, Expr left, Expr right) -> {
+                collect(left, steps);
+                collect(right, steps);
+                steps.add(e);
+            }
+        }
     }
 }
