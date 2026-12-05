@@ -34,6 +34,11 @@ public final class Json {
         return sb.toString();
     }
 
+    // Cadena JSON completa: comillas + contenido escapado
+    public static String quote(String text) {
+        return "\"" + escape(text) + "\"";
+    }
+
     // Parsea estrictamente un objeto JSON plano cuyos valores son cadenas: {"clave": "valor", ...}
     public static Map<String, String> parseFlatObject(String json) {
         return new Parser(json).parseObject();

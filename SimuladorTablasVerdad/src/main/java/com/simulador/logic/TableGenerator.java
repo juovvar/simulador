@@ -1,7 +1,5 @@
 package com.simulador.logic;
 
-import com.simulador.util.Json;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -10,12 +8,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+/**
+ * Calcula la tabla de verdad de una expresion. No sabe nada de HTTP ni de JSON.
+ */
 public final class TableGenerator {
 
     private TableGenerator() {
     }
 
-    public static String generateJsonTable(String rawExpression) {
+    public static TruthTable generate(String rawExpression) {
         // Validacion del alfabeto, longitud y delimitadores
         List<Token> tokens = Lexer.tokenize(rawExpression);
 
@@ -34,50 +35,29 @@ public final class TableGenerator {
 
         // Pasos intermedios: subexpresiones sin duplicados, en orden de evaluacion (sin variables ni la raiz)
         List<Expr> steps = intermediateSteps(root);
-        int stepCount = steps.size();
 
         int numRows = 1 << vars.size();
-
-        StringBuilder json = new StringBuilder(numRows * (vars.size() + stepCount + 1) * 5 + 256);
-        json.append("{");
-        json.append("\"varCount\":").append(vars.size()).append(",");
-        json.append("\"stepCount\":").append(stepCount).append(",");
-
-        // Construye encabezados con escape JSON; el cliente los renderiza como texto, no como HTML
-        json.append("\"headers\":[");
-        for (Character var : vars) {
-            json.append("\"").append(var).append("\",");
-        }
-        for (Expr step : steps) {
-            json.append("\"").append(Json.escape(step.label())).append("\",");
-        }
-        json.append("\"").append(Json.escape(rawExpression)).append("\"],");
-
-        // Construccion de filas: variables, pasos intermedios y resultado
-        json.append("\"rows\":[");
-        Map<Character, Boolean> varMap = new HashMap<>();
+        List<TruthTable.Row> rows = new ArrayList<>(numRows);
+        Map<Character, Boolean> assignment = new HashMap<>();
         for (int i = 0; i < numRows; i++) {
-            json.append("[");
-
             // La variable de la izquierda cambia mas despacio; el bit 0 significa V (la tabla empieza en V)
+            List<Boolean> values = new ArrayList<>(vars.size());
             for (int j = 0; j < vars.size(); j++) {
                 int shift = vars.size() - 1 - j;
-                boolean val = ((i >> shift) & 1) == 0;
-                varMap.put(vars.get(j), val);
-
-                json.append("\"").append(val ? "V" : "F").append("\",");
+                boolean value = ((i >> shift) & 1) == 0;
+                assignment.put(vars.get(j), value);
+                values.add(value);
             }
 
+            List<Boolean> stepValues = new ArrayList<>(steps.size());
             for (Expr step : steps) {
-                json.append("\"").append(step.evaluate(varMap) ? "V" : "F").append("\",");
+                stepValues.add(step.evaluate(assignment));
             }
-            json.append("\"").append(root.evaluate(varMap) ? "V" : "F").append("\"");
-
-            json.append("]").append(i < numRows - 1 ? "," : "");
+            rows.add(new TruthTable.Row(values, stepValues, root.evaluate(assignment)));
         }
-        json.append("]}");
 
-        return json.toString();
+        List<String> labels = steps.stream().map(Expr::label).toList();
+        return new TruthTable(vars, labels, rawExpression, rows);
     }
 
     private static List<Character> distinctVariables(List<Token> tokens) {
