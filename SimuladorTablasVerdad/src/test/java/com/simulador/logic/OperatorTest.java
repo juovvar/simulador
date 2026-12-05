@@ -60,10 +60,14 @@ class OperatorTest {
     }
 
     @Test
-    @DisplayName("Asociatividad actual: ~ a la derecha, binarios a la izquierda")
+    @DisplayName("Asociatividad: ~ y → a la derecha; ∧, ∨, Δ y ↔ a la izquierda")
     void associativity() {
         assertEquals(Operator.Associativity.RIGHT, Operator.NOT.associativity());
+        // CAMBIO A PROPOSITO (Fase 3A): → paso de LEFT a RIGHT
+        assertEquals(Operator.Associativity.RIGHT, Operator.IMPLIES.associativity());
         assertEquals(Operator.Associativity.LEFT, Operator.AND.associativity());
-        assertEquals(Operator.Associativity.LEFT, Operator.IMPLIES.associativity());
+        assertEquals(Operator.Associativity.LEFT, Operator.OR.associativity());
+        assertEquals(Operator.Associativity.LEFT, Operator.XOR.associativity());
+        assertEquals(Operator.Associativity.LEFT, Operator.IFF.associativity());
     }
 }

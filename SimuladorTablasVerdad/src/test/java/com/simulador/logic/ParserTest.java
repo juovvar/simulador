@@ -40,10 +40,23 @@ class ParserTest {
         assertEquals(new Not(new Not(P)), parse("~~p"));
     }
 
+    // CAMBIO A PROPOSITO (Fase 3A): antes era Binary(IMPLIES, Binary(IMPLIES, p, q), r)
     @Test
-    @DisplayName("p→q→r = (p→q)→r (asociatividad actual: izquierda)")
+    @DisplayName("p→q→r = p→(q→r): el condicional asocia a la derecha")
     void conditionalAssociativity() {
-        assertEquals(new Binary(IMPLIES, new Binary(IMPLIES, P, Q), R), parse("p→q→r"));
+        assertEquals(new Binary(IMPLIES, P, new Binary(IMPLIES, Q, R)), parse("p→q→r"));
+    }
+
+    @Test
+    @DisplayName("p∧q∧r = (p∧q)∧r: los demas binarios siguen asociando a la izquierda")
+    void conjunctionStaysLeftAssociative() {
+        assertEquals(new Binary(AND, new Binary(AND, P, Q), R), parse("p∧q∧r"));
+    }
+
+    @Test
+    @DisplayName("p→q↔r = (p→q)↔r: la precedencia no cambia")
+    void precedenceStillAppliesWithRightAssociativity() {
+        assertEquals(new Binary(Operator.IFF, new Binary(IMPLIES, P, Q), R), parse("p→q↔r"));
     }
 
     @Test

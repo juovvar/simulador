@@ -12,7 +12,8 @@ public enum Operator {
     AND('∧', 5, Associativity.LEFT, false),
     OR('∨', 4, Associativity.LEFT, false),
     XOR('Δ', 3, Associativity.LEFT, false),
-    IMPLIES('→', 2, Associativity.LEFT, false),
+    // A la derecha, como es habitual en logica: p→q→r = p→(q→r)
+    IMPLIES('→', 2, Associativity.RIGHT, false),
     IFF('↔', 1, Associativity.LEFT, false);
 
     public enum Associativity { LEFT, RIGHT }
