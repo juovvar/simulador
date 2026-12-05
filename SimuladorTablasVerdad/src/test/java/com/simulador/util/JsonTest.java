@@ -68,9 +68,22 @@ class JsonTest {
         }
     }
 
+    // CAMBIO A PROPOSITO (Fase 3B): antes un escape con signo se aceptaba (\\u+041 se leia como 'A')
     @Test
-    @DisplayName("Rareza actual: un escape unicode con signo (\\u+041) se acepta como 'A'")
-    void acceptsSignedUnicodeEscape() {
-        assertEquals("A", Json.parseFlatObject("{\"k\":\"\\u+041\"}").get("k"));
+    @DisplayName("Escapes unicode con signo o digitos no hexadecimales se rechazan")
+    void rejectsMalformedUnicodeEscapes() {
+        for (String escape : new String[]{"\\u+041", "\\u-001", "\\u00g1", "\\u12"}) {
+            String body = "{\"k\":\"" + escape + "\"}";
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                    () -> Json.parseFlatObject(body), body);
+            assertEquals(INVALID, e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("Escapes unicode validos, en mayusculas o minusculas, se siguen aceptando")
+    void acceptsValidUnicodeEscapes() {
+        assertEquals("∧A", Json.parseFlatObject("{\"k\":\"\\u2227\\u0041\"}").get("k"));
+        assertEquals("ÿ", Json.parseFlatObject("{\"k\":\"\\u00FF\"}").get("k"));
     }
 }
