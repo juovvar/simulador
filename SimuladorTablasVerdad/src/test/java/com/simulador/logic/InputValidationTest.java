@@ -15,47 +15,52 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 /**
- * Caracterizacion de los mensajes de error actuales. El texto llega tal cual al usuario (HTTP 400),
- * asi que forma parte del contrato.
+ * Mensajes de error. El texto llega tal cual al usuario (HTTP 400), asi que forma parte del contrato.
+ *
+ * CAMBIO A PROPOSITO (Fase 3B): los mensajes genericos ("Entrada no válida…", "Delimitadores desbalanceados.",
+ * "Expresión mal formada: …") pasaron a indicar el caracter o token que fallo y su posicion (desde 1).
+ * Las entradas de prueba son las mismas de la Fase 1; solo cambia el mensaje esperado.
  */
 class InputValidationTest {
 
     private static final String EMPTY = "La expresión no puede estar vacía.";
-    private static final String INVALID = "Entrada no válida. Solo se permiten los símbolos del teclado virtual.";
-    private static final String UNBALANCED = "Delimitadores desbalanceados.";
 
     static Stream<Arguments> invalidExpressions() {
         return Stream.of(
-                // Vacia o solo espacios ASCII
+                // Vacia o solo espacios ASCII: se mantiene el mensaje (decision confirmada)
                 arguments("", EMPTY),
                 arguments("   ", EMPTY),
                 // Espacios y simbolos que los botones no producen (sin alias)
-                arguments("p ∧ q", INVALID),
-                arguments("P∧Q", INVALID),
-                arguments("p⊕q", INVALID),
-                arguments("¬p", INVALID),
-                arguments("p->q", INVALID),
-                // Espacio Unicode (em space): trim() no lo elimina, asi que no cuenta como "vacia"
-                arguments(" ", INVALID),
-                // El regex se evalua antes que los delimitadores
-                arguments("]p ", INVALID),
+                arguments("p ∧ q", "Carácter no permitido ' ' en la posición 2."),
+                arguments("P∧Q", "Carácter no permitido 'P' en la posición 1."),
+                arguments("p⊕q", "Carácter no permitido '⊕' en la posición 2."),
+                arguments("¬p", "Carácter no permitido '¬' en la posición 1."),
+                arguments("p->q", "Carácter no permitido '-' en la posición 2."),
+                // Caracteres invisibles se muestran por su codigo
+                arguments(" ", "Carácter no permitido U+2003 en la posición 1."),
+                arguments("p\nq", "Carácter no permitido U+000A en la posición 2."),
+                // Un caracter de dos char (emoji) se muestra completo
+                arguments("p∧😀", "Carácter no permitido '😀' en la posición 3."),
+                // Los caracteres se validan antes que los delimitadores
+                arguments("]p ", "Carácter no permitido ' ' en la posición 3."),
                 // Delimitadores
-                arguments("(p∨q", UNBALANCED),
-                arguments("(p]", UNBALANCED),
-                arguments("p)", UNBALANCED),
+                arguments("(p∨q", "Delimitador '(' en la posición 1 sin cerrar."),
+                arguments("(p]", "Delimitador ']' en la posición 3 no corresponde con '(' de la posición 1."),
+                arguments("p)", "Delimitador ')' en la posición 2 sin apertura."),
                 // Gramatica
-                arguments("p∧", "Expresión mal formada: la expresión termina sin operando."),
-                arguments("pq", "Expresión mal formada: falta un conectivo antes de 'q' (posición 2)."),
-                arguments("∧p", "Expresión mal formada: falta un operando antes de '∧' (posición 1)."),
-                arguments("(p∧)", "Expresión mal formada: falta un operando antes de ')' (posición 4)."),
-                // Sin variables: se detecta antes que la gramatica
+                arguments("p∧", "La expresión termina sin operando después de '∧' en la posición 2."),
+                arguments("pq", "Falta un conectivo antes de 'q' en la posición 2."),
+                arguments("∧p", "Falta un operando antes de '∧' en la posición 1."),
+                arguments("(p∧)", "Falta un operando antes de ')' en la posición 4."),
+                arguments("p[q]", "Falta un conectivo antes de '[' en la posición 2."),
+                // Sin variables: se detecta antes que la gramatica (sin cambios)
                 arguments("()", "La expresión debe contener al menos una variable proposicional.")
         );
     }
 
     @ParameterizedTest(name = "[{index}] \"{0}\" -> {1}")
     @MethodSource("invalidExpressions")
-    void rejectsWithCurrentMessage(String expression, String expectedMessage) {
+    void rejectsWithMessage(String expression, String expectedMessage) {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> json(expression));
         assertEquals(expectedMessage, e.getMessage());
     }

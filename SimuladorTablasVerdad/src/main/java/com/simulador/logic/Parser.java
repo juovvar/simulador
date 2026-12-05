@@ -10,6 +10,9 @@ import java.util.List;
  */
 public final class Parser {
 
+    // Defensivo: el Lexer ya valida los delimitadores, asi que con su salida esto no deberia ocurrir
+    private static final String UNBALANCED = "Delimitadores desbalanceados.";
+
     private Parser() {
     }
 
@@ -24,8 +27,8 @@ public final class Parser {
                     || (t.kind() == Token.Kind.OPERATOR && t.operator().isUnary());
             if (expectOperand != isOperandStart) {
                 throw new ExpressionException(expectOperand
-                        ? "Expresión mal formada: falta un operando antes de '" + display(t) + "' (posición " + t.position() + ")."
-                        : "Expresión mal formada: falta un conectivo antes de '" + display(t) + "' (posición " + t.position() + ").",
+                        ? "Falta un operando antes de '" + t.symbol() + "' en la posición " + t.position() + "."
+                        : "Falta un conectivo antes de '" + t.symbol() + "' en la posición " + t.position() + ".",
                         t.position());
             }
 
@@ -40,7 +43,7 @@ public final class Parser {
                         reduce(operators.pop(), operands);
                     }
                     if (operators.isEmpty()) {
-                        throw new ExpressionException(Lexer.UNBALANCED, t.position());
+                        throw new ExpressionException(UNBALANCED, t.position());
                     }
                     operators.pop();
                 }
@@ -58,14 +61,18 @@ public final class Parser {
         }
 
         if (expectOperand) {
-            throw new ExpressionException("Expresión mal formada: la expresión termina sin operando.",
-                    tokens.isEmpty() ? 0 : tokens.get(tokens.size() - 1).position());
+            if (tokens.isEmpty()) {
+                throw new ExpressionException("La expresión termina sin operando.");
+            }
+            Token last = tokens.get(tokens.size() - 1);
+            throw new ExpressionException("La expresión termina sin operando después de '" + last.symbol()
+                    + "' en la posición " + last.position() + ".", last.position());
         }
 
         while (!operators.isEmpty()) {
             Token top = operators.pop();
             if (top.kind() == Token.Kind.OPEN) {
-                throw new ExpressionException(Lexer.UNBALANCED, top.position());
+                throw new ExpressionException(UNBALANCED, top.position());
             }
             reduce(top, operands);
         }
@@ -99,14 +106,5 @@ public final class Parser {
             throw new ExpressionException("Expresión mal formada.", operatorToken.position());
         }
         return operands.pop();
-    }
-
-    // Igual que el parser anterior, los mensajes muestran los delimitadores normalizados a ( )
-    private static char display(Token t) {
-        return switch (t.kind()) {
-            case OPEN -> '(';
-            case CLOSE -> ')';
-            default -> t.symbol();
-        };
     }
 }

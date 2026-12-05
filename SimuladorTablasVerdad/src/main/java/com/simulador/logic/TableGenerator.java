@@ -17,6 +17,11 @@ public final class TableGenerator {
     }
 
     public static TruthTable generate(String rawExpression) {
+        return generate(rawExpression, Syntax.MAX_VARIABLES);
+    }
+
+    // Con las variables p-w el limite de 8 no se alcanza desde la entrada; este parametro permite probarlo
+    static TruthTable generate(String rawExpression, int maxVariables) {
         // Validacion del alfabeto, longitud y delimitadores
         List<Token> tokens = Lexer.tokenize(rawExpression);
 
@@ -26,9 +31,10 @@ public final class TableGenerator {
             throw new ExpressionException("La expresión debe contener al menos una variable proposicional.");
         }
 
-        // Control de consumo de RAM (2^n filas)
-        if (vars.size() > Syntax.MAX_VARIABLES) {
-            throw new ExpressionException("El simulador admite un máximo de " + Syntax.MAX_VARIABLES + " variables proposicionales.");
+        // Control de consumo de RAM (2^n filas), tambien ante llamadas directas a la API
+        if (vars.size() > maxVariables) {
+            throw new ExpressionException("La expresión tiene " + vars.size()
+                    + " variables distintas; el máximo permitido es " + maxVariables + ".");
         }
 
         Expr root = Parser.parse(tokens);

@@ -70,16 +70,18 @@ class ParserTest {
     void missingConnective() {
         ExpressionException e = assertThrows(ExpressionException.class, () -> parse("pq"));
 
-        assertEquals("Expresión mal formada: falta un conectivo antes de 'q' (posición 2).", e.getMessage());
+        // CAMBIO A PROPOSITO (Fase 3B): antes "Expresión mal formada: falta un conectivo antes de 'q' (posición 2)."
+        assertEquals("Falta un conectivo antes de 'q' en la posición 2.", e.getMessage());
         assertEquals(2, e.position());
     }
 
     @Test
-    @DisplayName("p[q]: el mensaje muestra el delimitador normalizado '(' (comportamiento actual)")
-    void messageShowsNormalizedDelimiter() {
+    @DisplayName("p[q]: el mensaje muestra el delimitador original '['")
+    void messageShowsOriginalDelimiter() {
         ExpressionException e = assertThrows(ExpressionException.class, () -> parse("p[q]"));
 
-        assertEquals("Expresión mal formada: falta un conectivo antes de '(' (posición 2).", e.getMessage());
+        // CAMBIO A PROPOSITO (Fase 3B): antes se mostraba el delimitador normalizado '('
+        assertEquals("Falta un conectivo antes de '[' en la posición 2.", e.getMessage());
     }
 
     @Test
@@ -87,6 +89,8 @@ class ParserTest {
     void endsWithoutOperand() {
         ExpressionException e = assertThrows(ExpressionException.class, () -> parse("p∧"));
 
-        assertEquals("Expresión mal formada: la expresión termina sin operando.", e.getMessage());
+        // CAMBIO A PROPOSITO (Fase 3B): antes "Expresión mal formada: la expresión termina sin operando."
+        assertEquals("La expresión termina sin operando después de '∧' en la posición 2.", e.getMessage());
+        assertEquals(2, e.position());
     }
 }

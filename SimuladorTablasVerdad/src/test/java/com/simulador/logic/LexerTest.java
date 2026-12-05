@@ -30,7 +30,8 @@ class LexerTest {
         ExpressionException e = assertThrows(ExpressionException.class, () -> Lexer.tokenize("p∧ q"));
 
         assertEquals(3, e.position());
-        assertEquals(Lexer.INVALID, e.getMessage());
+        // CAMBIO A PROPOSITO (Fase 3B): antes "Entrada no válida. Solo se permiten los símbolos del teclado virtual."
+        assertEquals("Carácter no permitido ' ' en la posición 3.", e.getMessage());
     }
 
     @Test
@@ -38,7 +39,8 @@ class LexerTest {
     void mismatchedDelimiter() {
         ExpressionException e = assertThrows(ExpressionException.class, () -> Lexer.tokenize("(p]"));
 
-        assertEquals(Lexer.UNBALANCED, e.getMessage());
+        // CAMBIO A PROPOSITO (Fase 3B): antes "Delimitadores desbalanceados."
+        assertEquals("Delimitador ']' en la posición 3 no corresponde con '(' de la posición 1.", e.getMessage());
         assertEquals(3, e.position());
     }
 
@@ -47,7 +49,8 @@ class LexerTest {
     void unclosedDelimiter() {
         ExpressionException e = assertThrows(ExpressionException.class, () -> Lexer.tokenize("(p"));
 
-        assertEquals(Lexer.UNBALANCED, e.getMessage());
+        // CAMBIO A PROPOSITO (Fase 3B): antes "Delimitadores desbalanceados."
+        assertEquals("Delimitador '(' en la posición 1 sin cerrar.", e.getMessage());
         assertEquals(1, e.position());
     }
 
@@ -56,7 +59,34 @@ class LexerTest {
     void charactersBeforeDelimiters() {
         ExpressionException e = assertThrows(ExpressionException.class, () -> Lexer.tokenize("]p "));
 
-        assertEquals(Lexer.INVALID, e.getMessage());
+        assertEquals("Carácter no permitido ' ' en la posición 3.", e.getMessage());
+        assertEquals(3, e.position());
+    }
+
+    @Test
+    @DisplayName(")p: cierre sin apertura, señalado en el cierre")
+    void closingWithoutOpening() {
+        ExpressionException e = assertThrows(ExpressionException.class, () -> Lexer.tokenize(")p"));
+
+        assertEquals("Delimitador ')' en la posición 1 sin apertura.", e.getMessage());
+        assertEquals(1, e.position());
+    }
+
+    @Test
+    @DisplayName("([p]: el '[' cierra bien; se señala el '(' que quedo sin cerrar")
+    void reportsInnermostUnclosed() {
+        ExpressionException e = assertThrows(ExpressionException.class, () -> Lexer.tokenize("([p]"));
+
+        assertEquals("Delimitador '(' en la posición 1 sin cerrar.", e.getMessage());
+    }
+
+    @Test
+    @DisplayName("Letra fuera de p-w: mensaje especifico con la lista de variables permitidas")
+    void variableOutsideRange() {
+        ExpressionException e = assertThrows(ExpressionException.class, () -> Lexer.tokenize("p∧a"));
+
+        assertEquals("Variable no permitida 'a' en la posición 3. Variables permitidas: p, q, r, s, t, u, v, w.",
+                e.getMessage());
         assertEquals(3, e.position());
     }
 

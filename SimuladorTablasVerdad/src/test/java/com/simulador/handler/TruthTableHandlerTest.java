@@ -66,13 +66,23 @@ class TruthTableHandlerTest {
     }
 
     @Test
-    @DisplayName("Expresion con espacios: 400 con el mensaje de validacion")
+    @DisplayName("Expresion con espacios: 400 indicando el caracter y su posicion")
     void expressionWithSpaces() throws Exception {
         HttpResponse<String> response = postJson("{\"expresion\":\"p ∧ q\"}");
 
         assertEquals(400, response.statusCode());
-        assertEquals("{\"error\": \"Entrada no válida. Solo se permiten los símbolos del teclado virtual.\"}",
-                response.body());
+        // CAMBIO A PROPOSITO (Fase 3B): antes "Entrada no válida. Solo se permiten los símbolos del teclado virtual."
+        assertEquals("{\"error\": \"Carácter no permitido ' ' en la posición 2.\"}", response.body());
+    }
+
+    @Test
+    @DisplayName("Variable fuera de p-w por llamada directa a la API: 400")
+    void variableOutsideKeypad() throws Exception {
+        HttpResponse<String> response = postJson("{\"expresion\":\"a∧b\"}");
+
+        assertEquals(400, response.statusCode());
+        assertEquals("{\"error\": \"Variable no permitida 'a' en la posición 1. "
+                + "Variables permitidas: p, q, r, s, t, u, v, w.\"}", response.body());
     }
 
     @Test
