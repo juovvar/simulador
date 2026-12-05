@@ -6,7 +6,7 @@
 
     <groupId>com.simulador.app</groupId>
     <artifactId>simulador-app</artifactId>
-    <version>2.0.0-SNAPSHOT</version>
+    <version>2.0.0</version>
 
     <properties>
         <!-- release (y no source/target) tambien impide usar APIs de un JDK mas nuevo -->
