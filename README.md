@@ -4,6 +4,8 @@
 
 Aplicación web de un simulador de tablas de verdad. El proyecto está desarrollado en **Java puro** utilizando el servidor HTTP embebido nativo del JDK y una interfaz ligera maquetada con **HTML5, CSS3 vanilla y JavaScript (ES6+)**. No tiene dependencias en tiempo de ejecución.
 
+Demo en vivo: https://simulador-445j.onrender.com/
+
 ---
 
 ## Tecnologías Utilizadas
