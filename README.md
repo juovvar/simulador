@@ -183,3 +183,15 @@ SimuladorTablasVerdad/
 ## Historial de cambios
 
 Ver [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## Licencia
+
+Copyright (C) 2026 Juan José Oviedo Varona
+
+Desde la versión 3.0.0, este proyecto se distribuye bajo la licencia [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
+
+Las versiones anteriores (hasta la 2.0.0) y la rama [`java`](https://github.com/juovvar/simulador/tree/java) siguen bajo la licencia MIT.
+
+¿Necesitas usar este proyecto sin las obligaciones de la AGPL-3.0? Hay una licencia comercial disponible: escríbeme a juovvar@gmail.com
