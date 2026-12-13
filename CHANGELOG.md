@@ -6,11 +6,29 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [No publicado]
 
+### Cambiado (incompatible)
+- El simulador pasa a ser un **sitio 100 % estático**: la expresión se evalúa en el navegador con JavaScript (módulos ES), con el mismo comportamiento, los mismos mensajes de error y las mismas posiciones que la versión Java. Ya no existe la API `POST /api/evaluar`.
+- **Variables:** se acepta cualquier letra de la `a` a la `z` excepto la `v` (antes solo `p`–`w`), con un máximo de 8 distintas. El error de una variable no permitida ahora dice `Variables permitidas: a–z excepto v.`
+- **Nuevas reglas de entrada:** los espacios se ignoran, las mayúsculas se convierten en minúsculas y los sinónimos se convierten en símbolos mientras se escribe (`!` `¬` → `~`; `&` `^` → `∧`; `|` `v` `V` → `∨`; `->` `=>` → `→`; `<->` `<=>` → `↔`). La `v` ya no es una variable: es la disyunción `∨`.
+- El límite de 50 caracteres se mide sobre la expresión ya convertida.
+
 ### Cambiado
 - La licencia del proyecto pasa de MIT a **AGPL-3.0**. Las versiones hasta la 2.0.0 y la rama `java` siguen bajo MIT.
+- Los **pasos intermedios** se muestran por defecto; el interruptor de la cabecera los oculta.
+- El frontend se mueve de `SimuladorTablasVerdad/src/main/resources/static/` a `site/`.
+
+### Agregado
+- El campo de la expresión **se puede escribir y pegar** con el teclado, con conversión de sinónimos que conserva la posición del cursor.
+- Los botones del teclado insertan el símbolo **en la posición del cursor**, y el botón de retroceder borra el carácter **antes del cursor**.
+- La tecla **Enter** genera la tabla.
+- El teclado de botones usa **colores por grupo** (agrupación, conectivos y variables, estas en cursiva) y la variable `v` se reemplaza por `x`.
+- Pruebas con el ejecutor nativo de Node (`node --test`), portadas de las pruebas de lógica de Java, más pruebas de la conversión de la entrada y de la coherencia del teclado.
+- Integración continua con GitHub Actions que ejecuta las pruebas en cada push a `main` y en cada pull request.
+- Aviso de copyright y licencia AGPL-3.0 al inicio de cada archivo JavaScript.
 
 ### Eliminado
 - El backend Java de la rama `main`. Se conserva en la rama `java`, que sigue desplegada en Render.
+- Las reglas de Maven Wrapper en `.gitattributes` y las secciones de Java e IDEs en `.gitignore`.
 
 ## [2.0.0] - 2026-12-04
 
