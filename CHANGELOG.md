@@ -4,6 +4,15 @@ Todos los cambios relevantes del proyecto se documentan en este archivo.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [No publicado]
+
+### Agregado
+- Publicación del sitio en **GitHub Pages** (<https://juovvar.github.io/simulador/>): el workflow `pages.yml` ejecuta las pruebas y, solo si pasan, publica la carpeta `site/` en cada push a `main` (también se puede lanzar a mano).
+- Enlace a la versión en línea al inicio del README.
+
+### Cambiado
+- El enlace del título apunta a `./` en lugar de `/`, para que funcione con el sitio publicado en una subcarpeta (`/simulador/`).
+
 ## [3.0.0] - 2026-12-13
 
 ### Cambiado (incompatible)

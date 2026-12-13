@@ -1,0 +1,52 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Una sola publicacion a la vez; no se cancela una que ya esta en curso
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  test:
+    name: Pruebas (Node 24)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      # Sin dependencias externas: no hace falta npm install
+      - name: Ejecutar pruebas (node --test)
+        run: npm test
+
+  deploy:
+    name: Publicar en GitHub Pages
+    # Solo se publica si las pruebas pasan
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/configure-pages@v6
+
+      # Solo la carpeta del sitio: docs/, tests/ y la raiz del repositorio no se publican
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

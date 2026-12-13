@@ -4,6 +4,8 @@
 
 Simulador de tablas de verdad para lógica proposicional. Es un **sitio 100 % estático**: la expresión se evalúa en el navegador con JavaScript, sin servidor, sin cuentas y sin base de datos. No tiene dependencias externas.
 
+**Versión en línea:** <https://juovvar.github.io/simulador/>
+
 > La versión anterior (2.0.0), con un backend en **Java 21** sin frameworks, se conserva en la rama [`java`](https://github.com/juovvar/simulador/tree/java) como demo de portafolio.
 
 ---
