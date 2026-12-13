@@ -27,20 +27,25 @@ export function renderTable(container, data) {
         return i === varCount ? 'sub sub-first' : 'sub';
     });
 
+    // Los pasos intermedios se ven por defecto
     const wrapper = document.createElement('div');
-    wrapper.className = 'tt';
+    wrapper.className = 'tt show-steps';
     const box = document.createElement('div');
     box.className = 'tt-box';
     const table = document.createElement('table');
 
-    // Encabezado: la celda de indice aloja el interruptor de pasos intermedios
+    // Encabezado: la celda de indice aloja el interruptor de pasos intermedios,
+    // con espacio para un segundo control pequeño en el futuro
     const headRow = table.createTHead().insertRow();
     const idxTh = document.createElement('th');
     idxTh.className = 'idx';
     idxTh.scope = 'col';
+    const corner = document.createElement('div');
+    corner.className = 'tt-corner';
     if (stepCount > 0) {
-        idxTh.appendChild(createStepsToggle(wrapper));
+        corner.appendChild(createStepsToggle(wrapper));
     }
+    idxTh.appendChild(corner);
     headRow.appendChild(idxTh);
 
     data.headers.forEach((header, i) => {
@@ -80,14 +85,14 @@ export function renderTable(container, data) {
     container.replaceChildren(wrapper);
 }
 
-// Interruptor discreto: muestra u oculta las subexpresiones (apagado por defecto)
+// Interruptor discreto, sin texto: muestra u oculta las subexpresiones (encendido por defecto)
 function createStepsToggle(wrapper) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'tt-steps';
     btn.title = 'Pasos intermedios';
-    btn.setAttribute('aria-pressed', 'false');
-    btn.setAttribute('aria-label', 'Mostrar pasos intermedios');
+    btn.setAttribute('aria-pressed', 'true');
+    btn.setAttribute('aria-label', 'Ocultar pasos intermedios');
 
     const sw = document.createElement('span');
     sw.className = 'tt-sw';

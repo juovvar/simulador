@@ -24,29 +24,35 @@
                aria-label="Expresión lógica">
     </div>
 
-    <!-- Teclado de simbolos -->
-    <div class="Conthcc keypad-container">
-        <button class="Bt2 btn-symbol" data-symbol="(">(</button>
-        <button class="Bt2 btn-symbol" data-symbol="[">[</button>
-        <button class="Bt2 btn-symbol" data-symbol="{">{</button>
-        <button class="Bt2 btn-symbol" data-symbol="}">}</button>
-        <button class="Bt2 btn-symbol" data-symbol="]">]</button>
-        <button class="Bt2 btn-symbol" data-symbol=")">)</button>
-        <button class="Bt2 btn-symbol" data-symbol="~">~</button>
-        <button class="Bt2 btn-symbol" data-symbol="∧">∧</button>
-        <button class="Bt2 btn-symbol" data-symbol="∨">∨</button>
-        <button class="Bt2 btn-symbol" data-symbol="Δ">Δ</button>
-        <button class="Bt2 btn-symbol" data-symbol="→">→</button>
-        <button class="Bt2 btn-symbol" data-symbol="↔">↔</button>
-        <!-- Las variables deben ser aceptadas por js/logic/operators.js (isVariable); lo verifica tests/keypad-consistency.test.js -->
-        <button class="Bt2 btn-symbol" data-symbol="p">p</button>
-        <button class="Bt2 btn-symbol" data-symbol="q">q</button>
-        <button class="Bt2 btn-symbol" data-symbol="r">r</button>
-        <button class="Bt2 btn-symbol" data-symbol="s">s</button>
-        <button class="Bt2 btn-symbol" data-symbol="t">t</button>
-        <button class="Bt2 btn-symbol" data-symbol="u">u</button>
-        <button class="Bt2 btn-symbol" data-symbol="w">w</button>
-        <button class="Bt2 btn-symbol" data-symbol="x">x</button>
+    <!-- Teclado de simbolos, en tres grupos: agrupacion, conectivos y variables -->
+    <div class="keypad-container">
+        <div class="keypad-row" role="group" aria-label="Agrupación">
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="(">(</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="[">[</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="{">{</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="}">}</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="]">]</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol=")">)</button>
+        </div>
+        <div class="keypad-row" role="group" aria-label="Conectivos">
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="~">~</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="∧">∧</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="∨">∨</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="Δ">Δ</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="→">→</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="↔">↔</button>
+        </div>
+        <!-- Variables: deben ser aceptadas por js/logic/operators.js (isVariable); lo verifica tests/keypad-consistency.test.js -->
+        <div class="keypad-row keypad-row-vars" role="group" aria-label="Variables">
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="p">p</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="q">q</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="r">r</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="s">s</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="t">t</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="u">u</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="w">w</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="x">x</button>
+        </div>
     </div>
 
     <!-- Panel de control de acciones -->
