@@ -72,6 +72,8 @@ td { border-top: 1px solid #ccc; padding: 6px; }
 .Bt2r:hover { background: #be204a; color: #EFF3F5; }
 .Bt4b {background: #1b4591;padding: 0 22px;border: 0;border-radius: 8px;color: #fff;font-family: 'Montserrat', sans-serif;font-size: 15px;font-weight: 600;text-shadow: 1px 1px 1px #000;height: 42px;display: flex;align-items: center;justify-content: center;cursor: pointer;margin: 15px 4px 5px 4px !important; /* Margin-top aumentado para alejarse de los símbolos */box-shadow: 2px 3px 6px rgba(0,0,0,0.15);}
 .Bt4b:hover { background: #173b7d; color: #EFF3F5; }
+/* Retroceder usa el estilo del teclado, pero se alinea con los otros dos botones de accion */
+.actions-container .Bt2 {margin: 15px 4px 5px 4px; min-width: 42px; height: 42px;}
 
 /* Contenedores Base */
 .Contptc { margin: 0 auto; width: auto; height: auto; display: flex; align-items: flex-start; justify-content: center; }
@@ -117,6 +119,9 @@ td { border-top: 1px solid #ccc; padding: 6px; }
     --btn-bg: #e9ecef;
     --btn-text: #212529;
     --header-color: #004b87;
+    --key-group: #5f6b7c;
+    --key-op: #1b4591;
+    --key-var: #6d28d9;
 }
 
 /* Variables para Modo Oscuro */
@@ -128,12 +133,26 @@ body.dark-mode {
     --btn-bg: #2d2d2d;
     --btn-text: #f8f9fa;
     --header-color: #4da3ff;
+    --key-group: #8d99aa;
+    --key-op: #4da3ff;
+    --key-var: #c4b5fd;
 }
 
 .main-header h1 {color: var(--header-color);}
 .app-input {background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color);}
 
-/* Botones del teclado virtual */
+/* Botones del teclado virtual: tres grupos, diferenciados solo por el color del simbolo */
+.keypad-container {display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;}
+.keypad-row {display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;}
+.keypad-row .Bt2 {margin: 0; width: 40px;}
+.Bt2.key-group {color: var(--key-group);}
+.Bt2.key-op {color: var(--key-op);}
+.Bt2.key-var {color: var(--key-var); font-style: italic;}
+/* El efecto al pasar el mouse se mantiene igual en los tres grupos */
+.Bt2.key-group:hover, .Bt2.key-op:hover, .Bt2.key-var:hover {color: #EFF3F5;}
+
+/* El campo se puede escribir: cursor de texto visible */
+.app-input {cursor: text; caret-color: rgb(51, 102, 204);}
 
 /* Botón del foco */
 .theme-toggle-container {
@@ -159,6 +178,7 @@ body.dark-mode {
 @media (max-width: 768px) { input, input[type="text"], #expressionInput {width: 95% !important;font-size: 16px !important;}}
 /* Ajuste automatico para pantallas pequeñas sin desbordamiento */
 @media (max-width: 650px) { input, input[type="text"], #expressionInput {width: 95% !important;font-size: 16px !important;height: 42px !important;}}
+@media (max-width: 650px) { .keypad-container {flex-direction: column; align-items: center;} .keypad-row-vars {max-width: 184px;}}
 /* Mantiene el contenedor al 100% */
 .Contvcc, .Contptc, form {width: 100% !important;}
 @media (max-width: 576px) { h1 { font-size: 24px; line-height: 32px; text-align: center; }}
@@ -179,8 +199,9 @@ color-scheme:dark;}
 .tt th{position:sticky;top:0;z-index:2;background:var(--accent);color:var(--accent-text);font-weight:600;font-size:13px;
 padding:11px 14px;white-space:nowrap;border-bottom:1px solid var(--accent)}
 .tt th.var{font-size:14px;font-style:italic;min-width:40px}
-.tt th.idx{color:var(--accent-text);font-size:11.5px;font-weight:500;min-width:44px;border-right:1px solid var(--accent)}
-.tt td.idx{color:var(--muted);font-size:11.5px;font-weight:500;min-width:44px;border-right:1px solid var(--border)}
+.tt th.idx{color:var(--accent-text);font-size:11.5px;font-weight:500;min-width:72px;text-align:left;padding:0 10px;border-right:1px solid var(--accent)}
+.tt-corner{display:flex;align-items:center;gap:6px}
+.tt td.idx{color:var(--muted);font-size:11.5px;font-weight:500;min-width:72px;text-align:left;padding-left:14px;border-right:1px solid var(--border)}
 .tt td{border-top:0;padding:7px 14px;border-bottom:1px solid var(--border);white-space:nowrap;font-weight:600}
 .tt td.var{background:var(--var-bg)}
 .tt tbody tr:nth-child(even) td:not(.var):not(.res){background:var(--stripe)}
@@ -202,8 +223,9 @@ padding:11px 14px;white-space:nowrap;border-bottom:1px solid var(--accent)}
 .tt-sw{width:26px;height:15px;border-radius:999px;background:rgba(255,255,255,.28);position:relative;transition:background .2s}
 .tt-sw::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:transform .2s,background .2s}
 .tt-steps:hover .tt-sw{background:rgba(255,255,255,.42)}
-.tt-steps[aria-pressed="true"] .tt-sw{background:#fff}
-.tt-steps[aria-pressed="true"] .tt-sw::after{transform:translateX(11px);background:var(--accent)}
+.tt-steps[aria-pressed="true"] .tt-sw{background:#5fd08a}
+body.dark-mode .tt-steps[aria-pressed="true"] .tt-sw{background:#4ade80}
+.tt-steps[aria-pressed="true"] .tt-sw::after{transform:translateX(11px);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .tt .pill{display:inline-block;min-width:30px;padding:3px 0;border-radius:7px;font-weight:700;font-size:13px}
 .tt .pill.V{background:var(--v-bg)}.tt .pill.F{background:var(--f-bg)}
 .copyright a,

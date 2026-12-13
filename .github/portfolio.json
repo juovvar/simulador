@@ -1,5 +1,5 @@
 {
   "name": "Truth Table Simulator",
-  "description_en": "Propositional logic evaluator with its own HTTP server, no frameworks.",
-  "stack": ["Java 21", "Docker", "JavaScript"]
+  "description_en": "Static propositional logic truth table generator that runs entirely in the browser.",
+  "stack": ["JavaScript", "HTML", "CSS"]
 }

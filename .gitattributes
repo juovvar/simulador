@@ -1,7 +1,2 @@
 # Auto detect text files and perform LF normalization
 * text=auto
-
-# Scripts del Maven Wrapper: finales de linea fijos en cualquier sistema
-# (mvnw con CRLF falla en Linux/Docker con "/bin/sh^M")
-mvnw text eol=lf
-*.cmd text eol=crlf

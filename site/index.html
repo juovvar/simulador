@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="img/logo.png">
+</head>
+<body class="Contvtc">
+
+<header class="Conthcc main-header">
+    <a href="/" class="header-link">
+        <h1>Simulador de tabla de verdad</h1>
+    </a>
+</header>
+
+<main class="Contvtc main-content">
+
+    <!-- Campo de entrada de la expresion -->
+    <div class="Conthcc input-wrapper">
+        <input type="text" id="expressionInput" class="app-input" placeholder="Ingrese la proposición lógica..."
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
+               aria-label="Expresión lógica">
+    </div>
+
+    <!-- Teclado de simbolos, en tres grupos: agrupacion, conectivos y variables -->
+    <div class="keypad-container">
+        <div class="keypad-row" role="group" aria-label="Agrupación">
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="(">(</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="[">[</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="{">{</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="}">}</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="]">]</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol=")">)</button>
+        </div>
+        <div class="keypad-row" role="group" aria-label="Conectivos">
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="~">~</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="∧">∧</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="∨">∨</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="Δ">Δ</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="→">→</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="↔">↔</button>
+        </div>
+        <!-- Variables: deben ser aceptadas por js/logic/operators.js (isVariable); lo verifica tests/keypad-consistency.test.js -->
+        <div class="keypad-row keypad-row-vars" role="group" aria-label="Variables">
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="p">p</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="q">q</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="r">r</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="s">s</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="t">t</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="u">u</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="w">w</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="x">x</button>
+        </div>
+    </div>
+
+    <!-- Panel de control de acciones -->
+    <div class="Conthcc actions-container">
+        <button id="btnClear" class="Bt2r" title="Limpiar todo">
+            <img src="img/delete.png" alt="Borrar" class="Img20x20">
+        </button>
+
+        <button id="btnGenerate" class="Bt4b">Generar tabla</button>
+
+        <button id="btnBackspace" class="Bt2" title="Retroceder">
+            <img src="img/backspace.png" alt="Atrás" class="Img20x20">
+        </button>
+    </div>
+
+    <!-- Area de despliegue con contenedor responsivo de la Tabla -->
+    <div class="table-responsive-wrapper">
+        <div id="tableContainer" class="Contvcc">
+            <!-- La tabla generada se renderiza aqui -->
+        </div>
+    </div>
+</main>
+
+<!--Pie de pagina-->
+<footer class="footer-credits">
+    <p>Creado por <a href="https://github.com/juovvar/simulador" target="_blank" rel="noopener noreferrer" class="author-link">juovvar</a></p>
+    <p class="copyright">&copy; 2026 juovvar · <a href="https://github.com/juovvar/simulador/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licencia AGPL-3.0</a>
+</p>
+</footer>
+
+<!-- Cambio de tema (Claro / Oscuro) -->
+<div class="theme-toggle-container">
+    <button id="themeToggleBtn" class="theme-btn" aria-label="Cambiar tema">
+        <span id="themeIcon">💡</span> <!-- Foco encendido por defecto -->
+    </button>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
