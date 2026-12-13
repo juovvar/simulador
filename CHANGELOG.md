@@ -4,7 +4,7 @@ Todos los cambios relevantes del proyecto se documentan en este archivo.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
-## [No publicado]
+## [3.0.0] - 2026-12-13
 
 ### Cambiado (incompatible)
 - El simulador pasa a ser un **sitio 100 % estático**: la expresión se evalúa en el navegador con JavaScript (módulos ES), con el mismo comportamiento, los mismos mensajes de error y las mismas posiciones que la versión Java. Ya no existe la API `POST /api/evaluar`.
@@ -62,3 +62,5 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Versión estable inicial publicada (commit `74a4ca7`).
 
 [2.0.0]: https://github.com/juovvar/simulador/compare/74a4ca7...v2.0.0
+
+[3.0.0]: https://github.com/juovvar/simulador/compare/v2.0.0...v3.0.0
