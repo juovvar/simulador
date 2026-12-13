@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, java]
   pull_request:
 
 # Cancela una ejecucion anterior de la misma rama o PR si llega un push nuevo
