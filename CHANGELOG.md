@@ -4,6 +4,14 @@ Todos los cambios relevantes del proyecto se documentan en este archivo.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [No publicado]
+
+### Cambiado
+- La licencia del proyecto pasa de MIT a **AGPL-3.0**. Las versiones hasta la 2.0.0 y la rama `java` siguen bajo MIT.
+
+### Eliminado
+- El backend Java de la rama `main`. Se conserva en la rama `java`, que sigue desplegada en Render.
+
 ## [2.0.0] - 2026-12-04
 
 ### Cambiado (incompatible)
