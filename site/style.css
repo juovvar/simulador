@@ -5,13 +5,16 @@
 }
 
 ul, ol { list-style: none; }
+/* Los controles no heredan la fuente por defecto */
+button, input, textarea, select { font-family: inherit; }
 a { text-decoration: none; }
 
 body {
     width: 100%;
     min-height: 100vh;
     padding: 10px;
-    font-family: 'Work Sans', sans-serif;
+    /* Fuente del sistema: no se carga ninguna fuente externa */
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     line-height: 20px;
     font-size: 13px;
     color: #4b4b4b;
@@ -25,19 +28,19 @@ body {
 main {flex: 1;}
 .main-header h1 {white-space: nowrap; font-size: clamp(1.4rem, 4vw, 2.2rem);}
 /* Tipografias */
-h1 { color: #004884; font-family: 'Montserrat', sans-serif; line-height: 48px; font-size: 40px; font-weight: 600; }
-h2 { color: #004884; font-family: 'Montserrat', sans-serif; line-height: 44px; font-size: 32px; font-weight: 600; }
-h3 { color: #004884; font-family: 'Montserrat', sans-serif; line-height: 24px; font-size: 24px; font-weight: 600; }
-h4 { color: #000000; font-family: 'Montserrat', sans-serif; line-height: 30px; font-size: 20px; font-weight: 600; }
-h5 { color: #004884; font-family: 'Montserrat', sans-serif; line-height: 27px; font-size: 18px; font-weight: 600; }
-h6 { color: #004884; font-family: 'Work Sans', sans-serif; line-height: 24px; font-size: 16px; font-weight: 600; }
+h1 { color: #004884; line-height: 48px; font-size: 40px; font-weight: 600; }
+h2 { color: #004884; line-height: 44px; font-size: 32px; font-weight: 600; }
+h3 { color: #004884; line-height: 24px; font-size: 24px; font-weight: 600; }
+h4 { color: #000000; line-height: 30px; font-size: 20px; font-weight: 600; }
+h5 { color: #004884; line-height: 27px; font-size: 18px; font-weight: 600; }
+h6 { color: #004884; line-height: 24px; font-size: 16px; font-weight: 600; }
 
 .Txbloq { width: 60%; text-align: center; color: #222; padding: 2px 15px; margin-top: 10px; margin-bottom: 15px; font-size: 16px; font-weight: bold; background: #E1E1E1; border-bottom: 2px solid #1b4591; }
-.Txwarning { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600; color: #c0352b; }
+.Txwarning { font-size: 14px; font-weight: 600; color: #c0352b; }
 /* Contraste del mensaje de error en tema oscuro */
 body.dark-mode .Txwarning { color: #fb7d72; }
-.Txtitle14 { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600; color: #021b28; }
-.Txtitle20 { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 600; color: #0a3952; text-shadow: 0px 2px 1px #222222a9; }
+.Txtitle14 { font-size: 14px; font-weight: 600; color: #021b28; }
+.Txtitle20 { font-size: 20px; font-weight: 600; color: #0a3952; text-shadow: 0px 2px 1px #222222a9; }
 .clic { cursor: pointer; }
 .clic:hover { color: #600948; font-style: oblique; text-decoration: underline #66a4d6; }
 
@@ -48,13 +51,13 @@ nav ul li a { display: block; border-right: 1px solid #f9f8f8; padding: 5px 10px
 nav ul li a:hover { font-size: 16px; color: #7357ba; }
 
 /* Componentes de contenido e Inputs */
-label { color: #4b4b4b; font-family: 'Montserrat', sans-serif; font-size: 14px; }
+label { color: #4b4b4b; font-size: 14px; }
 
 /* Fuerza el estiramiento del campo y su contenedor */
-input, input[type="text"], #expressionInput {display: block !important; width: 75vw !important;max-width: 800px !important;min-width: 280px !important;height: 50px !important;font-size: 22px !important;font-weight: 500 !important;text-align: center !important;padding: 0 15px !important;overflow-x: auto !important;white-space:nowrap!important;border: #bababa solid 1px;border-radius: 8px !important;margin:15px auto 20px auto !important;box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
-textarea { padding: 7px; border: #bababa solid 1px; border-radius: 5px; font-family: 'Work Sans', sans-serif; font-size: 14px; font-weight: 400; resize: none; }
+input, input[type="text"], #expressionInput {display: block !important; width: 75vw !important;max-width: 800px !important;min-width: 280px !important;height: 50px !important;font-size: 22px !important;font-weight: 500 !important;text-align: center !important;padding: 0 15px !important;overflow-x: auto !important;white-space:nowrap!important;border: 1px solid var(--input-border);border-radius: 8px !important;margin:15px auto 20px auto !important;box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
+textarea { padding: 7px; border: #bababa solid 1px; border-radius: 5px; font-size: 14px; font-weight: 400; resize: none; }
 textarea:focus, input:focus, select:focus { border-color: rgb(51, 102, 204); outline: 0 none; box-shadow: 0 1px 1px rgba(51, 102, 204, 0.075), 0 0 8px rgba(51, 102, 204, 0.6); }
-select { padding: 2px; border: #bababa solid 1px; border-radius: 5px; font-family: 'Work Sans', sans-serif; font-size: 14px; font-weight: 400; }
+select { padding: 2px; border: #bababa solid 1px; border-radius: 5px; font-size: 14px; font-weight: 400; }
 
 /* Tablas */
 .table-responsive-wrapper {width: 100%; max-width: 100%; overflow-x: auto; margin-top: 15px;}
@@ -72,7 +75,7 @@ td { border-top: 1px solid #ccc; padding: 6px; }
 .Bt2r {background-color: #ffeded;border: none;border-radius: 10px;padding: 8px;cursor: pointer;box-shadow: 3px 3px 6px var(--shadow-dark), -3px -3px 6px var(--shadow-light);transition: all 0.2s ease;display: flex;align-items: center;justify-content: center;margin: 15px 4px 5px 4px !important; /* Margin-top aumentado para alejarse de los símbolos */min-width: 42px;height: 42px;font-size: 15px;font-weight: 600;}
 .Bt2r:active { box-shadow: inset 3px 3px 6px #d1bcbc, inset -3px -3px 6px #ffffff; transform: scale(0.95); }
 .Bt2r:hover { background: #be204a; color: #EFF3F5; }
-.Bt4b {background: #1b4591;padding: 0 22px;border: 0;border-radius: 8px;color: #fff;font-family: 'Montserrat', sans-serif;font-size: 15px;font-weight: 600;text-shadow: 1px 1px 1px #000;height: 42px;display: flex;align-items: center;justify-content: center;cursor: pointer;margin: 15px 4px 5px 4px !important; /* Margin-top aumentado para alejarse de los símbolos */box-shadow: 2px 3px 6px rgba(0,0,0,0.15);}
+.Bt4b {background: #1b4591;padding: 0 22px;border: 0;border-radius: 8px;color: #fff;font-size: 15px;font-weight: 600;text-shadow: 1px 1px 1px #000;height: 42px;display: flex;align-items: center;justify-content: center;cursor: pointer;margin: 15px 4px 5px 4px !important; /* Margin-top aumentado para alejarse de los símbolos */box-shadow: 2px 3px 6px rgba(0,0,0,0.15);}
 .Bt4b:hover { background: #173b7d; color: #EFF3F5; }
 /* Borrar todo: icono rojo sobre fondo rosado (claro) o rojizo oscuro (oscuro); en hover, icono claro sobre rojo */
 .Bt2r {color: #c0352b;}
@@ -122,6 +125,9 @@ body.dark-mode .Bt2r:hover {background: #be204a; color: #EFF3F5;}
     --text-color: #1a1a1a;
     --card-bg: #f8f9fa;
     --border-color: #e0e0e0;
+    /* Campo de la expresion: borde con 3:1 contra la pagina y el campo; texto de ayuda con 4,5:1 */
+    --input-border: #868e96;
+    --input-placeholder: #6b7280;
     --btn-bg: #e9ecef;
     --btn-text: #212529;
     --header-color: #004b87;
@@ -136,6 +142,8 @@ body.dark-mode {
     --text-color: #e0e0e0;
     --card-bg: #1e1e1e;
     --border-color: #333333;
+    --input-border: #6b7280;
+    --input-placeholder: #8a9099;
     --btn-bg: #2d2d2d;
     --btn-text: #f8f9fa;
     --header-color: #4da3ff;
@@ -145,7 +153,9 @@ body.dark-mode {
 }
 
 .main-header h1 {color: var(--header-color);}
-.app-input {background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color);}
+.app-input {background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--input-border);}
+/* Texto de ayuda del campo vacio: centrado como el texto del campo (Firefox y Safari lo atenuan con opacity) */
+#expressionInput::placeholder {color: var(--input-placeholder); opacity: 1;}
 
 /* Botones del teclado virtual: tres grupos, diferenciados solo por el color del simbolo */
 .keypad-container {display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;}
@@ -192,7 +202,7 @@ body.dark-mode #expressionInput[aria-invalid="true"], body.dark-mode #expression
     font-size: 1.2rem; /* Tamaño pequeñito */
     cursor: pointer;
     padding: 6px 10px;
-    border-radius: 50%;
+    -webkit-tap-highlight-color: transparent; /* sin fondo al tocarlo en celular */
     transition: transform 0.2s ease, opacity 0.2s ease;
 }
 

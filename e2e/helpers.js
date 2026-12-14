@@ -59,6 +59,8 @@ export function shotPath(testInfo, name) {
 // Captura de la pagina en e2e-screenshots/<proyecto>/<nombre>.png
 export async function shot(page, testInfo, name, options = {}) {
     const file = shotPath(testInfo, name);
+    // Espera a que terminen las transiciones (p. ej. el fondo al aplicar el tema oscuro al cargar)
+    await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
     await page.screenshot({ path: file, ...options });
     return file;
 }

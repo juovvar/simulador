@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 
 /**
- * Archivos del sitio publicado: sin imagenes sueltas que nadie usa.
+ * Archivos del sitio publicado: sin imagenes sueltas que nadie usa y sin fuentes externas.
  */
 const site = name => new URL(`../site/${name}`, import.meta.url);
 
@@ -25,6 +25,16 @@ describe('Archivos del sitio', () => {
         for (const name of images) {
             assert.ok(html.includes(`img/${name}`) || css.includes(`img/${name}`), `site/img/${name} no se usa`);
         }
+    });
+
+    test('Sin fuentes externas: ni Montserrat, ni Work Sans, ni @import, @font-face o Google Fonts', () => {
+        for (const [name, text] of [['index.html', html], ['style.css', css]]) {
+            assert.doesNotMatch(text, /Montserrat|Work Sans|@import|@font-face|fonts\.googleapis|fonts\.gstatic/i, name);
+        }
+    });
+
+    test('La pagina usa la fuente del sistema', () => {
+        assert.match(css, /body\s*\{[^}]*font-family:\s*system-ui\b/);
     });
 
     test('Los botones de accion usan iconos SVG en linea, no imagenes', () => {
