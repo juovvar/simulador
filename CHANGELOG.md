@@ -9,6 +9,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Agregado
 - **Clasificación de la expresión:** al generar la tabla, una píldora centrada debajo de la tarjeta indica si es *Tautología* (verde), *Contradicción* (rojo) o *Contingencia* (azul). Se calcula con los valores de la columna del resultado (`site/js/logic/classify.js`), nunca con el texto de los encabezados, y se anuncia a los lectores de pantalla (`role="status"`).
 
+### Corregido
+- **Contraste de las píldoras** en tema claro: el texto de las píldoras V/F de la columna de resultado y de la clasificación pasa a `#166534` (V) y `#a82d24` (F), con variables comunes (`--pill-v`, `--pill-f`). Antes la V de la tabla quedaba en 4,45:1 sobre su fondo; ahora todas superan 4,5:1 en los 2 temas. Las celdas V/F sin píldora no cambian.
+
 ### Cambiado
 - El **mensaje de error** aparece justo debajo del campo, que se marca con borde rojo (`aria-invalid` y `aria-describedby`, y el mensaje se anuncia con `role="alert"`). Desaparece al editar o borrar el campo y al generar una tabla válida; mientras se ve, no se muestra ninguna tabla.
 - La tabla desaparece también cuando el campo queda vacío (con el teclado o con el botón de retroceder), no solo con la papelera.

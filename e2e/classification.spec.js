@@ -5,49 +5,36 @@
 import { test, expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { EXPRESSIONS, THEMES, openApp, generate, scrollBox } from './helpers.js';
+import { EXPRESSIONS, THEMES, openApp, generate, scrollBox, textContrasts } from './helpers.js';
 
 /**
  * Pildora de clasificacion: texto y color correctos, centrada debajo de la tarjeta (fuera del area desplazable),
- * anunciada con role="status", una sola a la vez y que desaparece con el error, la papelera o el campo vacio.
+ * anunciada con role="status", con contraste de al menos 4,5:1, una sola a la vez y que desaparece con el error,
+ * la papelera o el campo vacio.
  */
 
 const EPS = 1.5;
+// Contraste minimo del texto normal (WCAG AA); 15 px en negrita no cuenta como texto grande
+const MIN_CONTRAST = 4.5;
 const CASES = [
-    { expr: 'p∨~p', kind: 'tautologia', text: 'Tautología', color: { claro: 'rgb(21, 128, 61)', oscuro: 'rgb(74, 222, 128)' } },
-    { expr: 'p∧~p', kind: 'contradiccion', text: 'Contradicción', color: { claro: 'rgb(192, 53, 43)', oscuro: 'rgb(251, 125, 114)' } },
+    { expr: 'p∨~p', kind: 'tautologia', text: 'Tautología', color: { claro: 'rgb(22, 101, 52)', oscuro: 'rgb(74, 222, 128)' } },
+    { expr: 'p∧~p', kind: 'contradiccion', text: 'Contradicción', color: { claro: 'rgb(168, 45, 36)', oscuro: 'rgb(251, 125, 114)' } },
     { expr: '(p∧q)→r', kind: 'contingencia', text: 'Contingencia', color: { claro: 'rgb(27, 69, 145)', oscuro: 'rgb(77, 163, 255)' } },
 ];
 const LONG = EXPRESSIONS.find(e => e.slug === 'limite').expr;
 
 const pill = page => page.locator('#tableContainer .tt-class');
 
-// Posicion de la pildora respecto a la tarjeta y contraste del texto sobre su fondo (mezclado con el de la pagina)
+// Posicion de la pildora respecto a la tarjeta
 function measurePill(page) {
     return page.evaluate(() => {
-        const parse = s => {
-            const n = s.match(/[\d.]+/g).map(Number);
-            return { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 };
-        };
-        const over = (fg, bg) => ({
-            r: fg.r * fg.a + bg.r * (1 - fg.a), g: fg.g * fg.a + bg.g * (1 - fg.a), b: fg.b * fg.a + bg.b * (1 - fg.a), a: 1,
-        });
-        const lum = c => {
-            const ch = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-            return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
-        };
         const el = document.querySelector('#tableContainer .tt-class');
         const box = document.querySelector('#tableContainer .tt-box').getBoundingClientRect();
         const p = el.getBoundingClientRect();
-        const cs = getComputedStyle(el);
-        const pageBg = parse(getComputedStyle(document.body).backgroundColor);
-        const bg = over(parse(cs.backgroundColor), pageBg);
-        const [hi, lo] = [lum(parse(cs.color)), lum(bg)].sort((a, b) => b - a);
         return {
             insideBox: !!el.closest('.tt-box'),
             gap: p.top - box.bottom,
             centerOffset: (p.left + p.width / 2) - (box.left + box.width / 2),
-            contrast: (hi + 0.05) / (lo + 0.05),
             right: p.right,
             left: p.left,
         };
@@ -70,11 +57,13 @@ for (const theme of THEMES) {
             expect(m.insideBox, 'la pildora no debe estar dentro del area desplazable').toBe(false);
             expect(m.gap, 'la pildora no queda debajo de la tarjeta').toBeGreaterThanOrEqual(-EPS);
             expect(Math.abs(m.centerOffset), 'la pildora no queda centrada bajo la tarjeta').toBeLessThanOrEqual(EPS);
+            const [{ contrast }] = await textContrasts(pill(page));
+            expect(contrast, 'contraste del texto de la pildora').toBeGreaterThanOrEqual(MIN_CONTRAST);
 
             // Metricas para el informe (no fallan)
             const metrics = {
                 proyecto: testInfo.project.name, tema: theme, clasificacion: c.kind,
-                distanciaTarjeta: +m.gap.toFixed(1), desviacionCentro: +m.centerOffset.toFixed(2), contraste: +m.contrast.toFixed(2),
+                distanciaTarjeta: +m.gap.toFixed(1), desviacionCentro: +m.centerOffset.toFixed(2), contraste: +contrast.toFixed(2),
             };
             const dir = path.join(process.env.SHOTS_DIR || 'e2e-screenshots', testInfo.project.name);
             await mkdir(dir, { recursive: true });

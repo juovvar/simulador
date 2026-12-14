@@ -117,3 +117,30 @@ export function pageOverflow(page) {
             .map(n => `${n.tagName.toLowerCase()}${n.id ? '#' + n.id : ''}${n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).join('.') : ''} → right=${Math.round(n.getBoundingClientRect().right)}`),
     }));
 }
+
+// Contraste del texto de cada elemento contra su fondo real: se mezclan los fondos (con transparencia)
+// del elemento y de sus ancestros hasta llegar a uno opaco (o al blanco, si ninguno lo es)
+export function textContrasts(locator) {
+    return locator.evaluateAll(els => els.map(el => {
+        const parse = s => {
+            const n = (s.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
+            return { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 };
+        };
+        const layers = [];
+        for (let n = el; n; n = n.parentElement) {
+            const c = parse(getComputedStyle(n).backgroundColor);
+            if (c.a > 0) layers.push(c);
+            if (c.a >= 1) break;
+        }
+        let bg = { r: 255, g: 255, b: 255 };
+        for (const c of layers.reverse()) {
+            bg = { r: c.r * c.a + bg.r * (1 - c.a), g: c.g * c.a + bg.g * (1 - c.a), b: c.b * c.a + bg.b * (1 - c.a) };
+        }
+        const lum = c => {
+            const ch = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+            return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+        };
+        const [hi, lo] = [lum(parse(getComputedStyle(el).color)), lum(bg)].sort((a, b) => b - a);
+        return { text: el.textContent, contrast: (hi + 0.05) / (lo + 0.05) };
+    }));
+}

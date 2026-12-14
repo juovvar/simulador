@@ -160,12 +160,17 @@ body.dark-mode {
    (ancho 0) y ocupa ese mismo ancho (min-width 100%), partiendose en varias lineas si hace falta */
 .input-wrapper {display: flex; flex-direction: column; align-items: center;}
 .input-error {width: 0; min-width: 100%; margin: -12px 0 12px; text-align: center; overflow-wrap: anywhere;}
+/* Texto de las pildoras (resultado de la tabla y clasificacion): mas oscuro en tema claro para llegar a 4,5:1 sobre su fondo tenue.
+   Las celdas V/F sin pildora siguen con --v y --f de la tabla */
+:root {--pill-v: #166534; --pill-f: #a82d24;}
+body.dark-mode {--pill-v: #4ade80; --pill-f: #fb7d72;}
+
 /* Clasificacion de la expresion: pildora centrada debajo de la tarjeta de la tabla, con fondo tenue del color (14 %) */
-:root {--class-true: #15803d; --class-true-bg: rgba(21, 128, 61, .14); --class-false: #c0352b; --class-false-bg: rgba(192, 53, 43, .14); --class-mixed: #1b4591; --class-mixed-bg: rgba(27, 69, 145, .14);}
-body.dark-mode {--class-true: #4ade80; --class-true-bg: rgba(74, 222, 128, .14); --class-false: #fb7d72; --class-false-bg: rgba(251, 125, 114, .14); --class-mixed: #4da3ff; --class-mixed-bg: rgba(77, 163, 255, .14);}
+:root {--class-true-bg: rgba(21, 128, 61, .14); --class-false-bg: rgba(192, 53, 43, .14); --class-mixed: #1b4591; --class-mixed-bg: rgba(27, 69, 145, .14);}
+body.dark-mode {--class-true-bg: rgba(74, 222, 128, .14); --class-false-bg: rgba(251, 125, 114, .14); --class-mixed: #4da3ff; --class-mixed-bg: rgba(77, 163, 255, .14);}
 .tt-class {display: inline-block; margin-top: 14px; padding: 4px 14px; border-radius: 7px; font-size: 15px; font-weight: 700; line-height: 20px;}
-.tt-class[data-kind="tautologia"] {color: var(--class-true); background: var(--class-true-bg);}
-.tt-class[data-kind="contradiccion"] {color: var(--class-false); background: var(--class-false-bg);}
+.tt-class[data-kind="tautologia"] {color: var(--pill-v); background: var(--class-true-bg);}
+.tt-class[data-kind="contradiccion"] {color: var(--pill-f); background: var(--class-false-bg);}
 .tt-class[data-kind="contingencia"] {color: var(--class-mixed); background: var(--class-mixed-bg);}
 /* Campo con error: borde rojo, tambien con el foco puesto */
 #expressionInput[aria-invalid="true"], #expressionInput[aria-invalid="true"]:focus {border-color: #c0352b;}
@@ -244,7 +249,7 @@ padding:11px 14px;white-space:nowrap;border-bottom:1px solid var(--accent)}
 body.dark-mode .tt-steps[aria-pressed="true"] .tt-sw{background:#4ade80}
 .tt-steps[aria-pressed="true"] .tt-sw::after{transform:translateX(11px);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .tt .pill{display:inline-block;min-width:30px;padding:3px 0;border-radius:7px;font-weight:700;font-size:13px}
-.tt .pill.V{background:var(--v-bg)}.tt .pill.F{background:var(--f-bg)}
+.tt .pill.V{color:var(--pill-v);background:var(--v-bg)}.tt .pill.F{color:var(--pill-f);background:var(--f-bg)}
 /* Celular: encabezados en varias lineas y ancho maximo para los pasos y la columna de resultado fija,
    para que esta no tape el resto de la tabla con expresiones largas */
 @media (max-width: 650px) {
