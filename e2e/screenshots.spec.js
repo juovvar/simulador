@@ -24,6 +24,16 @@ for (const theme of THEMES) {
         await shot(page, testInfo, `${theme}-error`, { fullPage: true });
     });
 
+    // Estados C1, C2 y C3 del mockup: tabla con su pildora de clasificacion
+    for (const [slug, expr] of [['tautologia', 'p∨~p'], ['contradiccion', 'p∧~p'], ['contingencia', '(p∧q)→r']]) {
+        test(`captura clasificacion ${slug} · ${theme}`, async ({ page }, testInfo) => {
+            await openApp(page, theme);
+            await generate(page, expr);
+            await page.locator('#tableContainer .tt-class').scrollIntoViewIfNeeded();
+            await shot(page, testInfo, `${theme}-clasificacion-${slug}`);
+        });
+    }
+
     for (const { slug, expr } of EXPRESSIONS) {
         test(`captura tabla ${slug} · ${theme}`, async ({ page }, testInfo) => {
             await openApp(page, theme);

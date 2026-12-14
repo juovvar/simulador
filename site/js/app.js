@@ -2,7 +2,9 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
+import { classify } from './logic/classify.js';
 import { generateTable } from './logic/table.js';
+import { showClassification } from './ui/classification-view.js';
 import { setupExpressionInput } from './ui/expression-input.js';
 import { clearInputError, showInputError } from './ui/input-error.js';
 import { setupKeypad } from './ui/keypad.js';
@@ -53,6 +55,7 @@ function generate() {
     }
     clearInputError(input, errorMessage);
     renderTable(tableContainer, table);
+    showClassification(tableContainer, classify(table));
 }
 
 function showError(message) {

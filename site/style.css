@@ -160,6 +160,13 @@ body.dark-mode {
    (ancho 0) y ocupa ese mismo ancho (min-width 100%), partiendose en varias lineas si hace falta */
 .input-wrapper {display: flex; flex-direction: column; align-items: center;}
 .input-error {width: 0; min-width: 100%; margin: -12px 0 12px; text-align: center; overflow-wrap: anywhere;}
+/* Clasificacion de la expresion: pildora centrada debajo de la tarjeta de la tabla, con fondo tenue del color (14 %) */
+:root {--class-true: #15803d; --class-true-bg: rgba(21, 128, 61, .14); --class-false: #c0352b; --class-false-bg: rgba(192, 53, 43, .14); --class-mixed: #1b4591; --class-mixed-bg: rgba(27, 69, 145, .14);}
+body.dark-mode {--class-true: #4ade80; --class-true-bg: rgba(74, 222, 128, .14); --class-false: #fb7d72; --class-false-bg: rgba(251, 125, 114, .14); --class-mixed: #4da3ff; --class-mixed-bg: rgba(77, 163, 255, .14);}
+.tt-class {display: inline-block; margin-top: 14px; padding: 4px 14px; border-radius: 7px; font-size: 15px; font-weight: 700; line-height: 20px;}
+.tt-class[data-kind="tautologia"] {color: var(--class-true); background: var(--class-true-bg);}
+.tt-class[data-kind="contradiccion"] {color: var(--class-false); background: var(--class-false-bg);}
+.tt-class[data-kind="contingencia"] {color: var(--class-mixed); background: var(--class-mixed-bg);}
 /* Campo con error: borde rojo, tambien con el foco puesto */
 #expressionInput[aria-invalid="true"], #expressionInput[aria-invalid="true"]:focus {border-color: #c0352b;}
 body.dark-mode #expressionInput[aria-invalid="true"], body.dark-mode #expressionInput[aria-invalid="true"]:focus {border-color: #fb7d72;}
