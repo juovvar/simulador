@@ -36,7 +36,7 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 
 ## Contexto del proyecto
 
-- Repositorio: `juovvar/simulador`. Última versión publicada: **2.0.0** (etiqueta `v2.0.0`).
+- Repositorio: `juovvar/simulador`. Última versión publicada: **3.0.1** (etiqueta `v3.0.1`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
 - **Rama `main`** (donde se trabaja la 3.0.0):
   - Ya **no tiene el backend Java**, ni Maven, ni Docker, ni workflow de CI.
   - Solo queda el frontend en `SimuladorTablasVerdad/src/main/resources/static/`: `index.html`, `app.js`, `style.css`, `img/`. Hoy no funciona por sí solo, porque `app.js` todavía llama a `POST /api/evaluar` y dibuja la respuesta `{ varCount, stepCount, headers, rows }`.
@@ -194,7 +194,7 @@ El `LICENSE` (AGPL-3.0), el pie de página y la sección de licencia del README 
   - `p∧` muestra el mismo error que la versión Java.
   - 9 variables distintas muestran el error de límite.
   - Tema claro y oscuro.
-  - Ancho de celular. ✅ Corregido después de la 3.0.0: con expresiones largas, la columna de resultado fija tapaba el resto de la tabla. Ahora los encabezados se parten en varias líneas, solo después de un conectivo, con un ancho máximo en celular. Lo cubren las pruebas de Playwright (`npm run test:e2e`, carpeta `e2e/`) en escritorio, Android, iPhone (WebKit) y Android de 360 px, que también corren en el CI.
+  - Ancho de celular. ✅ Corregido en la 3.0.1: con expresiones largas, la columna de resultado fija tapaba el resto de la tabla. Ahora los encabezados se parten en varias líneas, solo después de un conectivo, con un ancho máximo en celular. Lo cubren las pruebas de Playwright (`npm run test:e2e`, carpeta `e2e/`) en escritorio, Android, iPhone (WebKit) y Android de 360 px, que también corren en el CI.
 
 ---
 
@@ -208,7 +208,7 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 | 2 | **SEO básico:** título descriptivo, meta descripción, datos para redes, `robots.txt`, `sitemap.xml` | Textos finales |
 | 3 | **Sección explicativa** debajo de la herramienta: qué es una tabla de verdad, operadores y ejemplos | Contenido |
 | 4 | **Analítica sin cookies** + página de privacidad | Herramienta (Cloudflare Web Analytics o GoatCounter) |
-| 5 | ✅ **Contraste del mensaje de error:** `#c0352b` (claro) / `#fb7d72` (oscuro). Hecho junto con la corrección de la tabla en celular | — |
+| 5 | ✅ **Contraste del mensaje de error:** `#c0352b` (claro) / `#fb7d72` (oscuro). Hecho en la 3.0.1, junto con la corrección de la tabla en celular | — |
 | 6 | **Detalles del CSS detectados:** las fuentes Montserrat y Work Sans se declaran pero no se cargan, y las variables `--shadow-dark` y `--shadow-light` no están definidas | Cargar las fuentes o usar las del sistema |
 | 7 | **Versión en inglés** (`/en/`, T/F en lugar de V/F, `hreflang`) | Estructura de traducción |
 | 8 | **Clasificación:** tautología, contradicción o contingencia | Ubicación en la interfaz |

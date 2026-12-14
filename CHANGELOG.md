@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [No publicado]
 
+## [3.0.1] - 2026-12-14
+
 ### Agregado
 - Publicación del sitio en **GitHub Pages** (<https://juovvar.github.io/simulador/>): el workflow `pages.yml` ejecuta las pruebas y, solo si pasan, publica la carpeta `site/` en cada push a `main` (también se puede lanzar a mano).
 - Enlace a la versión en línea al inicio del README.
@@ -80,3 +82,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 [2.0.0]: https://github.com/juovvar/simulador/compare/74a4ca7...v2.0.0
 
 [3.0.0]: https://github.com/juovvar/simulador/compare/v2.0.0...v3.0.0
+
+[3.0.1]: https://github.com/juovvar/simulador/compare/v3.0.0...v3.0.1
+
+[No publicado]: https://github.com/juovvar/simulador/compare/v3.0.1...HEAD
