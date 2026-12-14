@@ -1,0 +1,39 @@
+// Copyright (C) 2026 Juan José Oviedo Varona
+// Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
+// Repositorio: https://github.com/juovvar/simulador
+
+import { test, expect } from '@playwright/test';
+import { EXPRESSIONS, THEMES, openApp, generate, scrollBox, shot } from './helpers.js';
+
+/**
+ * Capturas para revision manual (no comparan contra imagenes de referencia).
+ * Se guardan en e2e-screenshots/<proyecto>/, carpeta ignorada por Git.
+ */
+
+for (const theme of THEMES) {
+    test(`captura inicio · ${theme}`, async ({ page }, testInfo) => {
+        await openApp(page, theme);
+        await shot(page, testInfo, `${theme}-inicio`, { fullPage: true });
+    });
+
+    test(`captura error · ${theme}`, async ({ page }, testInfo) => {
+        await openApp(page, theme);
+        await page.locator('#expressionInput').fill('p∧');
+        await page.locator('#btnGenerate').click();
+        await expect(page.locator('#tableContainer .Txwarning')).toBeVisible();
+        await shot(page, testInfo, `${theme}-error`, { fullPage: true });
+    });
+
+    for (const { slug, expr } of EXPRESSIONS) {
+        test(`captura tabla ${slug} · ${theme}`, async ({ page }, testInfo) => {
+            await openApp(page, theme);
+            const box = await generate(page, expr);
+            // La tabla tal como aparece al generarla, centrada en la pantalla
+            await box.scrollIntoViewIfNeeded();
+            await shot(page, testInfo, `${theme}-${slug}-tabla`);
+            // Desplazada al final a la derecha y a la mitad hacia abajo
+            await scrollBox(box, { left: 'max', top: 120 });
+            await shot(page, testInfo, `${theme}-${slug}-desplazada`);
+        });
+    }
+}
