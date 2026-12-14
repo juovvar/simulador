@@ -10,6 +10,12 @@ import { EXPRESSIONS, THEMES, openApp, generate, scrollBox, shot, shotPath } fro
  * Se guardan en e2e-screenshots/<proyecto>/, carpeta ignorada por Git.
  */
 
+// La pagina justo al cargar con el tema oscuro guardado, sin esperar transiciones
+test('captura carga en oscuro', async ({ page }, testInfo) => {
+    await openApp(page, 'oscuro');
+    await page.screenshot({ path: shotPath(testInfo, 'oscuro-carga'), fullPage: true });
+});
+
 for (const theme of THEMES) {
     test(`captura inicio · ${theme}`, async ({ page }, testInfo) => {
         await openApp(page, theme);

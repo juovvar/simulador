@@ -8,6 +8,9 @@
     <link rel="shortcut icon" href="img/logo.png">
 </head>
 <body class="Contvtc">
+<!-- Tema guardado aplicado antes del primer pintado: sin destello blanco ni transicion al cargar en oscuro.
+     El resto del cambio de tema esta en js/ui/theme.js. Licencia AGPL-3.0 (ver LICENSE). -->
+<script>try { if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode'); } catch (e) { /* sin localStorage: tema claro */ }</script>
 
 <header class="Conthcc main-header">
     <a href="./" class="header-link">
