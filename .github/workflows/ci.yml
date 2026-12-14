@@ -24,6 +24,56 @@ jobs:
         with:
           node-version: '24'
 
-      # Sin dependencias externas: no hace falta npm install
+      # Las pruebas unitarias no usan dependencias: no hace falta npm install
       - name: Ejecutar pruebas (node --test)
         run: npm test
+
+  e2e:
+    name: Pruebas en navegadores (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      # Solo @playwright/test (devDependency); el sitio publicado sigue sin dependencias
+      - name: Instalar dependencias
+        run: npm ci
+
+      # La clave depende de la version de Playwright: al actualizarla se descargan navegadores nuevos
+      - name: Version de Playwright
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache de navegadores
+        id: browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Instalar Chromium y WebKit
+        if: steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium webkit
+
+      # Con cache, los navegadores ya estan; faltan las librerias del sistema
+      - name: Instalar dependencias del sistema
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium webkit
+
+      # CI=true activa los reintentos y forbidOnly de playwright.config.js
+      - name: Ejecutar pruebas (Playwright)
+        run: npm run test:e2e
+
+      - name: Subir informe si fallan
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

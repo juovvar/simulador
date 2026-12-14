@@ -1,11 +1,15 @@
 {
   "name": "simulador",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "description": "Simulador de tablas de verdad: sitio estatico que evalua expresiones logicas en el navegador.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test \"tests/**/*.test.js\"",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
   }
 }

@@ -33,7 +33,9 @@ h5 { color: #004884; font-family: 'Montserrat', sans-serif; line-height: 27px; f
 h6 { color: #004884; font-family: 'Work Sans', sans-serif; line-height: 24px; font-size: 16px; font-weight: 600; }
 
 .Txbloq { width: 60%; text-align: center; color: #222; padding: 2px 15px; margin-top: 10px; margin-bottom: 15px; font-size: 16px; font-weight: bold; background: #E1E1E1; border-bottom: 2px solid #1b4591; }
-.Txwarning { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600; color: darkred; }
+.Txwarning { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600; color: #c0352b; }
+/* Contraste del mensaje de error en tema oscuro */
+body.dark-mode .Txwarning { color: #fb7d72; }
 .Txtitle14 { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600; color: #021b28; }
 .Txtitle20 { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 600; color: #0a3952; text-shadow: 0px 2px 1px #222222a9; }
 .clic { cursor: pointer; }
@@ -228,6 +230,14 @@ body.dark-mode .tt-steps[aria-pressed="true"] .tt-sw{background:#4ade80}
 .tt-steps[aria-pressed="true"] .tt-sw::after{transform:translateX(11px);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .tt .pill{display:inline-block;min-width:30px;padding:3px 0;border-radius:7px;font-weight:700;font-size:13px}
 .tt .pill.V{background:var(--v-bg)}.tt .pill.F{background:var(--f-bg)}
+/* Celular: encabezados en varias lineas y ancho maximo para los pasos y la columna de resultado fija,
+   para que esta no tape el resto de la tabla con expresiones largas */
+@media (max-width: 650px) {
+.tt table{width:max-content;min-width:100%}
+.tt th{white-space:normal;line-height:1.25;vertical-align:bottom}
+.tt th.sub{max-width:120px}
+.tt th.res,.tt td.res{max-width:128px}
+}
 .copyright a,
 .copyright a:visited {
   color: inherit;

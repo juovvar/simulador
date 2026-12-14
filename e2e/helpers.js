@@ -1,0 +1,119 @@
+// Copyright (C) 2026 Juan José Oviedo Varona
+// Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
+// Repositorio: https://github.com/juovvar/simulador
+
+import { expect } from '@playwright/test';
+import path from 'node:path';
+
+/**
+ * Utilidades compartidas por las pruebas de Playwright (no es un archivo de pruebas).
+ */
+
+// Expresiones de uso real: corta, ancha, muchas variables, anidada y cerca del limite de 50 caracteres
+export const EXPRESSIONS = [
+    { slug: 'corta', expr: '(p∧q)→r' },
+    { slug: 'demorgan', expr: '~(p∨q)↔(~p∧~q)' },
+    { slug: 'ocho-vars', expr: 'a∧b∧c∧d∧e∧f∧g∧h' },
+    { slug: 'anidada', expr: '((p∧q)∨(r∧s))↔((t→u)Δ(~w∨x))' },
+    { slug: 'limite', expr: '((p∧q)∨(r∧s))↔((t→u)Δ(~w∨x))∧(~(p→r)∨(s↔~t))' },
+];
+
+export const THEMES = ['claro', 'oscuro'];
+
+// Carpeta ignorada por Git; SHOTS_DIR permite separar "antes" y "despues"
+const SHOTS_ROOT = process.env.SHOTS_DIR || 'e2e-screenshots';
+
+// Abre el simulador con el tema indicado (se fija en localStorage antes de cargar)
+export async function openApp(page, theme = 'claro') {
+    await page.addInitScript(t => localStorage.setItem('theme', t), theme === 'oscuro' ? 'dark' : 'light');
+    await page.goto('./');
+    await expect(page.locator('#expressionInput')).toBeVisible();
+    await expect(page.locator('body')).toHaveClass(theme === 'oscuro' ? /dark-mode/ : /^(?!.*dark-mode)/);
+}
+
+// Escribe la expresion y genera la tabla; devuelve el locator de la caja desplazable
+export async function generate(page, expr) {
+    await page.locator('#expressionInput').fill(expr);
+    await page.locator('#btnGenerate').click();
+    const box = page.locator('#tableContainer .tt-box');
+    await expect(box).toBeVisible();
+    // Los pasos intermedios se ven por defecto
+    await expect(page.locator('#tableContainer .tt')).toHaveClass(/show-steps/);
+    return box;
+}
+
+// Desplaza la caja de la tabla y espera a que el navegador pinte
+export async function scrollBox(box, { left, top }) {
+    await box.evaluate((el, pos) => {
+        if (pos.left !== undefined) el.scrollLeft = pos.left === 'max' ? el.scrollWidth : pos.left;
+        if (pos.top !== undefined) el.scrollTop = pos.top === 'max' ? el.scrollHeight : pos.top;
+    }, { left, top });
+    await box.page().evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
+
+// Captura en e2e-screenshots/<proyecto>/<nombre>.png
+export async function shot(page, testInfo, name, options = {}) {
+    const file = path.join(SHOTS_ROOT, testInfo.project.name, `${name}.png`);
+    await page.screenshot({ path: file, ...options });
+    return file;
+}
+
+// Medidas de la tabla en el estado actual de desplazamiento
+export function measureTable(box) {
+    return box.evaluate(el => {
+        const r = n => {
+            const b = n.getBoundingClientRect();
+            return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, width: b.width, height: b.height };
+        };
+        const cs = getComputedStyle(el);
+        const bl = parseFloat(cs.borderLeftWidth);
+        const bt = parseFloat(cs.borderTopWidth);
+        const boxRect = r(el);
+        // Area visible del contenido (sin bordes ni barra de desplazamiento)
+        const view = {
+            left: boxRect.left + bl,
+            top: boxRect.top + bt,
+            right: boxRect.left + bl + el.clientWidth,
+            bottom: boxRect.top + bt + el.clientHeight,
+        };
+        const table = el.querySelector('table');
+        const ths = [...table.querySelectorAll('thead th')];
+        const resTh = table.querySelector('thead th.res');
+        const firstResTd = table.querySelector('tbody td.res');
+        const wrapper = el.closest('.table-responsive-wrapper');
+        return {
+            view,
+            box: boxRect,
+            clientWidth: el.clientWidth,
+            clientHeight: el.clientHeight,
+            scrollWidth: el.scrollWidth,
+            scrollHeight: el.scrollHeight,
+            scrollLeft: el.scrollLeft,
+            scrollTop: el.scrollTop,
+            table: r(table),
+            resTh: r(resTh),
+            resTd: firstResTd ? r(firstResTd) : null,
+            headers: ths.map(th => ({
+                cls: th.className,
+                text: th.textContent,
+                rect: r(th),
+                // Texto cortado dentro de la celda
+                clipped: th.scrollWidth > th.clientWidth + 1,
+            })),
+            wrapper: wrapper ? { clientWidth: wrapper.clientWidth, scrollWidth: wrapper.scrollWidth } : null,
+        };
+    });
+}
+
+// Ancho del documento contra el ancho de la pantalla
+export function pageOverflow(page) {
+    return page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        // Elementos que se salen por la derecha (para el informe)
+        offenders: [...document.querySelectorAll('body *')]
+            .filter(n => n.getBoundingClientRect().right > window.innerWidth + 0.5 && !n.closest('.tt-box'))
+            .slice(0, 8)
+            .map(n => `${n.tagName.toLowerCase()}${n.id ? '#' + n.id : ''}${n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).join('.') : ''} → right=${Math.round(n.getBoundingClientRect().right)}`),
+    }));
+}

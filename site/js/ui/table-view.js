@@ -14,6 +14,23 @@ export function showWarning(container, message) {
     container.replaceChildren(p);
 }
 
+// Conectivos binarios: llevan un espacio a cada lado, como en los pasos intermedios
+const BINARY = /\s*([∧∨→↔Δ])\s*/g;
+const NBSP = ' ';
+// Union de ancho cero (word joiner): impide el corte sin agregar espacio visible
+const JOIN = '⁠';
+
+// Texto de un encabezado: espacios alrededor de los conectivos binarios y cortes de linea solo despues de un conectivo.
+// El espacio antes del conectivo no se parte; "(", "[", "{" y "~" quedan pegados a lo que sigue y ")", "]", "}" a lo que precede.
+export function formatHeader(text) {
+    return text
+        .replace(BINARY, ' $1 ')
+        .trim()
+        .replace(/ ([∧∨→↔Δ]) /g, `${NBSP}$1 `)
+        .replace(/([([{~])(?=[^\s ])/g, `$1${JOIN}`)
+        .replace(/(?<=[^\s ])([)\]}])/g, `${JOIN}$1`);
+}
+
 // Tabla de verdad: variables, pasos intermedios y resultado fijo a la derecha
 export function renderTable(container, data) {
     const total = data.headers.length;
@@ -52,7 +69,7 @@ export function renderTable(container, data) {
         const th = document.createElement('th');
         th.className = colClass[i];
         th.scope = 'col';
-        th.textContent = header;
+        th.textContent = formatHeader(header);
         headRow.appendChild(th);
     });
 
