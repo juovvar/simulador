@@ -10,6 +10,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Publicación del sitio en **GitHub Pages** (<https://juovvar.github.io/simulador/>): el workflow `pages.yml` ejecuta las pruebas y, solo si pasan, publica la carpeta `site/` en cada push a `main` (también se puede lanzar a mano).
 - Enlace a la versión en línea al inicio del README.
 - **Pruebas en navegadores con Playwright** (`npm run test:e2e`, carpeta `e2e/`): escritorio (Chromium, 1440 px), Android (Pixel 7), iPhone (WebKit) y Android de 360 px, con el sitio servido bajo `/simulador/` por un servidor estático en Node sin dependencias. `@playwright/test` es la única dependencia y solo de desarrollo; `npm test` sigue ejecutando solo las pruebas unitarias.
+- Job `e2e` en el CI (`ci.yml`): ejecuta las pruebas de Playwright en cada push a `main` y en cada pull request, con caché de los navegadores, y si fallan sube el informe como artefacto durante 7 días. `pages.yml` no cambia.
 
 ### Cambiado
 - El enlace del título apunta a `./` en lugar de `/`, para que funcione con el sitio publicado en una subcarpeta (`/simulador/`).

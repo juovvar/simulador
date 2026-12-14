@@ -119,7 +119,9 @@ git worktree remove ../simulador-java
 
 ---
 
-## Fase 1 — Versión 3.0.0 (alcance mínimo, en este orden)
+## Fase 1 — Versión 3.0.0 (alcance mínimo, en este orden) ✅ terminada
+
+**Estado:** ✅ terminada. La 3.0.0 está en `main` (ver `CHANGELOG.md`) y publicada en GitHub Pages.
 
 Se trabaja en una rama nueva desde `main` (por ejemplo `v3`), que Juan crea.
 
@@ -192,7 +194,7 @@ El `LICENSE` (AGPL-3.0), el pie de página y la sección de licencia del README 
   - `p∧` muestra el mismo error que la versión Java.
   - 9 variables distintas muestran el error de límite.
   - Tema claro y oscuro.
-  - Ancho de celular.
+  - Ancho de celular. ✅ Corregido después de la 3.0.0: con expresiones largas, la columna de resultado fija tapaba el resto de la tabla. Ahora los encabezados se parten en varias líneas, solo después de un conectivo, con un ancho máximo en celular. Lo cubren las pruebas de Playwright (`npm run test:e2e`, carpeta `e2e/`) en escritorio, Android, iPhone (WebKit) y Android de 360 px, que también corren en el CI.
 
 ---
 
@@ -206,7 +208,7 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 | 2 | **SEO básico:** título descriptivo, meta descripción, datos para redes, `robots.txt`, `sitemap.xml` | Textos finales |
 | 3 | **Sección explicativa** debajo de la herramienta: qué es una tabla de verdad, operadores y ejemplos | Contenido |
 | 4 | **Analítica sin cookies** + página de privacidad | Herramienta (Cloudflare Web Analytics o GoatCounter) |
-| 5 | **Contraste del mensaje de error:** `#c0352b` (claro) / `#fb7d72` (oscuro) | — |
+| 5 | ✅ **Contraste del mensaje de error:** `#c0352b` (claro) / `#fb7d72` (oscuro). Hecho junto con la corrección de la tabla en celular | — |
 | 6 | **Detalles del CSS detectados:** las fuentes Montserrat y Work Sans se declaran pero no se cargan, y las variables `--shadow-dark` y `--shadow-light` no están definidas | Cargar las fuentes o usar las del sistema |
 | 7 | **Versión en inglés** (`/en/`, T/F en lugar de V/F, `hreflang`) | Estructura de traducción |
 | 8 | **Clasificación:** tautología, contradicción o contingencia | Ubicación en la interfaz |
@@ -220,3 +222,4 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 | 16 | **Portugués y ruso** | Orden y quién revisa las traducciones |
 | 17 | **Funciones avanzadas:** equivalencia de 2 expresiones, validación de argumentos, NAND/NOR, FND/FNC | Cuáles y en qué orden |
 | 18 | **Suite de herramientas de matemáticas discretas** (largo plazo) | — |
+| 19 | **Ancho máximo del resultado en escritorio, si molesta:** con los espacios alrededor de los conectivos, la columna de resultado fija es más ancha (por ejemplo, 399 px con una expresión cerca de los 50 caracteres) y tapa más columnas al abrir la tabla. En celular ya tiene un ancho máximo | Si hace falta, y qué ancho |
