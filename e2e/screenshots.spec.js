@@ -3,7 +3,7 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { test, expect } from '@playwright/test';
-import { EXPRESSIONS, THEMES, openApp, generate, scrollBox, shot } from './helpers.js';
+import { EXPRESSIONS, THEMES, openApp, generate, scrollBox, shot, shotPath } from './helpers.js';
 
 /**
  * Capturas para revision manual (no comparan contra imagenes de referencia).
@@ -22,6 +22,19 @@ for (const theme of THEMES) {
         await page.locator('#btnGenerate').click();
         await expect(page.locator('#expressionError')).toBeVisible();
         await shot(page, testInfo, `${theme}-error`, { fullPage: true });
+    });
+
+    // Botones de accion de cerca: en reposo y, en escritorio, con el mouse encima de cada uno
+    test(`captura botones de accion · ${theme}`, async ({ page }, testInfo) => {
+        await openApp(page, theme);
+        await page.addStyleTag({ content: '*{transition:none!important}' });
+        const actions = page.locator('.actions-container');
+        await actions.screenshot({ path: shotPath(testInfo, `${theme}-acciones-reposo`) });
+        if (testInfo.project.name !== 'desktop') return;
+        for (const [id, name] of [['#btnClear', 'papelera'], ['#btnBackspace', 'retroceso']]) {
+            await page.locator(id).hover();
+            await actions.screenshot({ path: shotPath(testInfo, `${theme}-acciones-hover-${name}`) });
+        }
     });
 
     // Estados C1, C2 y C3 del mockup: tabla con su pildora de clasificacion

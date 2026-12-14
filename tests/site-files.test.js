@@ -1,0 +1,35 @@
+// Copyright (C) 2026 Juan José Oviedo Varona
+// Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
+// Repositorio: https://github.com/juovvar/simulador
+
+import { before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+
+/**
+ * Archivos del sitio publicado: sin imagenes sueltas que nadie usa.
+ */
+const site = name => new URL(`../site/${name}`, import.meta.url);
+
+describe('Archivos del sitio', () => {
+    let html;
+    let css;
+
+    before(async () => {
+        html = await readFile(site('index.html'), 'utf8');
+        css = await readFile(site('style.css'), 'utf8');
+    });
+
+    test('Cada imagen de site/img/ se usa en index.html o en style.css', async () => {
+        const images = await readdir(site('img/'));
+        for (const name of images) {
+            assert.ok(html.includes(`img/${name}`) || css.includes(`img/${name}`), `site/img/${name} no se usa`);
+        }
+    });
+
+    test('Los botones de accion usan iconos SVG en linea, no imagenes', () => {
+        const actions = html.match(/<div class="[^"]*\bactions-container\b[^"]*">([\s\S]*?)<\/div>/)[1];
+        assert.doesNotMatch(actions, /<img\b/i);
+        assert.equal(actions.match(/<svg\b[^>]*stroke="currentColor"/g)?.length, 2);
+    });
+});

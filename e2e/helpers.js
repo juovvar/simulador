@@ -51,9 +51,14 @@ export async function scrollBox(box, { left, top }) {
     await box.page().evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
-// Captura en e2e-screenshots/<proyecto>/<nombre>.png
+// Ruta de una captura: e2e-screenshots/<proyecto>/<nombre>.png
+export function shotPath(testInfo, name) {
+    return path.join(SHOTS_ROOT, testInfo.project.name, `${name}.png`);
+}
+
+// Captura de la pagina en e2e-screenshots/<proyecto>/<nombre>.png
 export async function shot(page, testInfo, name, options = {}) {
-    const file = path.join(SHOTS_ROOT, testInfo.project.name, `${name}.png`);
+    const file = shotPath(testInfo, name);
     await page.screenshot({ path: file, ...options });
     return file;
 }

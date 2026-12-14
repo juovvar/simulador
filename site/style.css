@@ -74,6 +74,10 @@ td { border-top: 1px solid #ccc; padding: 6px; }
 .Bt2r:hover { background: #be204a; color: #EFF3F5; }
 .Bt4b {background: #1b4591;padding: 0 22px;border: 0;border-radius: 8px;color: #fff;font-family: 'Montserrat', sans-serif;font-size: 15px;font-weight: 600;text-shadow: 1px 1px 1px #000;height: 42px;display: flex;align-items: center;justify-content: center;cursor: pointer;margin: 15px 4px 5px 4px !important; /* Margin-top aumentado para alejarse de los símbolos */box-shadow: 2px 3px 6px rgba(0,0,0,0.15);}
 .Bt4b:hover { background: #173b7d; color: #EFF3F5; }
+/* Borrar todo: icono rojo sobre fondo rosado (claro) o rojizo oscuro (oscuro); en hover, icono claro sobre rojo */
+.Bt2r {color: #c0352b;}
+body.dark-mode .Bt2r {background-color: #3b2424; color: #fb7d72;}
+body.dark-mode .Bt2r:hover {background: #be204a; color: #EFF3F5;}
 /* Retroceder usa el estilo del teclado, pero se alinea con los otros dos botones de accion */
 .actions-container .Bt2 {margin: 15px 4px 5px 4px; min-width: 42px; height: 42px;}
 

@@ -12,6 +12,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Corregido
 - **Contraste de las píldoras** en tema claro: el texto de las píldoras V/F de la columna de resultado y de la clasificación pasa a `#166534` (V) y `#a82d24` (F), con variables comunes (`--pill-v`, `--pill-f`). Antes la V de la tabla quedaba en 4,45:1 sobre su fondo; ahora todas superan 4,5:1 en los 2 temas. Las celdas V/F sin píldora no cambian.
 
+- **Íconos de papelera y retroceso:** pasan de PNG a SVG en línea que toman el color del texto del botón (`currentColor`); el de retroceso ya no se ve oscuro en tema oscuro. El botón de borrar todo usa fondo `#3b2424` con ícono `#fb7d72` en tema oscuro. Los botones tienen nombre accesible (`aria-label`) y los íconos son decorativos.
+
+### Eliminado
+- `site/img/delete.png` y `site/img/backspace.png`, reemplazados por los SVG.
+
 ### Cambiado
 - El **mensaje de error** aparece justo debajo del campo, que se marca con borde rojo (`aria-invalid` y `aria-describedby`, y el mensaje se anuncia con `role="alert"`). Desaparece al editar o borrar el campo y al generar una tabla válida; mientras se ve, no se muestra ninguna tabla.
 - La tabla desaparece también cuando el campo queda vacío (con el teclado o con el botón de retroceder), no solo con la papelera.
