@@ -20,7 +20,7 @@ for (const theme of THEMES) {
         await openApp(page, theme);
         await page.locator('#expressionInput').fill('p∧');
         await page.locator('#btnGenerate').click();
-        await expect(page.locator('#tableContainer .Txwarning')).toBeVisible();
+        await expect(page.locator('#expressionError')).toBeVisible();
         await shot(page, testInfo, `${theme}-error`, { fullPage: true });
     });
 

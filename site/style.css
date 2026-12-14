@@ -156,6 +156,14 @@ body.dark-mode {
 /* El campo se puede escribir: cursor de texto visible */
 .app-input {cursor: text; caret-color: rgb(51, 102, 204);}
 
+/* Campo y mensaje de error: el contenedor toma el ancho del campo; el mensaje no lo ensancha
+   (ancho 0) y ocupa ese mismo ancho (min-width 100%), partiendose en varias lineas si hace falta */
+.input-wrapper {display: flex; flex-direction: column; align-items: center;}
+.input-error {width: 0; min-width: 100%; margin: -12px 0 12px; text-align: center; overflow-wrap: anywhere;}
+/* Campo con error: borde rojo, tambien con el foco puesto */
+#expressionInput[aria-invalid="true"], #expressionInput[aria-invalid="true"]:focus {border-color: #c0352b;}
+body.dark-mode #expressionInput[aria-invalid="true"], body.dark-mode #expressionInput[aria-invalid="true"]:focus {border-color: #fb7d72;}
+
 /* Botón del foco */
 .theme-toggle-container {
     text-align: center;

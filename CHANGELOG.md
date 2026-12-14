@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [No publicado]
 
+### Cambiado
+- El **mensaje de error** aparece justo debajo del campo, que se marca con borde rojo (`aria-invalid` y `aria-describedby`, y el mensaje se anuncia con `role="alert"`). Desaparece al editar o borrar el campo y al generar una tabla válida; mientras se ve, no se muestra ninguna tabla.
+- La tabla desaparece también cuando el campo queda vacío (con el teclado o con el botón de retroceder), no solo con la papelera.
+
 ## [3.0.1] - 2026-12-14
 
 ### Agregado

@@ -16,6 +16,7 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 1. **Prohibido ejecutar cualquier comando de Git o de GitHub CLI**: `git status`, `git add`, `git commit`, `git push`, `git pull`, `git branch`, `git checkout`, `git switch`, `git tag`, `git merge`, `git stash`, `git restore`, `git reset`, `gh`, ni ningún otro, aunque sea de solo lectura. Juan maneja Git manualmente desde Git Bash.
 2. Cuando haga falta una operación de Git, **escribir los comandos en un bloque de código** para que Juan los copie y ejecute, explicando qué hace cada uno.
 3. Al cerrar cada subpaso, **proponer el mensaje de commit en inglés**, con el estilo de los commits del repositorio.
+   - **Nunca** agregar `Co-Authored-By` ni ninguna otra mención a Claude en los commits: ni en el mensaje, ni en el cuerpo, ni como trailer. El bloque de Git lleva solo `git commit -m "<mensaje>"`, y `git add` con los archivos explícitos del subpaso (nunca `git add -A`).
 4. Trabajar en la rama que Juan indique. No asumir ramas.
 5. **El código JavaScript siempre va repartido en varios archivos** (módulos ES), con una responsabilidad por archivo.
 6. Comentarios en español, con el mismo estilo que el código actual.
@@ -204,6 +205,11 @@ Se trabaja en la rama **`v3.1.0`**, creada desde `main`.
 5. **Fuente del sistema** (`system-ui`): se quitan las declaraciones de Montserrat y Work Sans. No se carga nada externo.
 6. **Campo vacío** con el texto de ayuda «Ingrese la proposición lógica...», centrado y en gris (`placeholder` nativo). Ese texto ya está decidido.
 7. **Botón de tema** (💡 / 🔌): solo el ícono, sin fondo.
+8. **Mensaje de error debajo del campo**, como en el mockup, con el borde del campo en rojo (`#c0352b` claro / `#fb7d72` oscuro).
+   - Accesibilidad: `aria-invalid="true"` en el campo mientras haya error, `aria-describedby` apuntando al mensaje y `role="alert"` para que se anuncie.
+   - El mensaje y el borde rojo desaparecen al editar el campo, al borrarlo o al generar una tabla válida. Con error no se muestran la tabla ni la píldora de clasificación.
+   - El texto y la posición de los errores no cambian; en celular el mensaje se parte en varias líneas dentro del ancho del campo.
+   - La tabla (con su píldora) también desaparece cuando el campo queda vacío, por cualquier medio (papelera, retroceso o teclado).
 
 ### Reglas de implementación
 

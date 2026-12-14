@@ -17,11 +17,12 @@
 
 <main class="Contvtc main-content">
 
-    <!-- Campo de entrada de la expresion -->
-    <div class="Conthcc input-wrapper">
+    <!-- Campo de entrada de la expresion y, debajo, su mensaje de error (se anuncia al aparecer) -->
+    <div class="input-wrapper">
         <input type="text" id="expressionInput" class="app-input" placeholder="Ingrese la proposición lógica..."
                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
                aria-label="Expresión lógica">
+        <p id="expressionError" class="Txwarning input-error" role="alert" hidden></p>
     </div>
 
     <!-- Teclado de simbolos, en tres grupos: agrupacion, conectivos y variables -->
