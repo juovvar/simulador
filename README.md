@@ -39,10 +39,20 @@ Luego abre <http://localhost:8000>. Sirve cualquier otro servidor estático apun
 ## Pruebas
 
 ```bash
-npm test          # equivale a: node --test
+npm test          # pruebas unitarias: node --test "tests/**/*.test.js"
 ```
 
-Las pruebas cubren el lexer, el parser, los operadores, la asociatividad, las variables, los mensajes de error, la tabla y su formato de salida, la conversión de lo que se escribe (`normalize.js`) y la coherencia entre el teclado de botones y el evaluador. El CI las ejecuta en cada push a `main` y en cada pull request.
+Las pruebas cubren el lexer, el parser, los operadores, la asociatividad, las variables, los mensajes de error, la tabla y su formato de salida, el formato de los encabezados, la conversión de lo que se escribe (`normalize.js`) y la coherencia entre el teclado de botones y el evaluador. El CI las ejecuta en cada push a `main` y en cada pull request.
+
+### Pruebas en navegadores (Playwright)
+
+```bash
+npm install                              # instala @playwright/test (solo desarrollo)
+npx playwright install chromium webkit   # navegadores, una sola vez
+npm run test:e2e                         # escritorio, Android, iPhone (WebKit) y Android de 360 px
+```
+
+Playwright levanta `e2e/static-server.mjs`, que sirve `site/` bajo `/simulador/`, igual que GitHub Pages. Las pruebas de `e2e/` revisan la tabla en celular (desborde, desplazamiento, columna de resultado y encabezado fijos, encabezados largos), el teclado y el mensaje de error. Las capturas para revisión manual se guardan en `e2e-screenshots/`, carpeta ignorada por Git. El sitio publicado sigue sin dependencias.
 
 ---
 
@@ -131,9 +141,11 @@ simulador/
 │           ├── table-view.js         Dibujo de la tabla y del interruptor de pasos
 │           └── theme.js              Tema claro/oscuro
 ├── tests/                       Pruebas con node --test
+├── e2e/                         Pruebas con Playwright y servidor estático de pruebas
 ├── docs/                        Hoja de ruta y mockups
 ├── .github/workflows/ci.yml     Integración continua
-└── package.json                 Script de pruebas (sin dependencias)
+├── playwright.config.js         Proyectos de Playwright (escritorio, Android, iPhone, 360 px)
+└── package.json                 Scripts de pruebas (Playwright solo como devDependency)
 ```
 
 ---

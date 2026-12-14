@@ -9,9 +9,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Agregado
 - Publicación del sitio en **GitHub Pages** (<https://juovvar.github.io/simulador/>): el workflow `pages.yml` ejecuta las pruebas y, solo si pasan, publica la carpeta `site/` en cada push a `main` (también se puede lanzar a mano).
 - Enlace a la versión en línea al inicio del README.
+- **Pruebas en navegadores con Playwright** (`npm run test:e2e`, carpeta `e2e/`): escritorio (Chromium, 1440 px), Android (Pixel 7), iPhone (WebKit) y Android de 360 px, con el sitio servido bajo `/simulador/` por un servidor estático en Node sin dependencias. `@playwright/test` es la única dependencia y solo de desarrollo; `npm test` sigue ejecutando solo las pruebas unitarias.
 
 ### Cambiado
 - El enlace del título apunta a `./` en lugar de `/`, para que funcione con el sitio publicado en una subcarpeta (`/simulador/`).
+- El encabezado de la columna de resultado usa el mismo formato que los pasos intermedios: un espacio a cada lado de los conectivos (`p ∧ q` en vez de `p∧q`).
+
+### Corregido
+- **Tabla de verdad en celular:** con expresiones largas, la columna de resultado fija ocupaba casi todo el ancho (hasta el 99 % en 360 px) y tapaba el resto de la tabla. En pantallas de hasta 650 px los encabezados se parten en varias líneas, solo después de un conectivo, con un ancho máximo de 120 px para los pasos y de 128 px para el resultado.
+- Contraste del mensaje de error: `#c0352b` en tema claro y `#fb7d72` en tema oscuro (antes `darkred`, poco legible sobre fondo oscuro).
 
 ## [3.0.0] - 2026-12-13
 
