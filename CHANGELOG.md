@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 - **Clasificación de la expresión:** al generar la tabla, una píldora centrada debajo de la tarjeta indica si es *Tautología* (verde), *Contradicción* (rojo) o *Contingencia* (azul). Se calcula con los valores de la columna del resultado (`site/js/logic/classify.js`), nunca con el texto de los encabezados, y se anuncia a los lectores de pantalla (`role="status"`).
+- **Sección explicativa** debajo de la herramienta: qué es una tabla de verdad y una tabla de conectivos (símbolo, nombre, cómo se escribe con el teclado y cuándo es verdadero). Las teclas listadas son las que acepta la conversión de la entrada (`normalize.js`), y una prueba comprueba que no falte ni sobre ninguna. En celular, la tabla se desplaza dentro de su contenedor, también con el teclado.
 
 ### Corregido
 - **Destello al cargar en tema oscuro:** con el tema oscuro guardado, la página se pintaba en blanco y pasaba a oscuro con una transición de 0,3 s en cada carga. Un script mínimo al inicio de `<body>` aplica el tema guardado antes del primer pintado; la transición al cambiar de tema con el botón se mantiene.

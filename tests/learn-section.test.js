@@ -1,0 +1,85 @@
+// Copyright (C) 2026 Juan José Oviedo Varona
+// Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
+// Repositorio: https://github.com/juovvar/simulador
+
+import { before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { normalize } from '../site/js/logic/normalize.js';
+import { OPERATORS } from '../site/js/logic/operators.js';
+
+/**
+ * Seccion explicativa (site/index.html): la tabla de conectivos debe coincidir con lo que acepta el simulador.
+ * Las teclas de "Se escribe con" salen de normalize.js: cada una se convierte en su simbolo y no falta ninguna.
+ */
+
+const decode = text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const SYMBOLS = OPERATORS.map(op => op.symbol);
+
+// Todo lo que el usuario puede escribir y que normalize() convierte en un solo conectivo:
+// caracteres ASCII imprimibles, ¬, y combinaciones de 2 y 3 caracteres de < - = >
+function typedSynonyms() {
+    const candidates = [];
+    for (let code = 0x21; code <= 0x7e; code++) candidates.push(String.fromCharCode(code));
+    candidates.push('¬');
+    const parts = ['<', '-', '=', '>'];
+    for (const a of parts) for (const b of parts) {
+        candidates.push(a + b);
+        for (const c of parts) candidates.push(a + b + c);
+    }
+    const bySymbol = new Map(SYMBOLS.map(s => [s, new Set()]));
+    for (const typed of candidates) {
+        const out = normalize(typed);
+        if (bySymbol.has(out)) {
+            bySymbol.get(out).add(typed);
+        }
+    }
+    return bySymbol;
+}
+
+describe('Seccion explicativa: tabla de conectivos', () => {
+    let rows;
+
+    before(async () => {
+        const html = await readFile(new URL('../site/index.html', import.meta.url), 'utf8');
+        const table = html.match(/<table class="connectives">([\s\S]*?)<\/table>/)[1];
+        const body = table.match(/<tbody>([\s\S]*?)<\/tbody>/)[1];
+        rows = [...body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(([, tr]) => {
+            const cells = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(m => m[1]);
+            return {
+                symbol: decode(cells[0].trim()),
+                name: cells[1].trim(),
+                keys: [...cells[2].matchAll(/<kbd>([\s\S]*?)<\/kbd>/g)].map(m => decode(m[1])),
+                typing: cells[2],
+            };
+        });
+    });
+
+    test('Una fila por conectivo del evaluador, en orden de precedencia', () => {
+        assert.deepEqual(rows.map(r => r.symbol), SYMBOLS);
+    });
+
+    test('Cada tecla listada se convierte en el simbolo de su fila', () => {
+        for (const row of rows) {
+            for (const key of row.keys) {
+                assert.equal(normalize(key), row.symbol, `"${key}" en la fila de ${row.name}`);
+            }
+        }
+    });
+
+    test('No falta ninguna forma de escribir un conectivo', () => {
+        const synonyms = typedSynonyms();
+        for (const row of rows) {
+            const listed = new Set(row.keys);
+            const missing = [...synonyms.get(row.symbol)].filter(typed => !listed.has(typed));
+            assert.deepEqual(missing, [], `formas de escribir ${row.symbol} que no aparecen en la tabla`);
+        }
+    });
+
+    test('Δ no tiene sinonimo: solo el boton', () => {
+        const xor = rows.find(r => r.symbol === 'Δ');
+        assert.deepEqual(xor.keys, []);
+        assert.match(xor.typing, /solo el botón Δ/);
+        assert.equal(typedSynonyms().get('Δ').size, 0);
+    });
+});

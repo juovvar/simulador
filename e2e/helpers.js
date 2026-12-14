@@ -117,9 +117,10 @@ export function pageOverflow(page) {
     return page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
-        // Elementos que se salen por la derecha (para el informe)
+        // Elementos que se salen por la derecha (para el informe). No cuentan los que estan dentro de un contenedor
+        // con desplazamiento propio: la tabla de verdad (.tt-box) y la tabla de conectivos (.learn-scroll)
         offenders: [...document.querySelectorAll('body *')]
-            .filter(n => n.getBoundingClientRect().right > window.innerWidth + 0.5 && !n.closest('.tt-box'))
+            .filter(n => n.getBoundingClientRect().right > window.innerWidth + 0.5 && !n.closest('.tt-box, .learn-scroll'))
             .slice(0, 8)
             .map(n => `${n.tagName.toLowerCase()}${n.id ? '#' + n.id : ''}${n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).join('.') : ''} → right=${Math.round(n.getBoundingClientRect().right)}`),
     }));

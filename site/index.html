@@ -81,6 +81,35 @@
     </div>
 </main>
 
+<!-- Seccion explicativa: texto estatico, secundario a la herramienta (se descubre al desplazarse).
+     Las teclas de cada conectivo deben ser las que acepta js/logic/normalize.js; lo verifica tests/learn-section.test.js -->
+<section class="learn" aria-labelledby="learnTitle">
+    <div class="learn-block">
+        <h2 id="learnTitle">¿Qué es una tabla de verdad?</h2>
+        <p>Una tabla de verdad muestra el valor (verdadero o falso) de una expresión lógica para cada combinación posible de valores de sus variables. Con n variables hay 2<sup>n</sup> filas, así que permite comprobar de forma sistemática cuándo se cumple una proposición.</p>
+    </div>
+
+    <div class="learn-block">
+        <h2 id="connectivesTitle">Conectivos</h2>
+        <!-- En pantallas angostas la tabla se desplaza dentro de su contenedor (tambien con el teclado) -->
+        <div class="learn-scroll" role="region" aria-labelledby="connectivesTitle" tabindex="0">
+            <table class="connectives">
+                <thead>
+                    <tr><th scope="col">Símbolo</th><th scope="col">Nombre</th><th scope="col">Se escribe con</th><th scope="col">Es verdadero cuando</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td class="connective-symbol">~</td><td>Negación</td><td><kbd>~</kbd> <kbd>!</kbd> <kbd>¬</kbd></td><td>p es falso</td></tr>
+                    <tr><td class="connective-symbol">∧</td><td>Conjunción</td><td><kbd>&amp;</kbd> <kbd>^</kbd></td><td>p y q son verdaderos</td></tr>
+                    <tr><td class="connective-symbol">∨</td><td>Disyunción</td><td><kbd>|</kbd> <kbd>v</kbd> <kbd>V</kbd></td><td>al menos uno es verdadero</td></tr>
+                    <tr><td class="connective-symbol">Δ</td><td>Disyunción exclusiva</td><td>solo el botón Δ</td><td>exactamente uno es verdadero</td></tr>
+                    <tr><td class="connective-symbol">→</td><td>Condicional</td><td><kbd>-&gt;</kbd> <kbd>=&gt;</kbd></td><td>p es falso o q es verdadero</td></tr>
+                    <tr><td class="connective-symbol">↔</td><td>Bicondicional</td><td><kbd>&lt;-&gt;</kbd> <kbd>&lt;=&gt;</kbd></td><td>p y q tienen el mismo valor</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
 <!--Pie de pagina-->
 <footer class="footer-credits">
     <p>Creado por <a href="https://github.com/juovvar/simulador" target="_blank" rel="noopener noreferrer" class="author-link">juovvar</a></p>
