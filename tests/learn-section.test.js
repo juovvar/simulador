@@ -5,7 +5,9 @@
 import { before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { CONTINGENCY, CONTRADICTION, TAUTOLOGY, classify } from '../site/js/logic/classify.js';
 import { normalize } from '../site/js/logic/normalize.js';
+import { generateTable } from '../site/js/logic/table.js';
 import { OPERATORS } from '../site/js/logic/operators.js';
 
 /**
@@ -81,5 +83,30 @@ describe('Seccion explicativa: tabla de conectivos', () => {
         assert.deepEqual(xor.keys, []);
         assert.match(xor.typing, /solo el botón Δ/);
         assert.equal(typedSynonyms().get('Δ').size, 0);
+    });
+});
+
+describe('Seccion explicativa: ejemplos', () => {
+    let chips;
+
+    before(async () => {
+        const html = await readFile(new URL('../site/index.html', import.meta.url), 'utf8');
+        chips = [...html.matchAll(/<button[^>]*class="example-chip"[^>]*data-expr="([^"]*)"[^>]*>([^<]*)<\/button>/g)]
+            .map(([, expr, text]) => ({ expr: decode(expr), text: decode(text).trim() }));
+    });
+
+    test('Los 3 ejemplos de la hoja de ruta, en orden', () => {
+        assert.deepEqual(chips.map(c => c.expr), ['p∨~p', 'p∧~p', '(p∧q)→r']);
+    });
+
+    test('Cada boton muestra la expresion que carga y ya esta normalizada', () => {
+        for (const c of chips) {
+            assert.equal(c.text, c.expr);
+            assert.equal(normalize(c.expr), c.expr);
+        }
+    });
+
+    test('Un ejemplo de cada clasificacion: tautologia, contradiccion y contingencia', () => {
+        assert.deepEqual(chips.map(c => classify(generateTable(c.expr))), [TAUTOLOGY, CONTRADICTION, CONTINGENCY]);
     });
 });

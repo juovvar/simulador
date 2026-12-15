@@ -205,6 +205,12 @@ body.dark-mode #expressionInput[aria-invalid="true"], body.dark-mode #expression
 .connectives td {padding: 9px 10px; border-top: 0; border-bottom: 1px solid var(--border-color); vertical-align: top;}
 .connectives td.connective-symbol {font-size: 18px; color: var(--key-op); width: 56px;}
 .connectives kbd {font-family: ui-monospace, Consolas, "SF Mono", Menlo, monospace; font-size: 13px; background: var(--btn-bg); color: var(--btn-text); border-radius: 5px; padding: 1px 6px; white-space: nowrap;}
+/* Ejemplos: botones tipo chip con el estilo del teclado, mas anchos, en filas */
+.example-chips {display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px;}
+.example-chip {height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--btn-bg); color: var(--btn-text); font-size: 17px; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease;}
+.example-chip:hover {background: #004884; color: #EFF3F5;}
+.example-chip:focus-visible {outline: 2px solid var(--key-op); outline-offset: 2px;}
+.examples-hint {margin-top: 8px; font-size: 14px; color: var(--learn-muted);}
 :root {--learn-muted: #5f6b7c;}
 body.dark-mode {--learn-muted: #8d99aa;}
 @media (max-width: 650px) {

@@ -43,6 +43,15 @@ for (const theme of THEMES) {
         }
     });
 
+    // Lo que se ve despues de elegir un ejemplo en la seccion explicativa (la pagina sube hasta el campo)
+    test(`captura ejemplo elegido · ${theme}`, async ({ page }, testInfo) => {
+        await openApp(page, theme);
+        await page.locator('.example-chip[data-expr="(p∧q)→r"]').click();
+        await expect(page.locator('#tableContainer .tt-class')).toBeVisible();
+        await page.waitForFunction(() => new Promise(r => setTimeout(() => r(true), 800)));
+        await shot(page, testInfo, `${theme}-ejemplo-elegido`);
+    });
+
     // Estados C1, C2 y C3 del mockup: tabla con su pildora de clasificacion
     for (const [slug, expr] of [['tautologia', 'p∨~p'], ['contradiccion', 'p∧~p'], ['contingencia', '(p∧q)→r']]) {
         test(`captura clasificacion ${slug} · ${theme}`, async ({ page }, testInfo) => {

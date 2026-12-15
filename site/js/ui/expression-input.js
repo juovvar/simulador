@@ -7,7 +7,7 @@ import { normalizeWithCursor } from '../logic/normalize.js';
 /**
  * Campo de la expresion: se puede escribir y pegar, y lo escrito se convierte a los simbolos
  * del simulador mientras se escribe, conservando la posicion del cursor.
- * Devuelve las acciones que usan los botones: insertar en el cursor, retroceder y limpiar.
+ * Devuelve las acciones que usan los botones: insertar en el cursor, retroceder, limpiar y reemplazar el texto.
  * onChange(valor) se llama cada vez que el contenido cambia (escribir, pegar, botones o limpiar).
  */
 export function setupExpressionInput(input, { onSubmit, onChange = () => {} }) {
@@ -76,5 +76,12 @@ export function setupExpressionInput(input, { onSubmit, onChange = () => {} }) {
         onChange('');
     }
 
-    return { insert, backspace, clear };
+    // Reemplaza todo el texto (p. ej. con un ejemplo), normalizado y con el cursor al final; no enfoca el campo
+    function setValue(text) {
+        const result = normalizeWithCursor(text, text.length);
+        input.value = result.text;
+        onChange(input.value);
+    }
+
+    return { insert, backspace, clear, setValue };
 }

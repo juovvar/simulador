@@ -5,9 +5,11 @@
 import { classify } from './logic/classify.js';
 import { generateTable } from './logic/table.js';
 import { showClassification } from './ui/classification-view.js';
+import { setupExamples } from './ui/examples.js';
 import { setupExpressionInput } from './ui/expression-input.js';
 import { clearInputError, showInputError } from './ui/input-error.js';
 import { setupKeypad } from './ui/keypad.js';
+import { reveal } from './ui/reveal.js';
 import { renderTable } from './ui/table-view.js';
 import { setupTheme } from './ui/theme.js';
 
@@ -57,6 +59,14 @@ function generate() {
     renderTable(tableContainer, table);
     showClassification(tableContainer, classify(table));
 }
+
+// Ejemplos de la seccion explicativa: cargan la expresion, generan la tabla y suben hasta el campo;
+// si asi la pildora de clasificacion no cabe entera, bajan lo justo para verla con 16 px de margen
+setupExamples(document.querySelectorAll('.example-chip'), expr => {
+    field.setValue(expr);
+    generate();
+    reveal(input, tableContainer.querySelector('.tt-class'), 16);
+});
 
 function showError(message) {
     tableContainer.replaceChildren();
