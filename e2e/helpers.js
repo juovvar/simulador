@@ -2,12 +2,26 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { expect } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 import path from 'node:path';
 
 /**
  * Utilidades compartidas por las pruebas de Playwright (no es un archivo de pruebas).
  */
+
+// CPU_SLOWDOWN=4 (por ejemplo) ralentiza la CPU de la pagina en Chromium (CDP), para reproducir un equipo lento
+// como el del CI. Sin la variable, o en WebKit (que no tiene CDP), no cambia nada
+const CPU_SLOWDOWN = Number(process.env.CPU_SLOWDOWN) || 0;
+
+export const test = base.extend({
+    page: async ({ page, browserName }, use) => {
+        if (CPU_SLOWDOWN > 1 && browserName === 'chromium') {
+            const cdp = await page.context().newCDPSession(page);
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN });
+        }
+        await use(page);
+    },
+});
 
 // Expresiones de uso real: corta, ancha, muchas variables, anidada y cerca del limite de 50 caracteres
 export const EXPRESSIONS = [

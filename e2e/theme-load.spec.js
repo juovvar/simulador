@@ -2,7 +2,8 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './helpers.js';
 
 /**
  * Tema guardado aplicado antes del primer pintado: con el oscuro, la pagina nunca se pinta en blanco
