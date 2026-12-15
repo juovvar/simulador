@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 
 /**
- * Archivos del sitio publicado: sin imagenes sueltas que nadie usa y sin fuentes externas.
+ * Archivos del sitio publicado: sin imagenes sueltas que nadie usa, sin fuentes externas y donaciones sin widget.
  */
 const site = name => new URL(`../site/${name}`, import.meta.url);
 
@@ -35,6 +35,13 @@ describe('Archivos del sitio', () => {
 
     test('La pagina usa la fuente del sistema', () => {
         assert.match(css, /body\s*\{[^}]*font-family:\s*system-ui\b/);
+    });
+
+    test('Donaciones: FUNDING.yml apunta a Ko-fi y la pagina usa un enlace simple, sin widget', async () => {
+        const funding = await readFile(new URL('../.github/FUNDING.yml', import.meta.url), 'utf8');
+        assert.equal(funding.trim(), 'ko_fi: juovvar');
+        assert.match(html, /<a href="https:\/\/ko-fi\.com\/juovvar" target="_blank" rel="noopener noreferrer">/);
+        assert.doesNotMatch(html, /<(script|iframe|img)\b[^>]*ko-fi/i);
     });
 
     test('Los botones de accion usan iconos SVG en linea, no imagenes', () => {

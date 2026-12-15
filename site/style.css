@@ -308,3 +308,10 @@ body.dark-mode .tt-steps[aria-pressed="true"] .tt-sw{background:#4ade80}
 .copyright a:hover {
   color: #4da3ff;
 }
+
+/* Enlace de donacion: pequeño y subrayado como el de la licencia, pero sin atenuar, para llegar a 4,5:1 */
+:root {--footer-link: #666666;}
+body.dark-mode {--footer-link: #9aa0a6;}
+.donate {font-size: 0.75rem;}
+.donate a, .donate a:visited {color: var(--footer-link); text-decoration: underline;}
+.donate a:hover {color: var(--key-op);}

@@ -127,7 +127,8 @@ export function pageOverflow(page) {
 }
 
 // Contraste del texto de cada elemento contra su fondo real: se mezclan los fondos (con transparencia)
-// del elemento y de sus ancestros hasta llegar a uno opaco (o al blanco, si ninguno lo es)
+// del elemento y de sus ancestros hasta llegar a uno opaco (o al blanco, si ninguno lo es).
+// La opacidad del elemento y de sus ancestros atenua el texto sobre ese fondo
 export function textContrasts(locator) {
     return locator.evaluateAll(els => els.map(el => {
         const parse = s => {
@@ -148,7 +149,12 @@ export function textContrasts(locator) {
             const ch = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
             return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
         };
-        const [hi, lo] = [lum(parse(getComputedStyle(el).color)), lum(bg)].sort((a, b) => b - a);
+        let opacity = 1;
+        for (let n = el; n; n = n.parentElement) opacity *= parseFloat(getComputedStyle(n).opacity);
+        const fg = parse(getComputedStyle(el).color);
+        const a = fg.a * opacity;
+        const text = { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a) };
+        const [hi, lo] = [lum(text), lum(bg)].sort((x, y) => y - x);
         return { text: el.textContent, contrast: (hi + 0.05) / (lo + 0.05) };
     }));
 }
