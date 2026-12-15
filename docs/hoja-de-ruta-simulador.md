@@ -6,8 +6,8 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 1. Abrir Claude Code en el repositorio, en **modo plan**.
 2. Pedir: *"Lee `docs/hoja-de-ruta-simulador.md` y propón el plan para la Fase N"*.
 3. Juan revisa y ajusta el plan.
-4. Con el plan aprobado, pasar a **modo auto** para que escriba el código.
-5. Al terminar la fase, Claude Code entrega los comandos de Git y el mensaje de commit; Juan los ejecuta en Git Bash.
+4. Con el plan aprobado, pasar a **modo auto** para que escriba el código, con una **pausa al final de cada subpaso** (pruebas, verificación, informe y comandos de commit).
+5. En cada pausa, Claude Code entrega los comandos de Git y el mensaje de commit; Juan los ejecuta en Git Bash.
 
 ---
 
@@ -15,12 +15,16 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 
 1. **Prohibido ejecutar cualquier comando de Git o de GitHub CLI**: `git status`, `git add`, `git commit`, `git push`, `git pull`, `git branch`, `git checkout`, `git switch`, `git tag`, `git merge`, `git stash`, `git restore`, `git reset`, `gh`, ni ningún otro, aunque sea de solo lectura. Juan maneja Git manualmente desde Git Bash.
 2. Cuando haga falta una operación de Git, **escribir los comandos en un bloque de código** para que Juan los copie y ejecute, explicando qué hace cada uno.
-3. Al cerrar cada fase, **proponer el mensaje de commit en inglés**, con el estilo de los commits del repositorio.
+3. Al cerrar cada subpaso, **proponer el mensaje de commit en inglés**, con el estilo de los commits del repositorio.
+   - **Nunca** agregar `Co-Authored-By` ni ninguna otra mención a Claude en los commits: ni en el mensaje, ni en el cuerpo, ni como trailer. El bloque de Git lleva solo `git commit -m "<mensaje>"`, y `git add` con los archivos explícitos del subpaso (nunca `git add -A`).
 4. Trabajar en la rama que Juan indique. No asumir ramas.
 5. **El código JavaScript siempre va repartido en varios archivos** (módulos ES), con una responsabilidad por archivo.
 6. Comentarios en español, con el mismo estilo que el código actual.
-7. **No agregar dependencias externas sin preguntar.** Las pruebas usan el ejecutor nativo de Node (`node --test`).
-8. Antes de dar una fase por terminada: ejecutar las pruebas, verificar la página en un servidor local y reportar el resultado.
+7. **No agregar dependencias externas sin preguntar.** Las pruebas unitarias usan el ejecutor nativo de Node (`node --test`, `npm test`) y las de navegador usan Playwright (`npm run test:e2e`), que ya es dependencia de desarrollo.
+8. Antes de dar un subpaso por terminado: ejecutar las pruebas unitarias y las de Playwright, verificar la página en un servidor local y reportar el resultado.
+9. **Las pruebas no se aflojan.** Si una prueba falla, se corrige la interfaz, no lo que mide la prueba. Si una comprobación tiene que cambiar, explicar por qué antes de cambiarla.
+10. Lo que ya está decidido en esta hoja de ruta se aplica sin preguntar; lo que no, se consulta.
+11. Cuando haya varias opciones de diseño, prototiparlas con capturas y métricas antes de elegir.
 
 > **Nota para Juan:** para que la regla 1 se cumpla aunque Claude Code esté en modo auto, agrega esta regla de permisos en `.claude/settings.local.json` del repositorio (ese archivo no se sube a GitHub):
 >
@@ -36,26 +40,28 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 
 ## Contexto del proyecto
 
-- Repositorio: `juovvar/simulador`. Última versión publicada: **3.0.1** (etiqueta `v3.0.1`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
-- **Rama `main`** (donde se trabaja la 3.0.0):
-  - Ya **no tiene el backend Java**, ni Maven, ni Docker, ni workflow de CI.
-  - Solo queda el frontend en `SimuladorTablasVerdad/src/main/resources/static/`: `index.html`, `app.js`, `style.css`, `img/`. Hoy no funciona por sí solo, porque `app.js` todavía llama a `POST /api/evaluar` y dibuja la respuesta `{ varCount, stepCount, headers, rows }`.
-  - Licencia **AGPL-3.0** ya aplicada: `LICENSE`, pie de página, sección de licencia en el README y entrada en el CHANGELOG bajo `[No publicado]`.
-  - El README todavía describe el proyecto Java: hay que reescribirlo (ver 1.6).
-- **Rama `java`**: la versión 2.0.0 completa en **Java 21** sin frameworks, con Maven Wrapper, Dockerfile, 85 pruebas JUnit 5 y CI en GitHub Actions. Desplegada en **Render** (plan gratuito, auto-deploy "After CI Checks Pass"). Licencia MIT. Congelada.
+- Repositorio: `juovvar/simulador`. Última versión publicada: **3.1.0** (etiqueta `v3.1.0`, la crea Juan sobre el merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
+- **Rama `main`**: sitio 100 % estático, licencia **AGPL-3.0-only**, publicado en **GitHub Pages** (https://juovvar.github.io/simulador/) con `.github/workflows/pages.yml` en cada push a `main`, solo si pasan las pruebas.
+  - `site/`: lo único que se publica (`index.html`, `style.css`, `img/`, `js/app.js`, `js/logic/` y `js/ui/`).
+  - `tests/`: pruebas unitarias con `node --test`.
+  - `e2e/` y `playwright.config.js`: pruebas en navegador con Playwright (escritorio con Chromium a 1440 px, Android con el perfil «Pixel 7», iPhone con el perfil «iPhone 17» y WebKit, y Android pequeño con el perfil «Pixel 10» llevado a 360 × 780 px).
+  - `.github/workflows/ci.yml`: jobs `test` (unitarias) y `e2e` (Playwright) en push a `main` y en pull requests.
+  - `docs/`: esta hoja de ruta y los mockups (`docs/mockups/`).
+  - Los encabezados de la tabla se muestran con `formatHeader()` (`site/js/ui/table-view.js`), que agrega espacios y caracteres invisibles (U+2060). **Ese texto es solo para mostrar:** la clasificación, compartir o exportar deben usar la expresión original y los valores calculados, nunca el texto del encabezado.
+- **Rama `java`**: la versión 2.0.0 completa en **Java 21** sin frameworks, con Maven Wrapper, Dockerfile, 85 pruebas JUnit 5 y CI en GitHub Actions. Desplegada en **Render** (https://simulador-445j.onrender.com, plan gratuito, auto-deploy "After CI Checks Pass"), con `noindex` y la franja "Versión Java (demo de portafolio)". Licencia MIT. Congelada.
   - Lógica en `SimuladorTablasVerdad/src/main/java/com/simulador/logic/`: `Syntax`, `Operator`, `Token`, `Lexer`, `Parser` (shunting-yard que arma un AST), `Expr` (sealed interface con records), `TableGenerator`, `TruthTable`, `ExpressionException`. Solo usa `java.util`.
   - Pruebas en `SimuladorTablasVerdad/src/test/java/com/simulador/`.
 - `.github/portfolio.json` alimenta el portafolio de Juan (nombre, descripción y tecnologías del proyecto).
 
 ### Cómo consulta Claude Code el código Java
 
-Como Claude Code no puede usar Git, no puede leer la rama `java` directamente. Antes de la Fase 1, **Juan** crea una copia de solo consulta en una carpeta hermana:
+Como Claude Code no puede usar Git, no puede leer la rama `java` directamente. Si hace falta consultarla, **Juan** crea una copia de solo consulta en una carpeta hermana:
 
 ```bash
 git worktree add ../simulador-java java
 ```
 
-Claude Code lee el código y las pruebas Java desde `../simulador-java/` **sin modificar nada ahí**. Al terminar la 3.0.0, Juan la quita con:
+Claude Code lee el código y las pruebas Java desde `../simulador-java/` **sin modificar nada ahí**. Al terminar, Juan la quita con:
 
 ```bash
 git worktree remove ../simulador-java
@@ -65,12 +71,15 @@ git worktree remove ../simulador-java
 
 ## Decisiones ya tomadas
 
-- El simulador pasa a ser un **sitio 100 % estático**: la evaluación se hace en el navegador con JavaScript. Sin servidor, sin cuentas, sin base de datos.
+- El simulador es un **sitio 100 % estático**: la evaluación se hace en el navegador con JavaScript. Sin servidor, sin cuentas, sin base de datos. Si algún día hay historial, va en `localStorage`.
+- **Hosting:** GitHub Pages en `juovvar.github.io/simulador/` mientras no haya dominio propio. Cuando exista, se le asigna al portafolio (sitio de usuario) y el simulador lo hereda como `midominio.com/simulador/`, con redirección automática desde github.io.
 - La versión Java se conserva en una **rama `java`**, desplegada en Render como demo de portafolio, **congelada** (solo correcciones de seguridad) y con licencia **MIT**.
-- `main` usa licencia **AGPL-3.0** (ya aplicada). Las versiones hasta la 2.0.0 y la rama `java` siguen bajo MIT.
+- `main` usa licencia **AGPL-3.0-only**. Las versiones hasta la 2.0.0 y la rama `java` siguen bajo MIT. El README ofrece licencia comercial.
+- **Idiomas:** una carpeta por idioma (`/es/`, `/en/`…) con `hreflang`, cuando llegue el momento. El inglés es la prioridad.
+- **Monetización:** donaciones solo por **Ko-fi** (https://ko-fi.com/juovvar), con enlace simple, sin widget. GitHub Sponsors descartado por ahora. **Sin publicidad** hasta que haya dominio propio, sección explicativa publicada y tráfico real medido.
 - **Reglas de entrada por teclado:**
   - Los espacios se ignoran.
-  - Sinónimos que se convierten **mientras se escribe**, mostrando el símbolo en el campo:
+  - Sinónimos que se convierten **mientras se escribe**, mostrando el símbolo en el campo (la fuente es `site/js/logic/normalize.js`):
 
     | Símbolo | Sinónimos |
     |---|---|
@@ -79,7 +88,7 @@ git worktree remove ../simulador-java
     | `∨` | `\|`, `v`, `V` |
     | `→` | `->`, `=>` |
     | `↔` | `<->`, `<=>` |
-    | `Δ` | sin sinónimo |
+    | `Δ` | sin sinónimo (solo el botón) |
 
   - No se aceptan palabras (`AND`, `OR`, `NOT`): generan ambigüedad con las variables.
   - Mayúsculas y minúsculas son la misma variable; se muestra en minúscula.
@@ -94,132 +103,167 @@ git worktree remove ../simulador-java
   | Variables | `#6d28d9` | `#c4b5fd` | cursiva |
 
 - Los **pasos intermedios** se muestran **activados por defecto**. El interruptor se queda sin texto.
-- **Alcance por versión:** la 3.0.0 tiene un alcance mínimo fijo. Lo que entra en cada versión siguiente se decide justo antes de desarrollarla, con un mockup incremental cuando haya cambios de interfaz.
+- **Alcance por versión:** lo que entra en cada versión se decide justo antes de desarrollarla, con un mockup incremental cuando haya cambios de interfaz. Los mockups van en `docs/mockups/`. Son solo referencia visual: no se copia su código tal cual.
 
 ---
 
 ## Fase 0 — Rama `java` (casi terminada)
 
-**Ya hecho por Juan:**
+**Ya hecho:**
 - ✅ Rama `java` creada desde `main`, con todo el historial.
 - ✅ CI de la rama `java` configurado para ejecutarse también en `push` a `java`.
 - ✅ Render despliega desde `java`, con auto-deploy "After CI Checks Pass". Verificado en línea.
 - ✅ Etiqueta `v2.0.0` creada.
 - ✅ Backend Java retirado de `main`.
 - ✅ Licencia AGPL-3.0 aplicada en `main`.
+- ✅ `<meta name="robots" content="noindex">` y franja "Versión Java (demo de portafolio)" en el `index.html` de `java`.
 
 **Pendiente (cambio pequeño en la rama `java`):**
 1. Juan crea una rama temporal desde `java` (Claude Code entrega los comandos).
 2. Claude Code agrega al `index.html` de esa rama:
-   - `<meta name="robots" content="noindex">`, para que Google no la indexe y no compita con el sitio principal.
-   - Una franja discreta arriba: "Versión Java (demo de portafolio)". El enlace a la versión actual se agrega cuando exista el dominio definitivo.
+   - En la franja, el enlace "Usa la versión actual" hacia `https://juovvar.github.io/simulador/`.
+   - `<link rel="canonical" href="https://juovvar.github.io/simulador/">`.
+   - **Ojo:** la política CSP del backend (`style-src 'self'`) no permite estilos en línea; todo el estilo va en `style.css`.
 3. Juan hace commit y push, y abre un pull request **hacia `java`** (no hacia `main`). El CI lo prueba y, al fusionar, Render despliega solo si las pruebas pasan.
 
-**El `<link rel="canonical">` hacia el dominio definitivo queda pendiente** hasta que exista el dominio.
+Cuando exista el dominio propio, el enlace y el `canonical` se actualizan a la nueva dirección.
 
 ---
 
-## Fase 1 — Versión 3.0.0 (alcance mínimo, en este orden) ✅ terminada
+## Fase 1 — Versión 3.0.0 ✅ terminada (con la corrección 3.0.1)
 
-**Estado:** ✅ terminada. La 3.0.0 está en `main` (ver `CHANGELOG.md`) y publicada en GitHub Pages.
+**Estado:** ✅ terminada. La 3.0.0 y la 3.0.1 están en `main` (ver `CHANGELOG.md`) y publicadas en GitHub Pages. Lo que sigue es el registro de lo que se pidió; describe `main` como estaba **antes** de esta fase (rutas de la época de Java incluidas).
 
-Se trabaja en una rama nueva desde `main` (por ejemplo `v3`), que Juan crea.
-
-**Referencia visual:** `docs/mockups/mockup-v3.0.0.html` muestra cómo debe verse la interfaz al terminar esta fase, y `docs/mockups/mockup-v3.0.0.md` explica el diseño. Ante cualquier duda de apariencia (colores, espacios, estados), el mockup manda. Es solo una referencia: no copiar su código tal cual al sitio, sino aplicar el diseño sobre `index.html`, `style.css` y `app.js`.
+**Referencia visual:** `docs/mockups/mockup-v3.0.0.html` y `docs/mockups/mockup-v3.0.0.md`.
 
 ### 1.1 Migrar el evaluador a JavaScript
 
 Objetivo: **el mismo comportamiento que la versión Java**, ahora en el navegador.
 
-- Portar la lógica a módulos ES separados. Estructura sugerida (Claude Code puede proponer ajustes en el plan):
-  - `operators.js`: conectivos, precedencia, asociatividad y semántica (equivale a `Operator`), variables y límites (equivale a `Syntax`).
-  - `lexer.js`, `parser.js`, `table.js`: la lógica (equivalen a `Lexer`, `Parser` + `Expr`, `TableGenerator` + `TruthTable`).
-  - `app.js`: solo la interfaz.
+- Portar la lógica a módulos ES separados (`operators.js`, `lexer.js`, `parser.js`, `table.js`; `app.js` solo la interfaz).
 - Conservar:
-  - La salida `{ varCount, stepCount, headers, rows }`, para que `renderTable()` no cambie.
+  - La salida `{ varCount, stepCount, headers, rows }`.
   - Los **mensajes de error, con el mismo texto y las mismas posiciones**.
   - Los límites: 50 caracteres y 8 variables distintas.
-  - `→` asociativo a la derecha y la precedencia actual: `~` > `∧` > `∨` > `Δ` > `→` > `↔`.
+  - `→` asociativo a la derecha y la precedencia: `~` > `∧` > `∨` > `Δ` > `→` > `↔`.
 - Reemplazar el `fetch('/api/evaluar')` por una llamada directa a la función local.
-- El código Java de referencia está en `../simulador-java/` (ver "Cómo consulta Claude Code el código Java").
-- **Pruebas:** portar las pruebas de lógica de Java a `node --test` cubriendo los mismos casos (lexer, parser, operadores, expresiones, asociatividad, variables, validación de entrada, tabla y formato de salida). Las pruebas propias del servidor HTTP, JSON, seguridad y límite de peticiones no se portan.
-- **Ubicación de los archivos:** el frontend sigue en `SimuladorTablasVerdad/src/main/resources/static/`, una ruta que ya no tiene sentido sin Java. Proponer en el plan la nueva estructura de carpetas (sitio, pruebas, documentación), teniendo en cuenta que el hosting estático todavía no está decidido.
-- **CI:** `main` no tiene workflow. Crear uno nuevo, `.github/workflows/ci.yml`, que ejecute `node --test` en `push` a `main` y en pull requests.
+- **Pruebas:** portar las pruebas de lógica de Java a `node --test`.
+- **Estructura de carpetas:** el frontend estaba en `SimuladorTablasVerdad/src/main/resources/static/`; pasó a `site/`, `tests/` y `docs/`.
+- **CI:** crear `.github/workflows/ci.yml` con `node --test` en `push` a `main` y en pull requests.
 
 ### 1.2 Escribir con el teclado
-
-Implementar las reglas de entrada de "Decisiones ya tomadas":
 
 - Quitar `readonly` del campo.
 - Crear `normalize.js` (espacios, sinónimos, mayúsculas, `v` como `∨`), con sus propias pruebas.
 - La conversión ocurre mientras se escribe y **conserva la posición del cursor**. También aplica al pegar texto.
-- Los botones del teclado insertan el símbolo **en la posición del cursor**, ya no solo al final.
-- El botón de retroceder borra el carácter **antes del cursor**.
-- La tecla **Enter** genera la tabla.
-- El límite de 50 caracteres se mide sobre la expresión ya normalizada.
-- Las posiciones de los mensajes de error corresponden a lo que se ve en el campo.
-- Variables aceptadas: `a`–`z` sin `v`, máximo 8 distintas.
+- Los botones insertan el símbolo **en la posición del cursor**; retroceder borra el carácter **antes del cursor**; **Enter** genera la tabla.
+- El límite de 50 caracteres se mide sobre la expresión ya normalizada, y las posiciones de error corresponden a lo que se ve en el campo.
 
 ### 1.3 Teclado de botones
 
-- Reemplazar el botón de la variable `v` por `x`.
-- Agregar una clase de grupo a cada botón (`key-group`, `key-op`, `key-var`) y los colores definidos, con variables CSS en `:root` y en `body.dark-mode`.
-- Mantener el efecto actual al pasar el mouse.
-- Ajustar la prueba de coherencia del teclado: los botones deben ser un **subconjunto** de los símbolos y variables aceptados.
+- Reemplazar la `v` por `x`, clases de grupo (`key-group`, `key-op`, `key-var`) con sus colores en `:root` y `body.dark-mode`, y prueba de coherencia (botones como **subconjunto** de lo aceptado).
 
 ### 1.4 Pasos intermedios visibles por defecto
 
-- El interruptor empieza encendido (`aria-pressed="true"`, `aria-label` "Ocultar pasos intermedios") y el contenedor de la tabla empieza con la clase `show-steps`.
+- El interruptor empieza encendido (`aria-pressed="true"`, `aria-label` "Ocultar pasos intermedios") y el contenedor de la tabla con la clase `show-steps`.
 
 ### 1.5 Avisos de licencia en el código
 
-El `LICENSE` (AGPL-3.0), el pie de página y la sección de licencia del README **ya están hechos**: no tocarlos.
-
-- Agregar al inicio de cada archivo JavaScript nuevo un aviso de copyright: `Copyright (C) 2026 Juan José Oviedo Varona`, licencia AGPL-3.0 y enlace al repositorio.
+- Al inicio de cada archivo JavaScript: `Copyright (C) 2026 Juan José Oviedo Varona`, licencia AGPL-3.0 y enlace al repositorio. **Se mantiene para todo archivo JavaScript nuevo.**
 
 ### 1.6 Documentación
 
-- **README:** reescribir las partes que describen el proyecto Java (compilación con Maven, Docker, estructura de carpetas Java, pruebas JUnit). Debe explicar que el proyecto ahora es estático, cómo abrirlo en local con un servidor simple (los módulos ES no funcionan abriendo el archivo directo) y cómo ejecutar las pruebas. Mencionar que la versión Java vive en la rama `java`. **Conservar sin cambios** la sección "Licencia" del final.
-- **CHANGELOG:** ya existe una sección `[No publicado]` con el cambio de licencia y el retiro del backend Java. Agregar ahí lo de la 3.0.0: los cambios incompatibles (nuevas reglas de entrada y variables `a`–`z` sin `v`) y lo agregado. Al cerrar la versión, Juan decide cuándo renombrar `[No publicado]` a `[3.0.0]` con su fecha.
-- **`.github/portfolio.json`:** actualizar la descripción y las tecnologías (ya no lleva Java ni Docker en `main`).
+- README reescrito para el proyecto estático (servidor local y pruebas), CHANGELOG y `.github/portfolio.json` actualizados.
 
-### Verificación de la Fase 1
+### 3.0.1 — Tabla legible en celular
 
-- Todas las pruebas pasan con `node --test`.
-- En un servidor local, comprobar a mano:
-  - `(p∧q)→r` genera las 8 filas con los pasos visibles.
-  - Escribir `(P & q) -> r` se convierte a `(p∧q)→r` y da la misma tabla.
-  - `p v q` se interpreta como `p∨q`.
-  - `A & B` funciona con las variables `a` y `b`.
-  - `p∧` muestra el mismo error que la versión Java.
-  - 9 variables distintas muestran el error de límite.
-  - Tema claro y oscuro.
-  - Ancho de celular. ✅ Corregido en la 3.0.1: con expresiones largas, la columna de resultado fija tapaba el resto de la tabla. Ahora los encabezados se parten en varias líneas, solo después de un conectivo, con un ancho máximo en celular. Lo cubren las pruebas de Playwright (`npm run test:e2e`, carpeta `e2e/`) en escritorio, Android, iPhone (WebKit) y Android de 360 px, que también corren en el CI.
+- En pantallas de hasta 650 px, los encabezados se parten en varias líneas, solo después de un conectivo (pasos de 120 px como máximo y resultado de 128 px), en un solo bloque `@media (max-width: 650px)` de `style.css`.
+- `formatHeader()` agrega espacios alrededor de los conectivos y uniones de ancho cero (U+2060).
+- Color del error: `#c0352b` (claro) / `#fb7d72` (oscuro).
+- Pruebas de Playwright con su job en el CI.
 
 ---
 
-## Después de la 3.0.0 (decidir antes de desarrollar cada una)
+## Fase 2 — Versión 3.1.0 ✅ terminada
+
+**Estado:** ✅ terminada el 2026-12-14 en la rama **`v3.1.0`**, creada desde `main` (ver `CHANGELOG.md`). Se fusiona en `main` con «Squash and merge»; Juan crea la etiqueta `v3.1.0` sobre ese commit.
+
+**Referencia visual:** `docs/mockups/mockup-v3.1.0.html` (versión final) y `docs/mockups/mockup-v3.1.0.md` (prompts y ajustes). Ante cualquier duda de apariencia, el mockup manda, salvo en lo que esta sección diga otra cosa.
+
+### Alcance
+
+1. **Clasificación de la expresión:** Tautología (verde), Contradicción (rojo) o Contingencia (azul), en una píldora **centrada debajo de la tarjeta de la tabla** (no dentro de la tarjeta).
+   - Se calcula con los **valores booleanos de la columna del resultado**, nunca leyendo el texto del encabezado ni de las celdas.
+   - Se actualiza al generar una tabla nueva y desaparece al borrar la expresión o cuando hay un error.
+2. **Sección explicativa** debajo de la herramienta:
+   - Qué es una tabla de verdad.
+   - Tabla de conectivos: símbolo, nombre, cómo se escribe con el teclado y cuándo es verdadero. Los sinónimos se toman de `normalize.js` (ver la tabla de "Decisiones ya tomadas"), no del mockup. El condicional se explica como «p es falso o q es verdadero».
+   - 3 ejemplos clicables que cargan la expresión en el campo y generan la tabla: `p∨~p`, `p∧~p`, `(p∧q)→r`.
+   - En celular, la tabla de conectivos se desplaza dentro de su contenedor sin desbordar la página.
+3. **Pie de página:** línea «¿Te sirvió? Invítame un café ☕» con enlace simple (sin widget) a https://ko-fi.com/juovvar. Además, `.github/FUNDING.yml` con `ko_fi: juovvar`.
+4. **Íconos de papelera y retroceso en SVG** en línea con `stroke="currentColor"`, para que tomen el color del texto (corrige el ícono oscuro en tema oscuro). Reemplazan los PNG; se borran los que queden sin uso.
+5. **Fuente del sistema** (`system-ui`): se quitan las declaraciones de Montserrat y Work Sans. No se carga nada externo.
+6. **Campo vacío** con el texto de ayuda «Ingrese la proposición lógica...», centrado y en gris (`placeholder` nativo). Ese texto ya está decidido.
+7. **Botón de tema** (💡 / 🔌): solo el ícono, sin fondo.
+8. **Mensaje de error debajo del campo**, como en el mockup, con el borde del campo en rojo (`#c0352b` claro / `#fb7d72` oscuro).
+   - Accesibilidad: `aria-invalid="true"` en el campo mientras haya error, `aria-describedby` apuntando al mensaje y `role="alert"` para que se anuncie.
+   - El mensaje y el borde rojo desaparecen al editar el campo, al borrarlo o al generar una tabla válida. Con error no se muestran la tabla ni la píldora de clasificación.
+   - El texto y la posición de los errores no cambian; en celular el mensaje se parte en varias líneas dentro del ancho del campo.
+   - La tabla (con su píldora) también desaparece cuando el campo queda vacío, por cualquier medio (papelera, retroceso o teclado).
+
+### Reglas de implementación
+
+- Los encabezados siguen usando `formatHeader()`. No se copia `headLabel` ni nada del lienzo del mockup (etiquetas de estado, `href="#"`, cursor simulado, controles de zoom).
+- Los mensajes de error son los reales de `errors.js`, no el texto de ejemplo del mockup.
+- ✅ Decidido: la pista de los ejemplos dice «Elige un ejemplo para ver su tabla.» (el mockup decía «Toca un ejemplo…», que solo encaja en celular).
+
+### Decisiones tomadas durante la fase
+
+- **Ejemplos:** al elegir uno, la página sube hasta el campo; si así la píldora de clasificación no se ve entera, baja lo justo para mostrarla con 16 px de margen. No se enfoca el campo (en celular abriría el teclado).
+- **Contraste exigido por las pruebas:** 4,5:1 en los textos (píldoras, texto de ayuda, sección explicativa, ejemplos y todo el pie) y 3:1 en los íconos y el borde del campo, en los 2 temas. Por eso cambiaron el texto de las píldoras (`--pill-v` / `--pill-f`), el borde del campo (`--input-border`) y el pie (`--footer-text`, sin `opacity`, con sus 3 enlaces subrayados).
+- **Tema guardado sin destello:** un script mínimo en línea al inicio de `<body>` aplica el tema oscuro antes del primer pintado. Ver la tarea 15 de «Después de la 3.1.0» (LibreJS y CSP).
+- **Papelera en tema oscuro:** fondo `#3b2424` e ícono `#fb7d72`, como el mockup.
+
+### Fuera de alcance
+
+Etiquetas LibreJS, SEO, analítica, las variables `--shadow-dark` y `--shadow-light`, y el resto de la lista de "Después de la 3.1.0".
+
+### Pruebas
+
+- **Unitarias:** clasificación en los 3 casos, con una sola variable y con 8 variables, sin depender del texto del encabezado.
+- **Playwright** en los 4 proyectos (incluido Android de 360 px): píldora correcta y centrada; que se actualiza o desaparece al cambiar o borrar la expresión y al mostrar un error; ejemplos que cargan y generan; tabla de conectivos sin desbordar la página; íconos SVG visibles en tema claro y oscuro; enlace a Ko-fi en el pie.
+
+### Cierre
+
+- CHANGELOG: sección `[3.1.0]` con su fecha y enlace de comparación.
+- Versión 3.1.0 en `package.json` y `package-lock.json`.
+- Esta hoja de ruta: marcar la Fase 2 como terminada.
+- La etiqueta `v3.1.0` la crea Juan sobre el commit del merge en `main`.
+
+---
+
+## Después de la 3.1.0 (decidir antes de desarrollar cada una)
 
 En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la apruebe primero.** Las que cambian la interfaz llevan antes su mockup incremental.
 
 | # | Tarea | Pendiente de decidir |
 |---|---|---|
-| 1 | **Dominio y hosting estático** + `canonical` y enlace en la rama `java` | Nombre, estructura (raíz o subdominio, carpetas por idioma) y hosting (GitHub Pages, Cloudflare Pages o Render) |
-| 2 | **SEO básico:** título descriptivo, meta descripción, datos para redes, `robots.txt`, `sitemap.xml` | Textos finales |
-| 3 | **Sección explicativa** debajo de la herramienta: qué es una tabla de verdad, operadores y ejemplos | Contenido |
+| 1 | **Dominio propio.** ✅ Hosting decidido: GitHub Pages (ver "Decisiones ya tomadas"). Al comprar el dominio, actualizar el enlace y el `canonical` de la rama `java` | Nombre del dominio |
+| 2 | **SEO básico:** título descriptivo (hoy `<title>Simulador</title>` no coincide con el título visible «Simulador de tabla de verdad»), meta descripción, datos para redes, `robots.txt`, `sitemap.xml` | Textos finales |
+| 3 | ✅ **Sección explicativa:** hecha en la 3.1.0 | — |
 | 4 | **Analítica sin cookies** + página de privacidad | Herramienta (Cloudflare Web Analytics o GoatCounter) |
-| 5 | ✅ **Contraste del mensaje de error:** `#c0352b` (claro) / `#fb7d72` (oscuro). Hecho en la 3.0.1, junto con la corrección de la tabla en celular | — |
-| 6 | **Detalles del CSS detectados:** las fuentes Montserrat y Work Sans se declaran pero no se cargan, y las variables `--shadow-dark` y `--shadow-light` no están definidas | Cargar las fuentes o usar las del sistema |
+| 5 | ✅ **Contraste del mensaje de error:** hecho en la 3.0.1 | — |
+| 6 | **Detalles del CSS:** ✅ las fuentes pasaron a `system-ui` en la 3.1.0. Siguen pendientes las variables `--shadow-dark` y `--shadow-light`, que se usan pero no están definidas | Definirlas o quitar su uso |
 | 7 | **Versión en inglés** (`/en/`, T/F en lugar de V/F, `hreflang`) | Estructura de traducción |
-| 8 | **Clasificación:** tautología, contradicción o contingencia | Ubicación en la interfaz |
+| 8 | ✅ **Clasificación:** hecha en la 3.1.0 | — |
 | 9 | **Modo 1/0**, con las filas en orden binario ascendente | Ubicación del control |
 | 10 | **Enlace para compartir** (`?expr=...`) | — |
 | 11 | **Copiar y exportar** (CSV, LaTeX) | Formatos |
 | 12 | **Historial** de expresiones en `localStorage` (máximo 10, sin duplicados, botón para borrarlo) | Ubicación en la interfaz |
-| 13 | **Donaciones:** enlace simple a Ko-fi en el pie + `.github/FUNDING.yml` para GitHub Sponsors | Cuentas creadas |
-| 14 | **Afiliados:** 1 o 2 cursos recomendados (Coursera o Udemy vía Impact), con aviso de enlace de afiliado | Cursos y aprobación en Impact |
-| 15 | **Etiquetas LibreJS** (`@license` / `@license-end`) en cada archivo JavaScript | Confirmar si se hace |
+| 13 | ✅ **Donaciones:** enlace a Ko-fi en el pie y `.github/FUNDING.yml` con `ko_fi: juovvar`, hechos en la 3.1.0. GitHub Sponsors descartado por ahora | — |
+| 14 | **Afiliados:** 1 o 2 cursos recomendados (Coursera o Udemy vía Impact) en la sección explicativa, con aviso de enlace de afiliado | Cursos y aprobación en Impact |
+| 15 | **Etiquetas LibreJS** (`@license` / `@license-end`) en cada archivo JavaScript. **Ojo:** desde la 3.1.0 hay un script en línea al inicio de `<body>` (aplica el tema guardado antes del primer pintado); también necesitará su etiqueta `@license`, y si algún día se agrega una **Content-Security-Policy** sin `'unsafe-inline'`, habrá que permitirlo con su hash (`'sha256-…'`), que cambia con cualquier cambio del script | Confirmar si se hace |
 | 16 | **Portugués y ruso** | Orden y quién revisa las traducciones |
 | 17 | **Funciones avanzadas:** equivalencia de 2 expresiones, validación de argumentos, NAND/NOR, FND/FNC | Cuáles y en qué orden |
 | 18 | **Suite de herramientas de matemáticas discretas** (largo plazo) | — |
-| 19 | **Ancho máximo del resultado en escritorio, si molesta:** con los espacios alrededor de los conectivos, la columna de resultado fija es más ancha (por ejemplo, 399 px con una expresión cerca de los 50 caracteres) y tapa más columnas al abrir la tabla. En celular ya tiene un ancho máximo | Si hace falta, y qué ancho |
+| 19 | **Ancho máximo del resultado en escritorio, si molesta:** con una expresión cerca de los 50 caracteres, la columna de resultado fija llega a 399 px y tapa más columnas al abrir la tabla. En celular ya tiene un ancho máximo | Si hace falta, y qué ancho |

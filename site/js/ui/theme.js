@@ -4,6 +4,8 @@
 
 /**
  * Modo claro/oscuro, recordado en localStorage.
+ * El tema guardado ya lo aplica el script en linea al inicio de <body> (index.html), antes del primer pintado;
+ * aqui se sincroniza el icono y se atiende el boton.
  */
 export function setupTheme(toggleBtn, icon) {
     const savedTheme = localStorage.getItem('theme');

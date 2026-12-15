@@ -5,13 +5,16 @@
 }
 
 ul, ol { list-style: none; }
+/* Los controles no heredan la fuente por defecto */
+button, input, textarea, select { font-family: inherit; }
 a { text-decoration: none; }
 
 body {
     width: 100%;
     min-height: 100vh;
     padding: 10px;
-    font-family: 'Work Sans', sans-serif;
+    /* Fuente del sistema: no se carga ninguna fuente externa */
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     line-height: 20px;
     font-size: 13px;
     color: #4b4b4b;
@@ -25,19 +28,19 @@ body {
 main {flex: 1;}
 .main-header h1 {white-space: nowrap; font-size: clamp(1.4rem, 4vw, 2.2rem);}
 /* Tipografias */
-h1 { color: #004884; font-family: 'Montserrat', sans-serif; line-height: 48px; font-size: 40px; font-weight: 600; }
-h2 { color: #004884; font-family: 'Montserrat', sans-serif; line-height: 44px; font-size: 32px; font-weight: 600; }
-h3 { color: #004884; font-family: 'Montserrat', sans-serif; line-height: 24px; font-size: 24px; font-weight: 600; }
-h4 { color: #000000; font-family: 'Montserrat', sans-serif; line-height: 30px; font-size: 20px; font-weight: 600; }
-h5 { color: #004884; font-family: 'Montserrat', sans-serif; line-height: 27px; font-size: 18px; font-weight: 600; }
-h6 { color: #004884; font-family: 'Work Sans', sans-serif; line-height: 24px; font-size: 16px; font-weight: 600; }
+h1 { color: #004884; line-height: 48px; font-size: 40px; font-weight: 600; }
+h2 { color: #004884; line-height: 44px; font-size: 32px; font-weight: 600; }
+h3 { color: #004884; line-height: 24px; font-size: 24px; font-weight: 600; }
+h4 { color: #000000; line-height: 30px; font-size: 20px; font-weight: 600; }
+h5 { color: #004884; line-height: 27px; font-size: 18px; font-weight: 600; }
+h6 { color: #004884; line-height: 24px; font-size: 16px; font-weight: 600; }
 
 .Txbloq { width: 60%; text-align: center; color: #222; padding: 2px 15px; margin-top: 10px; margin-bottom: 15px; font-size: 16px; font-weight: bold; background: #E1E1E1; border-bottom: 2px solid #1b4591; }
-.Txwarning { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600; color: #c0352b; }
+.Txwarning { font-size: 14px; font-weight: 600; color: #c0352b; }
 /* Contraste del mensaje de error en tema oscuro */
 body.dark-mode .Txwarning { color: #fb7d72; }
-.Txtitle14 { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600; color: #021b28; }
-.Txtitle20 { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 600; color: #0a3952; text-shadow: 0px 2px 1px #222222a9; }
+.Txtitle14 { font-size: 14px; font-weight: 600; color: #021b28; }
+.Txtitle20 { font-size: 20px; font-weight: 600; color: #0a3952; text-shadow: 0px 2px 1px #222222a9; }
 .clic { cursor: pointer; }
 .clic:hover { color: #600948; font-style: oblique; text-decoration: underline #66a4d6; }
 
@@ -48,13 +51,13 @@ nav ul li a { display: block; border-right: 1px solid #f9f8f8; padding: 5px 10px
 nav ul li a:hover { font-size: 16px; color: #7357ba; }
 
 /* Componentes de contenido e Inputs */
-label { color: #4b4b4b; font-family: 'Montserrat', sans-serif; font-size: 14px; }
+label { color: #4b4b4b; font-size: 14px; }
 
 /* Fuerza el estiramiento del campo y su contenedor */
-input, input[type="text"], #expressionInput {display: block !important; width: 75vw !important;max-width: 800px !important;min-width: 280px !important;height: 50px !important;font-size: 22px !important;font-weight: 500 !important;text-align: center !important;padding: 0 15px !important;overflow-x: auto !important;white-space:nowrap!important;border: #bababa solid 1px;border-radius: 8px !important;margin:15px auto 20px auto !important;box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
-textarea { padding: 7px; border: #bababa solid 1px; border-radius: 5px; font-family: 'Work Sans', sans-serif; font-size: 14px; font-weight: 400; resize: none; }
+input, input[type="text"], #expressionInput {display: block !important; width: 75vw !important;max-width: 800px !important;min-width: 280px !important;height: 50px !important;font-size: 22px !important;font-weight: 500 !important;text-align: center !important;padding: 0 15px !important;overflow-x: auto !important;white-space:nowrap!important;border: 1px solid var(--input-border);border-radius: 8px !important;margin:15px auto 20px auto !important;box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
+textarea { padding: 7px; border: #bababa solid 1px; border-radius: 5px; font-size: 14px; font-weight: 400; resize: none; }
 textarea:focus, input:focus, select:focus { border-color: rgb(51, 102, 204); outline: 0 none; box-shadow: 0 1px 1px rgba(51, 102, 204, 0.075), 0 0 8px rgba(51, 102, 204, 0.6); }
-select { padding: 2px; border: #bababa solid 1px; border-radius: 5px; font-family: 'Work Sans', sans-serif; font-size: 14px; font-weight: 400; }
+select { padding: 2px; border: #bababa solid 1px; border-radius: 5px; font-size: 14px; font-weight: 400; }
 
 /* Tablas */
 .table-responsive-wrapper {width: 100%; max-width: 100%; overflow-x: auto; margin-top: 15px;}
@@ -72,8 +75,12 @@ td { border-top: 1px solid #ccc; padding: 6px; }
 .Bt2r {background-color: #ffeded;border: none;border-radius: 10px;padding: 8px;cursor: pointer;box-shadow: 3px 3px 6px var(--shadow-dark), -3px -3px 6px var(--shadow-light);transition: all 0.2s ease;display: flex;align-items: center;justify-content: center;margin: 15px 4px 5px 4px !important; /* Margin-top aumentado para alejarse de los símbolos */min-width: 42px;height: 42px;font-size: 15px;font-weight: 600;}
 .Bt2r:active { box-shadow: inset 3px 3px 6px #d1bcbc, inset -3px -3px 6px #ffffff; transform: scale(0.95); }
 .Bt2r:hover { background: #be204a; color: #EFF3F5; }
-.Bt4b {background: #1b4591;padding: 0 22px;border: 0;border-radius: 8px;color: #fff;font-family: 'Montserrat', sans-serif;font-size: 15px;font-weight: 600;text-shadow: 1px 1px 1px #000;height: 42px;display: flex;align-items: center;justify-content: center;cursor: pointer;margin: 15px 4px 5px 4px !important; /* Margin-top aumentado para alejarse de los símbolos */box-shadow: 2px 3px 6px rgba(0,0,0,0.15);}
+.Bt4b {background: #1b4591;padding: 0 22px;border: 0;border-radius: 8px;color: #fff;font-size: 15px;font-weight: 600;text-shadow: 1px 1px 1px #000;height: 42px;display: flex;align-items: center;justify-content: center;cursor: pointer;margin: 15px 4px 5px 4px !important; /* Margin-top aumentado para alejarse de los símbolos */box-shadow: 2px 3px 6px rgba(0,0,0,0.15);}
 .Bt4b:hover { background: #173b7d; color: #EFF3F5; }
+/* Borrar todo: icono rojo sobre fondo rosado (claro) o rojizo oscuro (oscuro); en hover, icono claro sobre rojo */
+.Bt2r {color: #c0352b;}
+body.dark-mode .Bt2r {background-color: #3b2424; color: #fb7d72;}
+body.dark-mode .Bt2r:hover {background: #be204a; color: #EFF3F5;}
 /* Retroceder usa el estilo del teclado, pero se alinea con los otros dos botones de accion */
 .actions-container .Bt2 {margin: 15px 4px 5px 4px; min-width: 42px; height: 42px;}
 
@@ -107,17 +114,23 @@ td { border-top: 1px solid #ccc; padding: 6px; }
 .Img30x30 { width: 30px; height: 30px; }
 .Img40x40 { width: 40px; height: 40px; }
 .Img45x45 { width: 45px; height: 45px; }
-.footer-credits {text-align: center; margin-top: 2rem; padding: 1.5rem 0; font-size: 0.85rem; color: #666;width: 100%}
+/* Pie: un solo gris por tema (--footer-text), sin atenuar con opacity, para llegar a 4,5:1 */
+:root {--footer-text: #666666;}
+body.dark-mode {--footer-text: #9aa0a6;}
+.footer-credits {text-align: center; margin-top: 2rem; padding: 1.5rem 0; font-size: 0.85rem; color: var(--footer-text);width: 100%}
 .footer-credits p {margin: 0.2rem 0;}
-.author-link {color: inherit; text-decoration: none; font-weight: 600; transition: color 0.2s ease;}
+.author-link {color: inherit; text-decoration: underline; font-weight: 600; transition: color 0.2s ease;}
 .author-link:hover {color: #007bff;}
-.copyright {font-size: 0.75rem; opacity: 0.7;}
+.copyright {font-size: 0.75rem;}
 /* Variables para Modo Claro (por defecto) */
 :root {
     --bg-color: #ffffff;
     --text-color: #1a1a1a;
     --card-bg: #f8f9fa;
     --border-color: #e0e0e0;
+    /* Campo de la expresion: borde con 3:1 contra la pagina y el campo; texto de ayuda con 4,5:1 */
+    --input-border: #868e96;
+    --input-placeholder: #6b7280;
     --btn-bg: #e9ecef;
     --btn-text: #212529;
     --header-color: #004b87;
@@ -132,6 +145,8 @@ body.dark-mode {
     --text-color: #e0e0e0;
     --card-bg: #1e1e1e;
     --border-color: #333333;
+    --input-border: #6b7280;
+    --input-placeholder: #8a9099;
     --btn-bg: #2d2d2d;
     --btn-text: #f8f9fa;
     --header-color: #4da3ff;
@@ -141,7 +156,9 @@ body.dark-mode {
 }
 
 .main-header h1 {color: var(--header-color);}
-.app-input {background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color);}
+.app-input {background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--input-border);}
+/* Texto de ayuda del campo vacio: centrado como el texto del campo (Firefox y Safari lo atenuan con opacity) */
+#expressionInput::placeholder {color: var(--input-placeholder); opacity: 1;}
 
 /* Botones del teclado virtual: tres grupos, diferenciados solo por el color del simbolo */
 .keypad-container {display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;}
@@ -156,6 +173,53 @@ body.dark-mode {
 /* El campo se puede escribir: cursor de texto visible */
 .app-input {cursor: text; caret-color: rgb(51, 102, 204);}
 
+/* Campo y mensaje de error: el contenedor toma el ancho del campo; el mensaje no lo ensancha
+   (ancho 0) y ocupa ese mismo ancho (min-width 100%), partiendose en varias lineas si hace falta */
+.input-wrapper {display: flex; flex-direction: column; align-items: center;}
+.input-error {width: 0; min-width: 100%; margin: -12px 0 12px; text-align: center; overflow-wrap: anywhere;}
+/* Texto de las pildoras (resultado de la tabla y clasificacion): mas oscuro en tema claro para llegar a 4,5:1 sobre su fondo tenue.
+   Las celdas V/F sin pildora siguen con --v y --f de la tabla */
+:root {--pill-v: #166534; --pill-f: #a82d24;}
+body.dark-mode {--pill-v: #4ade80; --pill-f: #fb7d72;}
+
+/* Clasificacion de la expresion: pildora centrada debajo de la tarjeta de la tabla, con fondo tenue del color (14 %) */
+:root {--class-true-bg: rgba(21, 128, 61, .14); --class-false-bg: rgba(192, 53, 43, .14); --class-mixed: #1b4591; --class-mixed-bg: rgba(27, 69, 145, .14);}
+body.dark-mode {--class-true-bg: rgba(74, 222, 128, .14); --class-false-bg: rgba(251, 125, 114, .14); --class-mixed: #4da3ff; --class-mixed-bg: rgba(77, 163, 255, .14);}
+.tt-class {display: inline-block; margin-top: 14px; padding: 4px 14px; border-radius: 7px; font-size: 15px; font-weight: 700; line-height: 20px;}
+.tt-class[data-kind="tautologia"] {color: var(--pill-v); background: var(--class-true-bg);}
+.tt-class[data-kind="contradiccion"] {color: var(--pill-f); background: var(--class-false-bg);}
+.tt-class[data-kind="contingencia"] {color: var(--class-mixed); background: var(--class-mixed-bg);}
+/* Campo con error: borde rojo, tambien con el foco puesto */
+#expressionInput[aria-invalid="true"], #expressionInput[aria-invalid="true"]:focus {border-color: #c0352b;}
+body.dark-mode #expressionInput[aria-invalid="true"], body.dark-mode #expressionInput[aria-invalid="true"]:focus {border-color: #fb7d72;}
+
+/* Seccion explicativa: debajo de la herramienta, alineada a la izquierda y claramente secundaria */
+.learn {width: 100%; max-width: 800px; margin-top: 88px; padding-top: 40px; border-top: 1px solid var(--border-color); font-size: 16px; line-height: 1.65; color: var(--text-color); text-align: left;}
+.learn-block {margin-bottom: 36px;}
+.learn-block:last-child {margin-bottom: 0;}
+/* Anula el h2 global (32 px, sin version oscura) */
+.learn h2 {font-size: 21px; line-height: 1.3; font-weight: 600; color: var(--header-color); margin: 0 0 10px;}
+.learn sup {line-height: 0;}
+/* Tabla de conectivos: sencilla, sin el estilo de la tabla de verdad; se desplaza dentro de su contenedor */
+.learn-scroll {overflow-x: auto; margin-top: 6px; border-radius: 4px;}
+.learn-scroll:focus-visible {outline: 2px solid var(--key-op); outline-offset: 2px;}
+.learn table.connectives {border: 0; border-collapse: collapse; width: 100%; min-width: 520px; font-size: 15px; text-align: left;}
+.connectives th {background: none; color: var(--learn-muted); font-weight: 600; font-size: 13px; padding: 8px 10px; border-bottom: 1px solid var(--border-color); white-space: nowrap;}
+.connectives td {padding: 9px 10px; border-top: 0; border-bottom: 1px solid var(--border-color); vertical-align: top;}
+.connectives td.connective-symbol {font-size: 18px; color: var(--key-op); width: 56px;}
+.connectives kbd {font-family: ui-monospace, Consolas, "SF Mono", Menlo, monospace; font-size: 13px; background: var(--btn-bg); color: var(--btn-text); border-radius: 5px; padding: 1px 6px; white-space: nowrap;}
+/* Ejemplos: botones tipo chip con el estilo del teclado, mas anchos, en filas */
+.example-chips {display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px;}
+.example-chip {height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--btn-bg); color: var(--btn-text); font-size: 17px; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease;}
+.example-chip:hover {background: #004884; color: #EFF3F5;}
+.example-chip:focus-visible {outline: 2px solid var(--key-op); outline-offset: 2px;}
+.examples-hint {margin-top: 8px; font-size: 14px; color: var(--learn-muted);}
+:root {--learn-muted: #5f6b7c;}
+body.dark-mode {--learn-muted: #8d99aa;}
+@media (max-width: 650px) {
+    .learn {margin-top: 56px; padding-top: 28px; font-size: 15px;}
+}
+
 /* Botón del foco */
 .theme-toggle-container {
     text-align: center;
@@ -168,7 +232,7 @@ body.dark-mode {
     font-size: 1.2rem; /* Tamaño pequeñito */
     cursor: pointer;
     padding: 6px 10px;
-    border-radius: 50%;
+    -webkit-tap-highlight-color: transparent; /* sin fondo al tocarlo en celular */
     transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
@@ -229,7 +293,7 @@ padding:11px 14px;white-space:nowrap;border-bottom:1px solid var(--accent)}
 body.dark-mode .tt-steps[aria-pressed="true"] .tt-sw{background:#4ade80}
 .tt-steps[aria-pressed="true"] .tt-sw::after{transform:translateX(11px);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .tt .pill{display:inline-block;min-width:30px;padding:3px 0;border-radius:7px;font-weight:700;font-size:13px}
-.tt .pill.V{background:var(--v-bg)}.tt .pill.F{background:var(--f-bg)}
+.tt .pill.V{color:var(--pill-v);background:var(--v-bg)}.tt .pill.F{color:var(--pill-f);background:var(--f-bg)}
 /* Celular: encabezados en varias lineas y ancho maximo para los pasos y la columna de resultado fija,
    para que esta no tape el resto de la tabla con expresiones largas */
 @media (max-width: 650px) {
@@ -247,3 +311,8 @@ body.dark-mode .tt-steps[aria-pressed="true"] .tt-sw{background:#4ade80}
 .copyright a:hover {
   color: #4da3ff;
 }
+
+/* Enlace de donacion: pequeño y subrayado como el de la licencia, con el gris del pie */
+.donate {font-size: 0.75rem;}
+.donate a, .donate a:visited {color: inherit; text-decoration: underline;}
+.donate a:hover {color: var(--key-op);}

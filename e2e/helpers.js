@@ -51,9 +51,16 @@ export async function scrollBox(box, { left, top }) {
     await box.page().evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
-// Captura en e2e-screenshots/<proyecto>/<nombre>.png
+// Ruta de una captura: e2e-screenshots/<proyecto>/<nombre>.png
+export function shotPath(testInfo, name) {
+    return path.join(SHOTS_ROOT, testInfo.project.name, `${name}.png`);
+}
+
+// Captura de la pagina en e2e-screenshots/<proyecto>/<nombre>.png
 export async function shot(page, testInfo, name, options = {}) {
-    const file = path.join(SHOTS_ROOT, testInfo.project.name, `${name}.png`);
+    const file = shotPath(testInfo, name);
+    // Espera a que terminen las transiciones (p. ej. el fondo al aplicar el tema oscuro al cargar)
+    await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
     await page.screenshot({ path: file, ...options });
     return file;
 }
@@ -110,10 +117,44 @@ export function pageOverflow(page) {
     return page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
-        // Elementos que se salen por la derecha (para el informe)
+        // Elementos que se salen por la derecha (para el informe). No cuentan los que estan dentro de un contenedor
+        // con desplazamiento propio: la tabla de verdad (.tt-box) y la tabla de conectivos (.learn-scroll)
         offenders: [...document.querySelectorAll('body *')]
-            .filter(n => n.getBoundingClientRect().right > window.innerWidth + 0.5 && !n.closest('.tt-box'))
+            .filter(n => n.getBoundingClientRect().right > window.innerWidth + 0.5 && !n.closest('.tt-box, .learn-scroll'))
             .slice(0, 8)
             .map(n => `${n.tagName.toLowerCase()}${n.id ? '#' + n.id : ''}${n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).join('.') : ''} → right=${Math.round(n.getBoundingClientRect().right)}`),
+    }));
+}
+
+// Contraste del texto de cada elemento contra su fondo real: se mezclan los fondos (con transparencia)
+// del elemento y de sus ancestros hasta llegar a uno opaco (o al blanco, si ninguno lo es).
+// La opacidad del elemento y de sus ancestros atenua el texto sobre ese fondo
+export function textContrasts(locator) {
+    return locator.evaluateAll(els => els.map(el => {
+        const parse = s => {
+            const n = (s.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
+            return { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 };
+        };
+        const layers = [];
+        for (let n = el; n; n = n.parentElement) {
+            const c = parse(getComputedStyle(n).backgroundColor);
+            if (c.a > 0) layers.push(c);
+            if (c.a >= 1) break;
+        }
+        let bg = { r: 255, g: 255, b: 255 };
+        for (const c of layers.reverse()) {
+            bg = { r: c.r * c.a + bg.r * (1 - c.a), g: c.g * c.a + bg.g * (1 - c.a), b: c.b * c.a + bg.b * (1 - c.a) };
+        }
+        const lum = c => {
+            const ch = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+            return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+        };
+        let opacity = 1;
+        for (let n = el; n; n = n.parentElement) opacity *= parseFloat(getComputedStyle(n).opacity);
+        const fg = parse(getComputedStyle(el).color);
+        const a = fg.a * opacity;
+        const text = { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a) };
+        const [hi, lo] = [lum(text), lum(bg)].sort((x, y) => y - x);
+        return { text: el.textContent, contrast: (hi + 0.05) / (lo + 0.05) };
     }));
 }

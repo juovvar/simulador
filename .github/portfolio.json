@@ -1,5 +1,5 @@
 {
   "name": "Truth Table Simulator",
-  "description_en": "Static propositional logic truth table generator that runs entirely in the browser.",
+  "description_en": "Static propositional logic truth table generator that runs entirely in the browser. It classifies each expression as a tautology, contradiction or contingency, and includes a short guide to the connectives with clickable examples.",
   "stack": ["JavaScript", "HTML", "CSS"]
 }

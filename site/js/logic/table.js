@@ -61,8 +61,12 @@ export function generateTable(rawExpression, maxVariables = MAX_VARIABLES) {
     });
 }
 
-function truth(value) {
-    return value ? 'V' : 'F';
+// Representacion de los valores en las filas: unica fuente, la usa tambien classify.js
+export const TRUE_VALUE = 'V';
+export const FALSE_VALUE = 'F';
+
+export function truth(value) {
+    return value ? TRUE_VALUE : FALSE_VALUE;
 }
 
 function distinctVariables(tokens) {

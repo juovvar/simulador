@@ -4,6 +4,8 @@
 
 Simulador de tablas de verdad para lógica proposicional. Es un **sitio 100 % estático**: la expresión se evalúa en el navegador con JavaScript, sin servidor, sin cuentas y sin base de datos. No tiene dependencias externas.
 
+Al generar la tabla, indica si la expresión es una **tautología**, una **contradicción** o una **contingencia**. Debajo de la herramienta, una sección explica qué es una tabla de verdad, resume los conectivos (cómo se escribe cada uno con el teclado y cuándo es verdadero) y ofrece ejemplos que se cargan con un clic.
+
 **Versión en línea:** <https://juovvar.github.io/simulador/>
 
 > La versión anterior (2.0.0), con un backend en **Java 21** sin frameworks, se conserva en la rama [`java`](https://github.com/juovvar/simulador/tree/java) como demo de portafolio.
@@ -13,7 +15,7 @@ Simulador de tablas de verdad para lógica proposicional. Es un **sitio 100 % es
 ## Tecnologías Utilizadas
 
 * **Frontend:** HTML5, CSS3 vanilla y JavaScript (módulos ES), sin frameworks ni dependencias.
-* **Pruebas:** ejecutor nativo de Node.js (`node --test`).
+* **Pruebas:** ejecutor nativo de Node.js (`node --test`) y Playwright en navegadores (solo como dependencia de desarrollo).
 * **Integración continua:** GitHub Actions.
 
 ---
@@ -42,7 +44,7 @@ Luego abre <http://localhost:8000>. Sirve cualquier otro servidor estático apun
 npm test          # pruebas unitarias: node --test "tests/**/*.test.js"
 ```
 
-Las pruebas cubren el lexer, el parser, los operadores, la asociatividad, las variables, los mensajes de error, la tabla y su formato de salida, el formato de los encabezados, la conversión de lo que se escribe (`normalize.js`) y la coherencia entre el teclado de botones y el evaluador. El CI las ejecuta en cada push a `main` y en cada pull request.
+Las pruebas cubren el lexer, el parser, los operadores, la asociatividad, las variables, los mensajes de error, la tabla y su formato de salida, el formato de los encabezados, la conversión de lo que se escribe (`normalize.js`), la clasificación (tautología, contradicción o contingencia), la coherencia entre el teclado de botones y el evaluador, que la tabla de conectivos de la sección explicativa liste exactamente las teclas que acepta `normalize.js`, los ejemplos clicables y los archivos del sitio (sin imágenes sin uso ni fuentes externas, y donaciones sin widget). El CI las ejecuta en cada push a `main` y en cada pull request.
 
 ### Pruebas en navegadores (Playwright)
 
@@ -52,7 +54,7 @@ npx playwright install chromium webkit   # navegadores, una sola vez
 npm run test:e2e                         # escritorio, Android, iPhone (WebKit) y Android de 360 px
 ```
 
-Playwright levanta `e2e/static-server.mjs`, que sirve `site/` bajo `/simulador/`, igual que GitHub Pages. Las pruebas de `e2e/` revisan la tabla en celular (desborde, desplazamiento, columna de resultado y encabezado fijos, encabezados largos), el teclado y el mensaje de error. Las capturas para revisión manual se guardan en `e2e-screenshots/`, carpeta ignorada por Git. El sitio publicado sigue sin dependencias.
+Playwright levanta `e2e/static-server.mjs`, que sirve `site/` bajo `/simulador/`, igual que GitHub Pages. Las pruebas de `e2e/` revisan la tabla en celular (desborde, desplazamiento, columna de resultado y encabezado fijos, encabezados largos), el teclado, el mensaje de error bajo el campo y cuándo desaparecen la tabla y la clasificación, la píldora de clasificación, los íconos SVG, la fuente del sistema, el tema guardado al cargar (sin destello), la sección explicativa con sus ejemplos (también con el teclado) y el pie; y exigen contraste de 4,5:1 o más en los textos (3:1 en íconos y en el borde del campo), en los 2 temas. Las capturas para revisión manual se guardan en `e2e-screenshots/`, carpeta ignorada por Git. El sitio publicado sigue sin dependencias.
 
 ---
 
@@ -125,7 +127,7 @@ simulador/
 ├── site/                        Sitio publicable (la carpeta que se sirve)
 │   ├── index.html
 │   ├── style.css
-│   ├── img/
+│   ├── img/                     Favicon
 │   └── js/
 │       ├── app.js               Punto de entrada: conecta la interfaz
 │       ├── logic/
@@ -134,16 +136,22 @@ simulador/
 │       │   ├── lexer.js         Tokenización y validación con posiciones
 │       │   ├── parser.js        AST y shunting-yard que lo construye
 │       │   ├── table.js         Genera la tabla { varCount, stepCount, headers, rows }
+│       │   ├── classify.js      Tautología, contradicción o contingencia, con los valores calculados
 │       │   └── normalize.js     Espacios, mayúsculas y sinónimos, con la posición del cursor
 │       └── ui/
 │           ├── expression-input.js   Campo editable, cursor, retroceso y Enter
+│           ├── input-error.js        Mensaje de error bajo el campo y su estado accesible
 │           ├── keypad.js             Botones del teclado
 │           ├── table-view.js         Dibujo de la tabla y del interruptor de pasos
+│           ├── classification-view.js  Píldora de clasificación debajo de la tabla
+│           ├── examples.js           Ejemplos clicables de la sección explicativa
+│           ├── reveal.js             Desplaza la página hasta el campo y el resultado
 │           └── theme.js              Tema claro/oscuro
 ├── tests/                       Pruebas con node --test
 ├── e2e/                         Pruebas con Playwright y servidor estático de pruebas
 ├── docs/                        Hoja de ruta y mockups
-├── .github/workflows/ci.yml     Integración continua
+├── .github/workflows/           Integración continua (ci.yml) y publicación en GitHub Pages (pages.yml)
+├── .github/FUNDING.yml          Enlace de donación (Ko-fi) del botón «Sponsor»
 ├── playwright.config.js         Proyectos de Playwright (escritorio, Android, iPhone, 360 px)
 └── package.json                 Scripts de pruebas (Playwright solo como devDependency)
 ```

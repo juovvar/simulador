@@ -3,16 +3,8 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 /**
- * Dibuja la tabla de verdad y los mensajes en el contenedor de resultados.
+ * Dibuja la tabla de verdad en el contenedor de resultados (los errores van debajo del campo: input-error.js).
  */
-
-// Los mensajes se insertan como texto, nunca como HTML
-export function showWarning(container, message) {
-    const p = document.createElement('p');
-    p.className = 'Txwarning';
-    p.textContent = message;
-    container.replaceChildren(p);
-}
 
 // Conectivos binarios: llevan un espacio a cada lado, como en los pasos intermedios
 const BINARY = /\s*([∧∨→↔Δ])\s*/g;

@@ -8,6 +8,9 @@
     <link rel="shortcut icon" href="img/logo.png">
 </head>
 <body class="Contvtc">
+<!-- Tema guardado aplicado antes del primer pintado: sin destello blanco ni transicion al cargar en oscuro.
+     El resto del cambio de tema esta en js/ui/theme.js. Licencia AGPL-3.0 (ver LICENSE). -->
+<script>try { if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode'); } catch (e) { /* sin localStorage: tema claro */ }</script>
 
 <header class="Conthcc main-header">
     <a href="./" class="header-link">
@@ -17,11 +20,12 @@
 
 <main class="Contvtc main-content">
 
-    <!-- Campo de entrada de la expresion -->
-    <div class="Conthcc input-wrapper">
+    <!-- Campo de entrada de la expresion y, debajo, su mensaje de error (se anuncia al aparecer) -->
+    <div class="input-wrapper">
         <input type="text" id="expressionInput" class="app-input" placeholder="Ingrese la proposición lógica..."
                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
                aria-label="Expresión lógica">
+        <p id="expressionError" class="Txwarning input-error" role="alert" hidden></p>
     </div>
 
     <!-- Teclado de simbolos, en tres grupos: agrupacion, conectivos y variables -->
@@ -57,14 +61,15 @@
 
     <!-- Panel de control de acciones -->
     <div class="Conthcc actions-container">
-        <button id="btnClear" class="Bt2r" title="Limpiar todo">
-            <img src="img/delete.png" alt="Borrar" class="Img20x20">
+        <!-- Iconos SVG en linea: el trazo toma el color del texto del boton (currentColor) -->
+        <button id="btnClear" class="Bt2r" title="Limpiar todo" aria-label="Limpiar todo">
+            <svg class="Img20x20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
         </button>
 
         <button id="btnGenerate" class="Bt4b">Generar tabla</button>
 
-        <button id="btnBackspace" class="Bt2" title="Retroceder">
-            <img src="img/backspace.png" alt="Atrás" class="Img20x20">
+        <button id="btnBackspace" class="Bt2" title="Retroceder" aria-label="Retroceder">
+            <svg class="Img20x20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>
         </button>
     </div>
 
@@ -76,11 +81,53 @@
     </div>
 </main>
 
+<!-- Seccion explicativa: texto estatico, secundario a la herramienta (se descubre al desplazarse).
+     Las teclas de cada conectivo deben ser las que acepta js/logic/normalize.js; lo verifica tests/learn-section.test.js -->
+<section class="learn" aria-labelledby="learnTitle">
+    <div class="learn-block">
+        <h2 id="learnTitle">¿Qué es una tabla de verdad?</h2>
+        <p>Una tabla de verdad muestra el valor (verdadero o falso) de una expresión lógica para cada combinación posible de valores de sus variables. Con n variables hay 2<sup>n</sup> filas, así que permite comprobar de forma sistemática cuándo se cumple una proposición.</p>
+    </div>
+
+    <div class="learn-block">
+        <h2 id="connectivesTitle">Conectivos</h2>
+        <!-- En pantallas angostas la tabla se desplaza dentro de su contenedor (tambien con el teclado) -->
+        <div class="learn-scroll" role="region" aria-labelledby="connectivesTitle" tabindex="0">
+            <table class="connectives">
+                <thead>
+                    <tr><th scope="col">Símbolo</th><th scope="col">Nombre</th><th scope="col">Se escribe con</th><th scope="col">Es verdadero cuando</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td class="connective-symbol">~</td><td>Negación</td><td><kbd>~</kbd> <kbd>!</kbd> <kbd>¬</kbd></td><td>p es falso</td></tr>
+                    <tr><td class="connective-symbol">∧</td><td>Conjunción</td><td><kbd>&amp;</kbd> <kbd>^</kbd></td><td>p y q son verdaderos</td></tr>
+                    <tr><td class="connective-symbol">∨</td><td>Disyunción</td><td><kbd>|</kbd> <kbd>v</kbd> <kbd>V</kbd></td><td>al menos uno es verdadero</td></tr>
+                    <tr><td class="connective-symbol">Δ</td><td>Disyunción exclusiva</td><td>solo el botón Δ</td><td>exactamente uno es verdadero</td></tr>
+                    <tr><td class="connective-symbol">→</td><td>Condicional</td><td><kbd>-&gt;</kbd> <kbd>=&gt;</kbd></td><td>p es falso o q es verdadero</td></tr>
+                    <tr><td class="connective-symbol">↔</td><td>Bicondicional</td><td><kbd>&lt;-&gt;</kbd> <kbd>&lt;=&gt;</kbd></td><td>p y q tienen el mismo valor</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="learn-block">
+        <h2 id="examplesTitle">Ejemplos</h2>
+        <!-- Cada boton carga su expresion (data-expr) en el campo y genera la tabla -->
+        <div class="example-chips" role="group" aria-labelledby="examplesTitle">
+            <button type="button" class="example-chip" data-expr="p∨~p">p∨~p</button>
+            <button type="button" class="example-chip" data-expr="p∧~p">p∧~p</button>
+            <button type="button" class="example-chip" data-expr="(p∧q)→r">(p∧q)→r</button>
+        </div>
+        <p class="examples-hint">Elige un ejemplo para ver su tabla.</p>
+    </div>
+</section>
+
 <!--Pie de pagina-->
 <footer class="footer-credits">
     <p>Creado por <a href="https://github.com/juovvar/simulador" target="_blank" rel="noopener noreferrer" class="author-link">juovvar</a></p>
     <p class="copyright">&copy; 2026 juovvar · <a href="https://github.com/juovvar/simulador/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licencia AGPL-3.0</a>
 </p>
+    <!-- Donaciones: enlace simple, sin widget ni scripts de terceros. El espacio de no separacion deja el emoji junto a "café" -->
+    <p class="donate"><a href="https://ko-fi.com/juovvar" target="_blank" rel="noopener noreferrer">¿Te sirvió? Invítame un café&nbsp;☕</a></p>
 </footer>
 
 <!-- Cambio de tema (Claro / Oscuro) -->
