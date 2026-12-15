@@ -40,15 +40,16 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 
 ## Contexto del proyecto
 
-- Repositorio: `juovvar/simulador`. Última versión publicada: **3.1.0** (etiqueta `v3.1.0`, la crea Juan sobre el merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
-- **Rama `main`**: sitio 100 % estático, licencia **AGPL-3.0-only**, publicado en **GitHub Pages** (https://juovvar.github.io/simulador/) con `.github/workflows/pages.yml` en cada push a `main`, solo si pasan las pruebas.
+- Repositorio: `juovvar/simulador`. Última versión publicada: **3.1.0** (etiqueta `v3.1.0`, sobre el commit del merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
+- **Rama `main`**: sitio 100 % estático, licencia **AGPL-3.0-only**, publicado en **GitHub Pages** (https://juovvar.github.io/simulador/) con `.github/workflows/pages.yml` en cada push a `main` (o a mano con `workflow_dispatch`), solo si pasan las pruebas.
+  - `pages.yml` tiene dos jobs: `build` (pruebas unitarias, `configure-pages` y `upload-pages-artifact`) y `deploy` (`needs: build`, `deploy-pages`), con permisos mínimos por job. Si `deploy` falla, se usa **Re-run failed jobs**, nunca *Re-run all jobs*: repetir `build` sube un segundo artefacto y la publicación falla por «Multiple artifacts».
   - `site/`: lo único que se publica (`index.html`, `style.css`, `img/`, `js/app.js`, `js/logic/` y `js/ui/`).
   - `tests/`: pruebas unitarias con `node --test`.
   - `e2e/` y `playwright.config.js`: pruebas en navegador con Playwright (escritorio con Chromium a 1440 px, Android con el perfil «Pixel 7», iPhone con el perfil «iPhone 17» y WebKit, y Android pequeño con el perfil «Pixel 10» llevado a 360 × 780 px).
   - `.github/workflows/ci.yml`: jobs `test` (unitarias) y `e2e` (Playwright) en push a `main` y en pull requests.
   - `docs/`: esta hoja de ruta y los mockups (`docs/mockups/`).
   - Los encabezados de la tabla se muestran con `formatHeader()` (`site/js/ui/table-view.js`), que agrega espacios y caracteres invisibles (U+2060). **Ese texto es solo para mostrar:** la clasificación, compartir o exportar deben usar la expresión original y los valores calculados, nunca el texto del encabezado.
-- **Rama `java`**: la versión 2.0.0 completa en **Java 21** sin frameworks, con Maven Wrapper, Dockerfile, 85 pruebas JUnit 5 y CI en GitHub Actions. Desplegada en **Render** (https://simulador-445j.onrender.com, plan gratuito, auto-deploy "After CI Checks Pass"), con `noindex` y la franja "Versión Java (demo de portafolio)". Licencia MIT. Congelada.
+- **Rama `java`**: la versión 2.0.0 completa en **Java 21** sin frameworks, con Maven Wrapper, Dockerfile, 85 pruebas JUnit 5 y CI en GitHub Actions. Desplegada en **Render** (https://simulador-445j.onrender.com, plan gratuito, auto-deploy "After CI Checks Pass"), con `noindex` y la franja "Versión Java (demo de portafolio) · Usa la versión actual", que enlaza a GitHub Pages. Sin `canonical`. Licencia MIT. Congelada.
   - Lógica en `SimuladorTablasVerdad/src/main/java/com/simulador/logic/`: `Syntax`, `Operator`, `Token`, `Lexer`, `Parser` (shunting-yard que arma un AST), `Expr` (sealed interface con records), `TableGenerator`, `TruthTable`, `ExpressionException`. Solo usa `java.util`.
   - Pruebas en `SimuladorTablasVerdad/src/test/java/com/simulador/`.
 - `.github/portfolio.json` alimenta el portafolio de Juan (nombre, descripción y tecnologías del proyecto).
@@ -74,6 +75,7 @@ git worktree remove ../simulador-java
 - El simulador es un **sitio 100 % estático**: la evaluación se hace en el navegador con JavaScript. Sin servidor, sin cuentas, sin base de datos. Si algún día hay historial, va en `localStorage`.
 - **Hosting:** GitHub Pages en `juovvar.github.io/simulador/` mientras no haya dominio propio. Cuando exista, se le asigna al portafolio (sitio de usuario) y el simulador lo hereda como `midominio.com/simulador/`, con redirección automática desde github.io.
 - La versión Java se conserva en una **rama `java`**, desplegada en Render como demo de portafolio, **congelada** (solo correcciones de seguridad) y con licencia **MIT**.
+  - Lleva `noindex` y un enlace a la versión actual, pero **no `canonical`**: Google recomienda no mezclar `noindex` con `canonical` (son señales contradictorias, y el `noindex` podría pasar al sitio principal), y las dos versiones ya no tienen el mismo contenido.
 - `main` usa licencia **AGPL-3.0-only**. Las versiones hasta la 2.0.0 y la rama `java` siguen bajo MIT. El README ofrece licencia comercial.
 - **Idiomas:** una carpeta por idioma (`/es/`, `/en/`…) con `hreflang`, cuando llegue el momento. El inglés es la prioridad.
 - **Monetización:** donaciones solo por **Ko-fi** (https://ko-fi.com/juovvar), con enlace simple, sin widget. GitHub Sponsors descartado por ahora. **Sin publicidad** hasta que haya dominio propio, sección explicativa publicada y tráfico real medido.
@@ -107,7 +109,7 @@ git worktree remove ../simulador-java
 
 ---
 
-## Fase 0 — Rama `java` (casi terminada)
+## Fase 0 — Rama `java` ✅ terminada
 
 **Ya hecho:**
 - ✅ Rama `java` creada desde `main`, con todo el historial.
@@ -117,16 +119,12 @@ git worktree remove ../simulador-java
 - ✅ Backend Java retirado de `main`.
 - ✅ Licencia AGPL-3.0 aplicada en `main`.
 - ✅ `<meta name="robots" content="noindex">` y franja "Versión Java (demo de portafolio)" en el `index.html` de `java`.
+- ✅ Enlace "Usa la versión actual" en la franja, hacia `https://juovvar.github.io/simulador/` (2026-12-14), con la clase `.java-banner-link` en `style.css` y contraste ≥ 4,5 en los 2 temas.
+- ✅ **Decidido: sin `<link rel="canonical">`** (ver "Decisiones ya tomadas").
 
-**Pendiente (cambio pequeño en la rama `java`):**
-1. Juan crea una rama temporal desde `java` (Claude Code entrega los comandos).
-2. Claude Code agrega al `index.html` de esa rama:
-   - En la franja, el enlace "Usa la versión actual" hacia `https://juovvar.github.io/simulador/`.
-   - `<link rel="canonical" href="https://juovvar.github.io/simulador/">`.
-   - **Ojo:** la política CSP del backend (`style-src 'self'`) no permite estilos en línea; todo el estilo va en `style.css`.
-3. Juan hace commit y push, y abre un pull request **hacia `java`** (no hacia `main`). El CI lo prueba y, al fusionar, Render despliega solo si las pruebas pasan.
+**Ojo para cualquier cambio futuro en `java`:** la política CSP del backend (`style-src 'self'`) no permite estilos en línea; todo el estilo va en `style.css`. Los cambios se hacen en una rama temporal desde `java` y el pull request va **hacia `java`** (no hacia `main`); Render despliega solo si pasa el CI.
 
-Cuando exista el dominio propio, el enlace y el `canonical` se actualizan a la nueva dirección.
+Cuando exista el dominio propio, el enlace de la franja se actualiza a la nueva dirección.
 
 ---
 
@@ -186,7 +184,9 @@ Objetivo: **el mismo comportamiento que la versión Java**, ahora en el navegado
 
 ## Fase 2 — Versión 3.1.0 ✅ terminada
 
-**Estado:** ✅ terminada el 2026-12-14 en la rama **`v3.1.0`**, creada desde `main` (ver `CHANGELOG.md`). Se fusiona en `main` con «Squash and merge»; Juan crea la etiqueta `v3.1.0` sobre ese commit.
+**Estado:** ✅ terminada y publicada el 2026-12-14 (ver `CHANGELOG.md`). Se trabajó en la rama `v3.1.0`, se fusionó en `main` con «Squash and merge» y la etiqueta `v3.1.0` está sobre ese commit.
+
+**Después de publicar:** la primera publicación falló porque `upload-pages-artifact` y `deploy-pages` estaban en el mismo job (`deploy-pages` no encontraba el artefacto recién subido). Se corrigió separando `pages.yml` en los jobs `build` y `deploy`, y después se recortaron los permisos por job.
 
 **Referencia visual:** `docs/mockups/mockup-v3.1.0.html` (versión final) y `docs/mockups/mockup-v3.1.0.md` (prompts y ajustes). Ante cualquier duda de apariencia, el mockup manda, salvo en lo que esta sección diga otra cosa.
 
@@ -248,7 +248,7 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 
 | # | Tarea | Pendiente de decidir |
 |---|---|---|
-| 1 | **Dominio propio.** ✅ Hosting decidido: GitHub Pages (ver "Decisiones ya tomadas"). Al comprar el dominio, actualizar el enlace y el `canonical` de la rama `java` | Nombre del dominio |
+| 1 | **Dominio propio.** ✅ Hosting decidido: GitHub Pages (ver "Decisiones ya tomadas"). Al comprar el dominio, actualizar el enlace de la franja de la rama `java` | Nombre del dominio |
 | 2 | **SEO básico:** título descriptivo (hoy `<title>Simulador</title>` no coincide con el título visible «Simulador de tabla de verdad»), meta descripción, datos para redes, `robots.txt`, `sitemap.xml` | Textos finales |
 | 3 | ✅ **Sección explicativa:** hecha en la 3.1.0 | — |
 | 4 | **Analítica sin cookies** + página de privacidad | Herramienta (Cloudflare Web Analytics o GoatCounter) |
