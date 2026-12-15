@@ -40,11 +40,11 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 
 ## Contexto del proyecto
 
-- Repositorio: `juovvar/simulador`. Última versión publicada: **3.0.1** (etiqueta `v3.0.1`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
+- Repositorio: `juovvar/simulador`. Última versión publicada: **3.1.0** (etiqueta `v3.1.0`, la crea Juan sobre el merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
 - **Rama `main`**: sitio 100 % estático, licencia **AGPL-3.0-only**, publicado en **GitHub Pages** (https://juovvar.github.io/simulador/) con `.github/workflows/pages.yml` en cada push a `main`, solo si pasan las pruebas.
   - `site/`: lo único que se publica (`index.html`, `style.css`, `img/`, `js/app.js`, `js/logic/` y `js/ui/`).
   - `tests/`: pruebas unitarias con `node --test`.
-  - `e2e/` y `playwright.config.js`: pruebas en navegador con Playwright (escritorio 1440, Pixel 7, iPhone 15 con WebKit y Android de 360 px).
+  - `e2e/` y `playwright.config.js`: pruebas en navegador con Playwright (escritorio con Chromium a 1440 px, Android con el perfil «Pixel 7», iPhone con el perfil «iPhone 17» y WebKit, y Android pequeño con el perfil «Pixel 10» llevado a 360 × 780 px).
   - `.github/workflows/ci.yml`: jobs `test` (unitarias) y `e2e` (Playwright) en push a `main` y en pull requests.
   - `docs/`: esta hoja de ruta y los mockups (`docs/mockups/`).
   - Los encabezados de la tabla se muestran con `formatHeader()` (`site/js/ui/table-view.js`), que agrega espacios y caracteres invisibles (U+2060). **Ese texto es solo para mostrar:** la clasificación, compartir o exportar deben usar la expresión original y los valores calculados, nunca el texto del encabezado.
@@ -184,9 +184,9 @@ Objetivo: **el mismo comportamiento que la versión Java**, ahora en el navegado
 
 ---
 
-## Fase 2 — Versión 3.1.0 (en curso)
+## Fase 2 — Versión 3.1.0 ✅ terminada
 
-Se trabaja en la rama **`v3.1.0`**, creada desde `main`.
+**Estado:** ✅ terminada el 2026-12-14 en la rama **`v3.1.0`**, creada desde `main` (ver `CHANGELOG.md`). Se fusiona en `main` con «Squash and merge»; Juan crea la etiqueta `v3.1.0` sobre ese commit.
 
 **Referencia visual:** `docs/mockups/mockup-v3.1.0.html` (versión final) y `docs/mockups/mockup-v3.1.0.md` (prompts y ajustes). Ante cualquier duda de apariencia, el mockup manda, salvo en lo que esta sección diga otra cosa.
 
@@ -215,7 +215,14 @@ Se trabaja en la rama **`v3.1.0`**, creada desde `main`.
 
 - Los encabezados siguen usando `formatHeader()`. No se copia `headLabel` ni nada del lienzo del mockup (etiquetas de estado, `href="#"`, cursor simulado, controles de zoom).
 - Los mensajes de error son los reales de `errors.js`, no el texto de ejemplo del mockup.
-- Pendiente de decidir en el plan: el texto de la pista de los ejemplos (el mockup dice «Toca un ejemplo…», que solo encaja en celular).
+- ✅ Decidido: la pista de los ejemplos dice «Elige un ejemplo para ver su tabla.» (el mockup decía «Toca un ejemplo…», que solo encaja en celular).
+
+### Decisiones tomadas durante la fase
+
+- **Ejemplos:** al elegir uno, la página sube hasta el campo; si así la píldora de clasificación no se ve entera, baja lo justo para mostrarla con 16 px de margen. No se enfoca el campo (en celular abriría el teclado).
+- **Contraste exigido por las pruebas:** 4,5:1 en los textos (píldoras, texto de ayuda, sección explicativa, ejemplos y todo el pie) y 3:1 en los íconos y el borde del campo, en los 2 temas. Por eso cambiaron el texto de las píldoras (`--pill-v` / `--pill-f`), el borde del campo (`--input-border`) y el pie (`--footer-text`, sin `opacity`, con sus 3 enlaces subrayados).
+- **Tema guardado sin destello:** un script mínimo en línea al inicio de `<body>` aplica el tema oscuro antes del primer pintado. Ver la tarea 15 de «Después de la 3.1.0» (LibreJS y CSP).
+- **Papelera en tema oscuro:** fondo `#3b2424` e ícono `#fb7d72`, como el mockup.
 
 ### Fuera de alcance
 
@@ -242,20 +249,20 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 | # | Tarea | Pendiente de decidir |
 |---|---|---|
 | 1 | **Dominio propio.** ✅ Hosting decidido: GitHub Pages (ver "Decisiones ya tomadas"). Al comprar el dominio, actualizar el enlace y el `canonical` de la rama `java` | Nombre del dominio |
-| 2 | **SEO básico:** título descriptivo, meta descripción, datos para redes, `robots.txt`, `sitemap.xml` | Textos finales |
-| 3 | ➡️ **Sección explicativa:** en la 3.1.0 | — |
+| 2 | **SEO básico:** título descriptivo (hoy `<title>Simulador</title>` no coincide con el título visible «Simulador de tabla de verdad»), meta descripción, datos para redes, `robots.txt`, `sitemap.xml` | Textos finales |
+| 3 | ✅ **Sección explicativa:** hecha en la 3.1.0 | — |
 | 4 | **Analítica sin cookies** + página de privacidad | Herramienta (Cloudflare Web Analytics o GoatCounter) |
 | 5 | ✅ **Contraste del mensaje de error:** hecho en la 3.0.1 | — |
-| 6 | **Detalles del CSS:** ➡️ las fuentes pasan a `system-ui` en la 3.1.0. Siguen pendientes las variables `--shadow-dark` y `--shadow-light`, que se usan pero no están definidas | Definirlas o quitar su uso |
+| 6 | **Detalles del CSS:** ✅ las fuentes pasaron a `system-ui` en la 3.1.0. Siguen pendientes las variables `--shadow-dark` y `--shadow-light`, que se usan pero no están definidas | Definirlas o quitar su uso |
 | 7 | **Versión en inglés** (`/en/`, T/F en lugar de V/F, `hreflang`) | Estructura de traducción |
-| 8 | ➡️ **Clasificación:** en la 3.1.0 | — |
+| 8 | ✅ **Clasificación:** hecha en la 3.1.0 | — |
 | 9 | **Modo 1/0**, con las filas en orden binario ascendente | Ubicación del control |
 | 10 | **Enlace para compartir** (`?expr=...`) | — |
 | 11 | **Copiar y exportar** (CSV, LaTeX) | Formatos |
 | 12 | **Historial** de expresiones en `localStorage` (máximo 10, sin duplicados, botón para borrarlo) | Ubicación en la interfaz |
-| 13 | ➡️ **Donaciones:** enlace a Ko-fi en el pie y `.github/FUNDING.yml` con `ko_fi: juovvar`, en la 3.1.0. GitHub Sponsors descartado por ahora | — |
+| 13 | ✅ **Donaciones:** enlace a Ko-fi en el pie y `.github/FUNDING.yml` con `ko_fi: juovvar`, hechos en la 3.1.0. GitHub Sponsors descartado por ahora | — |
 | 14 | **Afiliados:** 1 o 2 cursos recomendados (Coursera o Udemy vía Impact) en la sección explicativa, con aviso de enlace de afiliado | Cursos y aprobación en Impact |
-| 15 | **Etiquetas LibreJS** (`@license` / `@license-end`) en cada archivo JavaScript | Confirmar si se hace |
+| 15 | **Etiquetas LibreJS** (`@license` / `@license-end`) en cada archivo JavaScript. **Ojo:** desde la 3.1.0 hay un script en línea al inicio de `<body>` (aplica el tema guardado antes del primer pintado); también necesitará su etiqueta `@license`, y si algún día se agrega una **Content-Security-Policy** sin `'unsafe-inline'`, habrá que permitirlo con su hash (`'sha256-…'`), que cambia con cualquier cambio del script | Confirmar si se hace |
 | 16 | **Portugués y ruso** | Orden y quién revisa las traducciones |
 | 17 | **Funciones avanzadas:** equivalencia de 2 expresiones, validación de argumentos, NAND/NOR, FND/FNC | Cuáles y en qué orden |
 | 18 | **Suite de herramientas de matemáticas discretas** (largo plazo) | — |
