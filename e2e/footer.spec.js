@@ -6,7 +6,8 @@ import { test, expect } from '@playwright/test';
 import { THEMES, openApp, pageOverflow, textContrasts } from './helpers.js';
 
 /**
- * Pie: enlace simple a Ko-fi (sin widget), legible (4,5:1) en los 2 temas y con el emoji junto a "café".
+ * Pie: enlace simple a Ko-fi (sin widget), con el emoji junto a "café"; todo el pie legible (4,5:1) en los 2 temas
+ * y sus enlaces (repositorio, licencia y Ko-fi) subrayados.
  */
 
 const KOFI = 'https://ko-fi.com/juovvar';
@@ -61,5 +62,33 @@ for (const theme of THEMES) {
         });
         testInfo.annotations.push({ type: 'lineas', description: String(lines.lines) });
         expect(lines.emoji, 'el emoji ☕ queda en otra linea que "café"').toBe(lines.cafe);
+    });
+}
+
+for (const theme of THEMES) {
+    test(`todo el pie es legible y sus enlaces se ven como enlaces · ${theme}`, async ({ page }, testInfo) => {
+        await openApp(page, theme);
+        await page.addStyleTag({ content: '*{transition:none!important}' });
+        const parts = {
+            'Creado por': page.locator('footer > p').first(),
+            'enlace al repositorio': page.locator('footer .author-link'),
+            'copyright': page.locator('footer .copyright'),
+            'enlace de la licencia': page.locator('footer .copyright a'),
+            'enlace de Ko-fi': page.locator('footer .donate a'),
+        };
+        const measured = {};
+        for (const [name, locator] of Object.entries(parts)) {
+            const [{ contrast }] = await textContrasts(locator);
+            measured[name] = Number(contrast.toFixed(2));
+        }
+        testInfo.annotations.push({ type: 'contraste', description: JSON.stringify(measured) });
+        for (const [name, contrast] of Object.entries(measured)) {
+            expect(contrast, `contraste de «${name}»`).toBeGreaterThanOrEqual(MIN_CONTRAST);
+        }
+        // Los 3 enlaces del pie, subrayados
+        for (const link of await page.locator('footer a').all()) {
+            await expect(link).toHaveCSS('text-decoration-line', 'underline');
+        }
+        await expect(page.locator('footer a')).toHaveCount(3);
     });
 }

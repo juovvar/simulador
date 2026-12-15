@@ -16,6 +16,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - **Destello al cargar en tema oscuro:** con el tema oscuro guardado, la página se pintaba en blanco y pasaba a oscuro con una transición de 0,3 s en cada carga. Un script mínimo al inicio de `<body>` aplica el tema guardado antes del primer pintado; la transición al cambiar de tema con el botón se mantiene.
 - **Contraste de las píldoras** en tema claro: el texto de las píldoras V/F de la columna de resultado y de la clasificación pasa a `#166534` (V) y `#a82d24` (F), con variables comunes (`--pill-v`, `--pill-f`). Antes la V de la tabla quedaba en 4,45:1 sobre su fondo; ahora todas superan 4,5:1 en los 2 temas. Las celdas V/F sin píldora no cambian.
 - **Íconos de papelera y retroceso:** pasan de PNG a SVG en línea que toman el color del texto del botón (`currentColor`); el de retroceso ya no se ve oscuro en tema oscuro. El botón de borrar todo usa fondo `#3b2424` con ícono `#fb7d72` en tema oscuro. Los botones tienen nombre accesible (`aria-label`) y los íconos son decorativos.
+- **Pie legible:** «Creado por», la línea de copyright y el enlace de la licencia tenían poco contraste (la línea de copyright se atenuaba con `opacity: 0.7`; en oscuro bajaba a 2,21:1). Ahora todo el pie usa un mismo gris por tema, sin opacidad (5,74:1 en claro y 7,09:1 en oscuro), y sus tres enlaces van subrayados.
 
 ### Eliminado
 - `site/img/delete.png` y `site/img/backspace.png`, reemplazados por los SVG.

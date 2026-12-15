@@ -52,6 +52,15 @@ for (const theme of THEMES) {
         await shot(page, testInfo, `${theme}-ejemplo-elegido`);
     });
 
+    // Pie de pagina de cerca
+    test(`captura pie · ${theme}`, async ({ page }, testInfo) => {
+        await openApp(page, theme);
+        await page.addStyleTag({ content: '*{transition:none!important}' });
+        const footer = page.locator('footer');
+        await footer.scrollIntoViewIfNeeded();
+        await footer.screenshot({ path: shotPath(testInfo, `${theme}-pie`) });
+    });
+
     // Estados C1, C2 y C3 del mockup: tabla con su pildora de clasificacion
     for (const [slug, expr] of [['tautologia', 'p∨~p'], ['contradiccion', 'p∧~p'], ['contingencia', '(p∧q)→r']]) {
         test(`captura clasificacion ${slug} · ${theme}`, async ({ page }, testInfo) => {
