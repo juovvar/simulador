@@ -56,6 +56,20 @@ npm run test:e2e                         # escritorio, Android, iPhone (WebKit) 
 
 Playwright levanta `e2e/static-server.mjs`, que sirve `site/` bajo `/simulador/`, igual que GitHub Pages. Las pruebas de `e2e/` revisan la tabla en celular (desborde, desplazamiento, columna de resultado y encabezado fijos, encabezados largos), el teclado, el mensaje de error bajo el campo y cuándo desaparecen la tabla y la clasificación, la píldora de clasificación, los íconos SVG, la fuente del sistema, el tema guardado al cargar (sin destello), la sección explicativa con sus ejemplos (también con el teclado) y el pie; y exigen contraste de 4,5:1 o más en los textos (3:1 en íconos y en el borde del campo), en los 2 temas. Las capturas para revisión manual se guardan en `e2e-screenshots/`, carpeta ignorada por Git. El sitio publicado sigue sin dependencias.
 
+### Imagen para redes (Open Graph)
+
+`site/img/og-image.png` (1200 × 630 px) es la vista previa que muestran las redes al compartir el enlace. Se genera con Playwright a partir de `tools/og-image/template.html`, con una tabla real calculada por el evaluador del sitio:
+
+```bash
+npm run og-image                                       # regenera site/img/og-image.png (tema claro)
+npm run og-image -- --tema oscuro --salida oscuro.png  # variante en tema oscuro, en otro archivo
+npm run og-image -- --margen --salida revision.png     # dibuja el margen seguro y el cuadrado central, para revisarlos
+```
+
+Lo imprescindible (la expresión de ejemplo, el título, el subtítulo y las clasificaciones) va en el **cuadrado central de 630 × 630 px**, porque algunas apps, como WhatsApp, recortan la vista previa al centro; la tabla, partida a los lados y atenuada, solo acompaña. El script falla si algo queda fuera de ese cuadrado o del margen seguro de 60 px por lado (algunas redes recortan los bordes), e indica el peso del PNG. Una prueba unitaria comprueba que la imagen mide 1200 × 630 px y pesa 300 KB o menos.
+
+Hay que regenerarla si cambian el título, los colores o la tabla de ejemplo. No lleva la URL del sitio, así que no cambia con el dominio.
+
 ---
 
 ## Sintaxis de las expresiones
@@ -127,7 +141,7 @@ simulador/
 ├── site/                        Sitio publicable (la carpeta que se sirve)
 │   ├── index.html
 │   ├── style.css
-│   ├── img/                     Favicon
+│   ├── img/                     Favicon e imagen para redes (og-image.png)
 │   └── js/
 │       ├── app.js               Punto de entrada: conecta la interfaz
 │       ├── logic/
@@ -149,6 +163,7 @@ simulador/
 │           └── theme.js              Tema claro/oscuro
 ├── tests/                       Pruebas con node --test
 ├── e2e/                         Pruebas con Playwright y servidor estático de pruebas
+├── tools/og-image/              Generador de la imagen para redes (npm run og-image; no se publica)
 ├── docs/                        Hoja de ruta y mockups
 ├── .github/workflows/           Integración continua (ci.yml) y publicación en GitHub Pages (pages.yml)
 ├── .github/FUNDING.yml          Enlace de donación (Ko-fi) del botón «Sponsor»
