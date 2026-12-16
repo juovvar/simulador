@@ -226,6 +226,23 @@ body.dark-mode {--learn-muted: #8d99aa;}
     .learn {margin-top: 56px; padding-top: 28px; font-size: 15px;}
 }
 
+/* Pagina de privacidad: texto con los estilos de la seccion explicativa, sin la separacion de arriba */
+.main-header .site-title {color: var(--header-color); font-size: clamp(1.4rem, 4vw, 2.2rem); line-height: 1.3; font-weight: 600; text-align: center;}
+.learn.privacy {margin-top: 24px; padding-top: 0; border-top: 0;}
+.learn h1 {font-size: 28px; line-height: 1.25; font-weight: 600; color: var(--header-color); text-align: left; margin: 0;}
+.privacy-updated {margin: 4px 0 20px; font-size: 14px; color: var(--learn-muted);}
+.privacy-intro {margin-bottom: 36px;}
+.learn p + p {margin-top: 10px;}
+.learn ul {list-style: disc; padding-left: 1.4em; margin: 8px 0 10px;}
+.learn li + li {margin-top: 6px;}
+.learn code {font-family: ui-monospace, Consolas, "SF Mono", Menlo, monospace; font-size: 0.9em;}
+.learn a, .learn a:visited {color: var(--header-color); text-decoration: underline;}
+.learn a:hover {text-decoration-thickness: 2px;}
+@media (max-width: 650px) {
+    .learn.privacy {margin-top: 16px;}
+    .learn h1 {font-size: 24px;}
+}
+
 /* Botón del foco */
 .theme-toggle-container {
     text-align: center;

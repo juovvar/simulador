@@ -306,7 +306,7 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 | 7 | **Versión en inglés** (`/en/`, T/F en lugar de V/F, `hreflang`) | Estructura de traducción |
 | 8 | ✅ **Clasificación:** hecha en la 3.1.0 | — |
 | 9 | **Modo 1/0**, con las filas en orden binario ascendente | Ubicación del control |
-| 10 | **Enlace para compartir** (`?expr=...`) | — |
+| 10 | **Enlace para compartir** (`?expr=...`). **Antes de implementarla, verificar si GoatCounter registra el query string (`?expr=…`). Si lo registra, quitarlo del path que se envía o actualizar la página de privacidad, que hoy dice que las expresiones no salen del navegador** | — |
 | 11 | **Copiar y exportar** (CSV, LaTeX) | Formatos |
 | 12 | **Historial** de expresiones en `localStorage` (máximo 10, sin duplicados, botón para borrarlo) | Ubicación en la interfaz |
 | 13 | ✅ **Donaciones:** enlace a Ko-fi en el pie y `.github/FUNDING.yml` con `ko_fi: juovvar`, hechos en la 3.1.0. GitHub Sponsors descartado por ahora | — |

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacidad · Calculadora de tablas de verdad</title>
+    <meta name="description" content="Qué datos usa la calculadora de tablas de verdad: estadísticas de visitas sin cookies (GoatCounter), el tema guardado y el alojamiento en GitHub Pages.">
+    <!-- Pagina indexable, con su propia URL canonica; no va en sitemap.xml, que solo lleva la calculadora -->
+    <link rel="canonical" href="https://juovvar.github.io/simulador/privacidad.html">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+</head>
+<body class="Contvtc">
+<!-- Tema guardado aplicado antes del primer pintado (mismo script que index.html). Licencia AGPL-3.0 (ver LICENSE). -->
+<script>try { if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode'); } catch (e) { /* sin localStorage: tema claro */ }</script>
+
+<header class="Conthcc main-header">
+    <!-- Nombre del sitio como enlace a la calculadora (el h1 de esta pagina es "Privacidad") -->
+    <a href="./" class="header-link site-title">Calculadora de&nbsp;tablas&nbsp;de&nbsp;verdad</a>
+</header>
+
+<main class="Contvtc main-content">
+    <!-- Textos sobre GoatCounter y GitHub Pages tomados de su documentacion oficial (enlazada en cada bloque) -->
+    <article class="learn privacy" aria-labelledby="privacyTitle">
+        <h1 id="privacyTitle">Privacidad</h1>
+        <p class="privacy-updated">Última actualización: 16 de diciembre de 2026</p>
+        <p class="privacy-intro">Esta calculadora no tiene cuentas ni formularios y no usa cookies. Las expresiones que escribes se evalúan en tu navegador: no se envían a ningún servidor.</p>
+
+        <div class="learn-block">
+            <h2>Estadísticas de visitas (GoatCounter)</h2>
+            <p>Para saber cuántas personas usan el sitio uso GoatCounter, un servicio de estadísticas sin cookies. Según su política de privacidad:</p>
+            <ul>
+                <li>No guarda nada en tu navegador: ni cookies, ni <code>localStorage</code>, ni ningún otro método.</li>
+                <li>No guarda tu dirección IP, el texto completo que identifica a tu navegador (<span lang="en">User-Agent</span>) ni ningún identificador de seguimiento.</li>
+                <li>Cuenta las visitas de forma agregada: la página visitada, el sitio desde el que llegas, el navegador, el sistema operativo, el idioma, el ancho de la pantalla y el país, que deduce de la dirección IP.</li>
+                <li>Para no contar dos veces la misma visita, usa la IP y el <span lang="en">User-Agent</span> solo en memoria, hasta 8 horas, sin guardarlos en disco.</li>
+                <li>No comparte la información con terceros. Los datos se guardan en servidores de Hetzner en Finlandia y Alemania.</li>
+            </ul>
+            <p>Más detalles en la <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">política de privacidad de GoatCounter</a>. Si el script de estadísticas no carga (por ejemplo, por un bloqueador), la calculadora funciona igual.</p>
+        </div>
+
+        <div class="learn-block">
+            <h2>Lo que guarda tu navegador</h2>
+            <p>Solo el tema que eliges (claro u oscuro), en el <code>localStorage</code> de tu navegador, para recordarlo en la próxima visita. No sale de tu dispositivo y se borra al limpiar los datos del sitio.</p>
+        </div>
+
+        <div class="learn-block">
+            <h2>Alojamiento (GitHub Pages)</h2>
+            <p>El sitio está alojado en GitHub Pages. Según <a href="https://docs.github.com/es/pages/getting-started-with-github-pages/about-github-pages" target="_blank" rel="noopener noreferrer">su documentación</a>, GitHub registra y guarda la dirección IP de quienes visitan un sitio de GitHub Pages, por motivos de seguridad. Para más información, consulta la <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">declaración de privacidad de GitHub</a>.</p>
+        </div>
+
+        <div class="learn-block">
+            <h2>Enlaces a otros sitios</h2>
+            <p>Los enlaces a GitHub y a Ko-fi llevan a sitios con sus propias políticas de privacidad.</p>
+        </div>
+
+        <div class="learn-block">
+            <h2>Contacto</h2>
+            <p>¿Tienes preguntas sobre privacidad? Escríbeme a <a href="mailto:juovvar@gmail.com">juovvar@gmail.com</a>.</p>
+        </div>
+    </article>
+</main>
+
+<!--Pie de pagina: el mismo de index.html; el enlace de privacidad marca la pagina actual-->
+<footer class="footer-credits">
+    <p>Creado por <a href="https://github.com/juovvar/simulador" target="_blank" rel="noopener noreferrer" class="author-link">juovvar</a></p>
+    <p class="copyright">&copy; 2026 juovvar · <a href="https://github.com/juovvar/simulador/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licencia AGPL-3.0</a> · <a href="privacidad.html" aria-current="page">Privacidad</a></p>
+    <p class="donate"><a href="https://ko-fi.com/juovvar" target="_blank" rel="noopener noreferrer">¿Te sirvió? Invítame un café&nbsp;☕</a></p>
+</footer>
+
+<!-- Cambio de tema (Claro / Oscuro) -->
+<div class="theme-toggle-container">
+    <button id="themeToggleBtn" class="theme-btn" aria-label="Cambiar tema">
+        <span id="themeIcon">💡</span>
+    </button>
+</div>
+
+<script type="module" src="js/privacy.js"></script>
+<!-- Analitica sin cookies (GoatCounter), igual que en index.html -->
+<script data-goatcounter="https://juovvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
