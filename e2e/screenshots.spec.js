@@ -2,8 +2,8 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { test, expect } from '@playwright/test';
-import { EXPRESSIONS, THEMES, openApp, generate, scrollBox, shot, shotPath } from './helpers.js';
+import { expect } from '@playwright/test';
+import { test, EXPRESSIONS, THEMES, openApp, generate, scrollBox, shot, shotPath } from './helpers.js';
 
 /**
  * Capturas para revision manual (no comparan contra imagenes de referencia).

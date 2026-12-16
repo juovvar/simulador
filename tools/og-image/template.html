@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- Plantilla de la imagen para redes (Open Graph), 1200 × 630 px. No se publica: la usa generate.mjs.
+     Lo imprescindible (titulo, subtitulo y clasificaciones) va en el cuadrado central de 630 × 630 px, que es lo que
+     queda cuando una app (p. ej. WhatsApp) recorta la vista previa al centro. La tabla, partida a los lados y atenuada,
+     solo acompaña. Margen seguro de 60 px por lado y sin URL ni dominio. Licencia AGPL-3.0 (ver LICENSE). -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+    * {box-sizing: border-box; margin: 0; padding: 0;}
+    /* Colores del sitio (style.css): titulo, tabla y pildoras V/F en cada tema */
+    :root {
+        --bg: #ffffff; --title: #004884; --text: #3f4a5a;
+        --surface: #ffffff; --border: #e4e8ee; --stripe: #f7f9fc; --accent: #1b4591; --accent-text: #ffffff;
+        --result-bg: #f1f5fc; --v: #15803d; --f: #c0352b; --pill-v: #166534; --pill-f: #a82d24;
+        --v-bg: #e6f5eb; --f-bg: #fcebe9; --mixed: #1b4591; --mixed-bg: #e8eefa; --side-opacity: .5;
+    }
+    .dark {
+        --bg: #121212; --title: #4da3ff; --text: #d5dbe3;
+        --surface: #151a22; --border: #252d38; --stripe: #171c25; --accent: #3a6fd8; --accent-text: #ffffff;
+        --result-bg: #172033; --v: #4ade80; --f: #fb7d72; --pill-v: #4ade80; --pill-f: #fb7d72;
+        --v-bg: rgba(74, 222, 128, .13); --f-bg: rgba(251, 125, 114, .13); --mixed: #8fb8ff; --mixed-bg: rgba(77, 163, 255, .16);
+        --side-opacity: .45;
+    }
+    html, body {width: 1200px; height: 630px; overflow: hidden;}
+    body {
+        position: relative; background: var(--bg); color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    /* Guias de revision (--margen): margen seguro de 60 px y cuadrado central */
+    .guide {position: absolute; display: none;}
+    .show-safe .guide {display: block;}
+    .guide.safe {inset: 60px; outline: 2px dashed #e11d48;}
+    .guide.square {top: 0; bottom: 0; left: 285px; width: 630px; outline: 2px dashed #7c3aed;}
+
+    /* Lo imprescindible: centrado dentro del cuadrado central */
+    .center {position: absolute; top: 60px; bottom: 60px; left: 315px; width: 570px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;}
+    .expr {font-size: 22px; font-weight: 600; color: var(--accent-text); background: var(--accent); padding: 6px 18px; border-radius: 10px;}
+    h1 {margin-top: 28px; font-size: 62px; line-height: 1.08; font-weight: 700; color: var(--title); letter-spacing: -0.5px;}
+    .subtitle {margin-top: 20px; font-size: 27px; line-height: 1.3;}
+    .kinds {margin-top: 28px; display: flex; justify-content: center; gap: 10px;}
+    .kind {font-size: 20px; font-weight: 700; padding: 5px 13px; border-radius: 9px;}
+    .kind.t {color: var(--pill-v); background: var(--v-bg);}
+    .kind.c {color: var(--pill-f); background: var(--f-bg);}
+    .kind.m {color: var(--mixed); background: var(--mixed-bg);}
+
+    /* Acompañamiento: la tabla partida a los lados (variables a la izquierda, pasos y resultado a la derecha) */
+    .side {position: absolute; top: 60px; bottom: 60px; display: flex; align-items: center; opacity: var(--side-opacity);}
+    .side.left {left: 60px; width: 205px; justify-content: flex-end;}
+    .side.right {right: 60px; width: 205px; justify-content: flex-start;}
+    table {border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--border);
+        border-radius: 12px; overflow: hidden; font-size: 20px; text-align: center;}
+    /* Alto fijo: las filas de las dos mitades quedan alineadas aunque la derecha tenga pildoras */
+    th {height: 48px; background: var(--accent); color: var(--accent-text); font-weight: 600; padding: 0 12px; white-space: nowrap;}
+    td {height: 40px; padding: 0 12px; font-weight: 600; border-top: 1px solid var(--border);}
+    tbody tr:nth-child(even) td {background: var(--stripe);}
+    td.res {background: var(--result-bg) !important;}
+    .V {color: var(--v);} .F {color: var(--f);}
+    .pill {display: inline-block; min-width: 36px; padding: 1px 0; border-radius: 7px; font-weight: 700;}
+    .pill.V {color: var(--pill-v); background: var(--v-bg);} .pill.F {color: var(--pill-f); background: var(--f-bg);}
+</style>
+</head>
+<body class="{{THEME}}">
+<div class="side left">{{TABLE_LEFT}}</div>
+<div class="side right">{{TABLE_RIGHT}}</div>
+<div class="center">
+    <span class="expr essential">{{EXPRESSION}}</span>
+    <h1 class="essential">Calculadora de<br>tablas de verdad</h1>
+    <p class="subtitle essential">Con los pasos intermedios, gratis.</p>
+    <div class="kinds essential"><span class="kind t">Tautología</span><span class="kind c">Contradicción</span><span class="kind m">Contingencia</span></div>
+</div>
+<div class="guide safe"></div>
+<div class="guide square"></div>
+</body>
+</html>

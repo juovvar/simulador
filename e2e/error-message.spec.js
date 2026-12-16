@@ -2,8 +2,8 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { test, expect } from '@playwright/test';
-import { THEMES, openApp, generate, pageOverflow } from './helpers.js';
+import { expect } from '@playwright/test';
+import { test, THEMES, openApp, generate, pageOverflow } from './helpers.js';
 
 /**
  * Mensaje de error debajo del campo: colores de la hoja de ruta (#c0352b claro, #fb7d72 oscuro), borde rojo

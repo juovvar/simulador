@@ -2,8 +2,8 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { test, expect } from '@playwright/test';
-import { openApp, generate } from './helpers.js';
+import { expect } from '@playwright/test';
+import { test, openApp, generate } from './helpers.js';
 
 /**
  * La tabla generada se queda mientras el campo tenga texto y desaparece cuando el campo queda vacio,

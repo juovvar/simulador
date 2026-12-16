@@ -8,6 +8,7 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 3. Juan revisa y ajusta el plan.
 4. Con el plan aprobado, pasar a **modo auto** para que escriba el código, con una **pausa al final de cada subpaso** (pruebas, verificación, informe y comandos de commit).
 5. En cada pausa, Claude Code entrega los comandos de Git y el mensaje de commit; Juan los ejecuta en Git Bash.
+6. **Los commits se acumulan en la rama y el push se hace una sola vez, al final de la versión.** Claude Code no incluye `git push` en las pausas intermedias, solo en el cierre. **Excepción:** si un subpaso toca `.github/workflows/`, se hace push en esa pausa para probar el CI antes de seguir.
 
 ---
 
@@ -40,10 +41,11 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 
 ## Contexto del proyecto
 
-- Repositorio: `juovvar/simulador`. Última versión publicada: **3.1.1** (etiqueta `v3.1.1`, sobre el commit del merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
+- Repositorio: `juovvar/simulador`. Última versión publicada: **3.2.0** (etiqueta `v3.2.0`, sobre el commit del merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
 - **Rama `main`**: sitio 100 % estático, licencia **AGPL-3.0-only**, publicado en **GitHub Pages** (https://juovvar.github.io/simulador/) con `.github/workflows/pages.yml` en cada push a `main` (o a mano con `workflow_dispatch`), solo si pasan las pruebas.
   - `pages.yml` tiene dos jobs: `build` (pruebas unitarias, `configure-pages` y `upload-pages-artifact`) y `deploy` (`needs: build`, `deploy-pages`), con permisos mínimos por job. Si `deploy` falla, se usa **Re-run failed jobs**, nunca *Re-run all jobs*: repetir `build` sube un segundo artefacto y la publicación falla por «Multiple artifacts».
-  - `site/`: lo único que se publica (`index.html`, `style.css`, `img/`, `js/app.js`, `js/logic/` y `js/ui/`).
+  - `site/`: lo único que se publica (`index.html`, `privacidad.html`, `sitemap.xml`, `style.css`, `img/`, `js/app.js`, `js/privacy.js`, `js/logic/` y `js/ui/`).
+  - `tools/`: generadores solo de desarrollo, que no se publican: `og-image/` (`npm run og-image`, imagen para redes) e `icons/` (`npm run icons`, íconos cuadrados a partir de `tools/icons/logo.png`).
   - `tests/`: pruebas unitarias con `node --test`.
   - `e2e/` y `playwright.config.js`: pruebas en navegador con Playwright (escritorio con Chromium a 1440 px, Android con el perfil «Pixel 7», iPhone con el perfil «iPhone 17» y WebKit, y Android pequeño con el perfil «Pixel 10» llevado a 360 × 780 px).
   - `.github/workflows/ci.yml`: jobs `test` (unitarias) y `e2e` (Playwright) en push a `main` y en pull requests.
@@ -73,7 +75,9 @@ git worktree remove ../simulador-java
 ## Decisiones ya tomadas
 
 - El simulador es un **sitio 100 % estático**: la evaluación se hace en el navegador con JavaScript. Sin servidor, sin cuentas, sin base de datos. Si algún día hay historial, va en `localStorage`.
-- **Hosting:** GitHub Pages en `juovvar.github.io/simulador/` mientras no haya dominio propio. Cuando exista, se le asigna al portafolio (sitio de usuario) y el simulador lo hereda como `midominio.com/simulador/`, con redirección automática desde github.io.
+- **Hosting:** GitHub Pages en `juovvar.github.io/simulador/` mientras no haya dominio propio. Cuando exista, se le asigna al portafolio (sitio de usuario) y el simulador lo hereda como `midominio.com/simulador/`, con redirección automática desde github.io. **El dominio propio es lo último de la lista:** no se planea antes que todo lo demás.
+- **`robots.txt`:** en un sitio de proyecto de GitHub Pages, `robots.txt` solo se lee en la raíz del dominio (`juovvar.github.io/robots.txt`), que pertenece al repositorio del portafolio, no a este. Un `robots.txt` dentro de `site/` no tendría efecto. El sitemap del simulador se envía por Google Search Console.
+- **Analítica:** **GoatCounter**, sin cookies. Cloudflare Web Analytics se reconsidera cuando haya dominio propio.
 - La versión Java se conserva en una **rama `java`**, desplegada en Render como demo de portafolio, **congelada** (solo correcciones de seguridad) y con licencia **MIT**.
   - Lleva `noindex` y un enlace a la versión actual, pero **no `canonical`**: Google recomienda no mezclar `noindex` con `canonical` (son señales contradictorias, y el `noindex` podría pasar al sitio principal), y las dos versiones ya no tienen el mismo contenido.
 - `main` usa licencia **AGPL-3.0-only**. Las versiones hasta la 2.0.0 y la rama `java` siguen bajo MIT. El README ofrece licencia comercial.
@@ -243,28 +247,86 @@ Etiquetas LibreJS, SEO, analítica, las variables `--shadow-dark` y `--shadow-li
 
 ---
 
-## Después de la 3.1.0 (decidir antes de desarrollar cada una)
+## Fase 3 — Versión 3.2.0: SEO básico y analítica ✅ terminada
+
+**Estado:** ✅ terminada el 2026-12-16 (ver `CHANGELOG.md`). Se trabajó en la rama `v3.2.0`, con los commits acumulados y un solo push al cerrar la versión. La etiqueta `v3.2.0` va sobre el commit del merge en `main`.
+
+**Objetivo:** que Google entienda y muestre bien el simulador, y medir el tráfico real sin cookies. Es la base para decidir después la versión en inglés.
+
+### Alcance
+
+1. **Metadatos en `site/index.html`:**
+   - `<title>`: **«Calculadora de tablas de verdad online, paso a paso»** (51 caracteres; Google corta cerca de 60).
+   - `<meta name="description">`: **«Genera la tabla de verdad de cualquier proposición lógica con sus pasos intermedios y descubre si es tautología, contradicción o contingencia. Gratis.»** (entre 120 y 160 caracteres).
+   - `<link rel="canonical" href="https://juovvar.github.io/simulador/">` (apunta a sí misma; no es lo mismo que el `canonical` descartado en la rama `java`).
+   - `<html lang="es">` (confirmar que ya está).
+   - **Open Graph y Twitter:** `og:type` (`website`), `og:title`, `og:description`, `og:url`, `og:locale` (`es_419`), `og:site_name`, `og:image` (URL absoluta) con `og:image:width`, `og:image:height` y `og:image:alt`; `twitter:card` = `summary_large_image`.
+   - **Imagen para redes:** `site/img/og-image.png`, de 1200 × 630 px, con el título y una tabla de ejemplo, generada con Playwright a partir de una página temporal (que no se publica). Debe leerse bien en miniatura.
+   - **Datos estructurados** (JSON-LD, `type="application/ld+json"`): `WebApplication` con `name`, `url`, `description`, `applicationCategory` (`EducationalApplication`), `operatingSystem` (`Any`), `inLanguage` (`es`), `offers` con precio 0 y `license` (AGPL-3.0). No es código ejecutable, así que no afecta a LibreJS ni a una futura CSP.
+   - **Título visible (`h1`):** ✅ decidido: «Calculadora de tablas de verdad», alineado con el `<title>`. En pantallas angostas no debe desbordar con ninguna fuente (en el CI, Ubuntu, `system-ui` es otra fuente que en Windows).
+2. **`site/sitemap.xml`** con la URL canónica del simulador. Sin `robots.txt` (ver "Decisiones ya tomadas").
+3. **Google Search Console** (lo hace Juan): la propiedad `https://juovvar.github.io/simulador/` ya está verificada a través de la del portafolio (`juovvar.github.io`), así que no hace falta etiqueta de verificación. Solo queda enviar el sitemap después de publicar.
+4. **GoatCounter:**
+   - Código del sitio: `juovvar`. Script oficial al final de `<body>`, sin cookies:
+     `<script data-goatcounter="https://juovvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`
+   - En las pruebas no se hace ninguna petición a GoatCounter: Playwright bloquea `gc.zgo.at` y `*.goatcounter.com`, para que las pruebas no dependan de la red. Una prueba comprueba que el script está en la página y otra que la página funciona igual si no carga.
+5. **Página de privacidad** (`site/privacidad.html`) con el mismo estilo del sitio, tema claro y oscuro y el script del tema guardado:
+   - Qué mide GoatCounter (visitas agregadas, sin cookies ni datos personales) y enlace a su política.
+   - Qué guarda el navegador (`localStorage`: solo el tema elegido).
+   - Que GitHub Pages aloja el sitio y que los enlaces externos (Ko-fi, GitHub) tienen sus propias políticas.
+   - Enlace «Privacidad» en el pie de `index.html`, con el mismo estilo y contraste de los demás enlaces del pie.
+   - Sin mockup de Claude Design: es una página de texto con los estilos de la sección explicativa. Claude Code muestra capturas antes de cerrar el subpaso.
+
+### Decisiones tomadas durante la fase
+
+- **Título visible:** «Calculadora de tablas de verdad». Si no cabe en una línea, solo se parte después de «Calculadora» (espacios de no separación); una prueba fuerza una fuente ancha (Verdana) en los 4 proyectos y a 320 px.
+- **Nombre del proyecto alineado:** README, `.github/portfolio.json` ("Truth Table Calculator") y la descripción de `package.json`. El repositorio y la URL `/simulador/` no cambian.
+- **Imagen para redes:** diseño centrado y tema claro. Lo imprescindible (expresión, título, subtítulo y clasificaciones) va en el cuadrado central de 630 × 630 px, porque WhatsApp, el canal principal, recorta la vista previa al centro; la tabla, partida a los lados, solo acompaña. Sin URL ni dominio. El generador falla si algo sale del margen de 60 px o del cuadrado.
+- **JSON-LD:** con `image`, `offers.priceCurrency` (`USD`) y `creator`; sin `aggregateRating` ni reseñas (no hay reales).
+- **Íconos cuadrados** (fuera del alcance inicial, en su propio commit): `favicon-48.png`, `favicon-192.png` y `apple-touch-icon.png`, con el cuadrado relleno del azul del logo (sin franjas). El logo pasó a `tools/icons/logo.png`, porque ya no se publica.
+- **Sitemap:** con `<lastmod>` (fecha de la versión).
+- **GoatCounter en las pruebas:** todas las specs importan `test` de `e2e/helpers.js`, que intercepta sus peticiones en el contexto del navegador; una prueba unitaria impide importar el `test` de `@playwright/test`.
+- **Página de privacidad:** indexable, fuera del sitemap. Lo que dice de GoatCounter y de GitHub Pages sale de su documentación oficial, enlazada. Contacto por correo y fecha de «Última actualización».
+
+### Pruebas
+
+- **Unitarias** (`tests/site-files.test.js` o un archivo nuevo): longitud del `<title>` (≤ 60) y de la descripción (120–160); `canonical` y `og:url` con la misma URL absoluta; todas las etiquetas Open Graph y Twitter presentes, con URL absolutas; `og-image.png` existe y mide 1200 × 630; el JSON-LD es JSON válido y tiene los campos del alcance; `sitemap.xml` es XML válido y contiene la URL canónica; el script de GoatCounter tiene `async` y `data-goatcounter`.
+- **Playwright** (4 proyectos × 2 temas): la página de privacidad carga sin errores de consola, respeta el tema guardado, no desborda en 360 px y tiene contraste ≥ 4,5 en sus textos; el enlace «Privacidad» del pie funciona y cumple el contraste; ninguna prueba hace peticiones a GoatCounter.
+
+### Cierre
+
+- CHANGELOG: sección `[3.2.0]` con su fecha y enlace de comparación.
+- Versión 3.2.0 en `package.json` y `package-lock.json`.
+- README: mencionar la analítica sin cookies y la página de privacidad.
+- Esta hoja de ruta: marcar la Fase 3 como terminada.
+- Push de la rama y pull request hacia `main`. La etiqueta `v3.2.0` la crea Juan sobre el commit del merge.
+
+---
+
+## Después de la 3.2.0 (decidir antes de desarrollar cada una)
 
 En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la apruebe primero.** Las que cambian la interfaz llevan antes su mockup incremental.
 
 | # | Tarea | Pendiente de decidir |
 |---|---|---|
-| 1 | **Dominio propio.** ✅ Hosting decidido: GitHub Pages (ver "Decisiones ya tomadas"). Al comprar el dominio, actualizar el enlace de la franja de la rama `java` | Nombre del dominio |
-| 2 | **SEO básico:** título descriptivo (hoy `<title>Simulador</title>` no coincide con el título visible «Simulador de tabla de verdad»), meta descripción, datos para redes, `robots.txt`, `sitemap.xml` | Textos finales |
+| 1 | **Dominio propio:** se movió al final de la lista (tarea 20) | — |
+| 2 | ✅ **SEO básico:** hecho en la 3.2.0 | — |
 | 3 | ✅ **Sección explicativa:** hecha en la 3.1.0 | — |
-| 4 | **Analítica sin cookies** + página de privacidad | Herramienta (Cloudflare Web Analytics o GoatCounter) |
+| 4 | ✅ **Analítica sin cookies (GoatCounter)** + página de privacidad: hechas en la 3.2.0 | — |
 | 5 | ✅ **Contraste del mensaje de error:** hecho en la 3.0.1 | — |
 | 6 | **Detalles del CSS:** ✅ las fuentes pasaron a `system-ui` en la 3.1.0. Siguen pendientes las variables `--shadow-dark` y `--shadow-light`, que se usan pero no están definidas | Definirlas o quitar su uso |
 | 7 | **Versión en inglés** (`/en/`, T/F en lugar de V/F, `hreflang`) | Estructura de traducción |
 | 8 | ✅ **Clasificación:** hecha en la 3.1.0 | — |
 | 9 | **Modo 1/0**, con las filas en orden binario ascendente | Ubicación del control |
-| 10 | **Enlace para compartir** (`?expr=...`) | — |
+| 10 | **Enlace para compartir** (`?expr=...`). **Antes de implementarla, verificar si GoatCounter registra el query string (`?expr=…`). Si lo registra, quitarlo del path que se envía o actualizar la página de privacidad, que hoy dice que las expresiones no salen del navegador** | — |
 | 11 | **Copiar y exportar** (CSV, LaTeX) | Formatos |
 | 12 | **Historial** de expresiones en `localStorage` (máximo 10, sin duplicados, botón para borrarlo) | Ubicación en la interfaz |
 | 13 | ✅ **Donaciones:** enlace a Ko-fi en el pie y `.github/FUNDING.yml` con `ko_fi: juovvar`, hechos en la 3.1.0. GitHub Sponsors descartado por ahora | — |
 | 14 | **Afiliados:** 1 o 2 cursos recomendados (Coursera o Udemy vía Impact) en la sección explicativa, con aviso de enlace de afiliado | Cursos y aprobación en Impact |
-| 15 | **Etiquetas LibreJS** (`@license` / `@license-end`) en cada archivo JavaScript. **Ojo:** desde la 3.1.0 hay un script en línea al inicio de `<body>` (aplica el tema guardado antes del primer pintado); también necesitará su etiqueta `@license`, y si algún día se agrega una **Content-Security-Policy** sin `'unsafe-inline'`, habrá que permitirlo con su hash (`'sha256-…'`), que cambia con cualquier cambio del script | Confirmar si se hace |
+| 15 | **Etiquetas LibreJS** (`@license` / `@license-end`) en cada archivo JavaScript. **Ojo:** desde la 3.1.0 hay un script en línea al inicio de `<body>` (aplica el tema guardado antes del primer pintado); también necesitará su etiqueta `@license`, y si algún día se agrega una **Content-Security-Policy** sin `'unsafe-inline'`, habrá que permitirlo con su hash (`'sha256-…'`), que cambia con cualquier cambio del script. Desde la 3.2.0, esa CSP también tendrá que permitir GoatCounter: `https://gc.zgo.at` en `script-src` y `https://juovvar.goatcounter.com` para el envío de las visitas | Confirmar si se hace |
 | 16 | **Portugués y ruso** | Orden y quién revisa las traducciones |
 | 17 | **Funciones avanzadas:** equivalencia de 2 expresiones, validación de argumentos, NAND/NOR, FND/FNC | Cuáles y en qué orden |
 | 18 | **Suite de herramientas de matemáticas discretas** (largo plazo) | — |
 | 19 | **Ancho máximo del resultado en escritorio, si molesta:** con una expresión cerca de los 50 caracteres, la columna de resultado fija llega a 399 px y tapa más columnas al abrir la tabla. En celular ya tiene un ancho máximo | Si hace falta, y qué ancho |
+| 20 | **Dominio propio (lo último de todo).** Hosting decidido: GitHub Pages. Al comprar el dominio: actualizar `canonical`, `og:url`, `og:image`, el JSON-LD y el sitemap, el enlace de la franja de la rama `java` y la propiedad de Search Console; reconsiderar Cloudflare Web Analytics | Nombre del dominio |
+| 21 | **Logo en SVG (prioridad baja):** redibujar el logo (la compuerta lógica sobre el azul) en SVG para que los íconos queden nítidos a cualquier tamaño. Hoy `npm run icons` parte de `tools/icons/logo.png`, de 106 × 79 px, y en `favicon-192.png` y `apple-touch-icon.png` se agranda unas 1,8 veces (bordes suaves) | Si se hace, y si se conserva el degradado del azul |

@@ -2,10 +2,10 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { THEMES, openApp, textContrasts } from './helpers.js';
+import { test, THEMES, openApp, textContrasts } from './helpers.js';
 
 /**
  * Iconos de papelera y retroceso: SVG en linea que toman el color del texto del boton, visibles y con

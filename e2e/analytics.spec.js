@@ -1,0 +1,40 @@
+// Copyright (C) 2026 Juan José Oviedo Varona
+// Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
+// Repositorio: https://github.com/juovvar/simulador
+
+import { expect } from '@playwright/test';
+import { test, openApp, generate } from './helpers.js';
+
+/**
+ * Analitica sin cookies (GoatCounter). El test de helpers.js intercepta sus peticiones en todas las pruebas,
+ * asi que aqui nunca se contacta a GoatCounter: se comprueba que el script esta, que la pagina lo pide (y la
+ * intercepcion lo contesta) y que todo funciona igual si el script no carga.
+ */
+const SCRIPT_SRC = 'https://gc.zgo.at/count.js';
+const ENDPOINT = 'https://juovvar.goatcounter.com/count';
+
+test('el script de GoatCounter esta en la pagina, asincrono, y su peticion se intercepta', async ({ page, analytics }) => {
+    await openApp(page);
+    const script = page.locator(`script[src="${SCRIPT_SRC}"]`);
+    await expect(script).toHaveCount(1);
+    await expect(script).toHaveAttribute('data-goatcounter', ENDPOINT);
+    expect(await script.evaluate(s => s.async), 'async').toBe(true);
+    // Sin cookies: ni el sitio ni la analitica (interceptada) crean ninguna
+    expect(await page.context().cookies()).toEqual([]);
+    await expect.poll(() => analytics.requests, { message: 'la pagina pide el script' }).toContain(SCRIPT_SRC);
+    expect(analytics.handled).toBe(analytics.requests.length);
+});
+
+test('si el script de GoatCounter no carga, la pagina funciona igual', async ({ page, analytics }) => {
+    analytics.abort = true;
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const failed = page.waitForEvent('requestfailed', request => request.url() === SCRIPT_SRC);
+    await openApp(page);
+    await failed;
+
+    await generate(page, '(p∧q)→r');
+    await expect(page.locator('#tableContainer tbody tr')).toHaveCount(8);
+    await expect(page.locator('#tableContainer .tt-class')).toHaveText('Contingencia');
+    expect(errors, 'errores de JavaScript en la pagina').toEqual([]);
+});

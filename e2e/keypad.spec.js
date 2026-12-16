@@ -2,8 +2,8 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { test, expect } from '@playwright/test';
-import { THEMES, openApp } from './helpers.js';
+import { expect } from '@playwright/test';
+import { test, THEMES, openApp } from './helpers.js';
 
 /**
  * Teclado de 20 botones: dentro de la pantalla, filas 6 · 6 · 4 · 4 en celular y botones de al menos 40 × 40 px.

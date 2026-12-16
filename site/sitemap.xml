@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sitemap del simulador: solo la URL canonica. Se envia en Google Search Console (en un sitio de proyecto de
+     GitHub Pages no hay robots.txt propio). lastmod: fecha de la ultima version publicada (AAAA-MM-DD) -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://juovvar.github.io/simulador/</loc>
+        <lastmod>2026-12-16</lastmod>
+    </url>
+</urlset>

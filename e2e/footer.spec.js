@@ -2,12 +2,12 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { test, expect } from '@playwright/test';
-import { THEMES, openApp, pageOverflow, textContrasts } from './helpers.js';
+import { expect } from '@playwright/test';
+import { test, THEMES, openApp, pageOverflow, textContrasts } from './helpers.js';
 
 /**
  * Pie: enlace simple a Ko-fi (sin widget), con el emoji junto a "café"; todo el pie legible (4,5:1) en los 2 temas
- * y sus enlaces (repositorio, licencia y Ko-fi) subrayados.
+ * y sus enlaces (repositorio, licencia, privacidad y Ko-fi) subrayados. El de privacidad lleva a privacidad.html.
  */
 
 const KOFI = 'https://ko-fi.com/juovvar';
@@ -73,7 +73,8 @@ for (const theme of THEMES) {
             'Creado por': page.locator('footer > p').first(),
             'enlace al repositorio': page.locator('footer .author-link'),
             'copyright': page.locator('footer .copyright'),
-            'enlace de la licencia': page.locator('footer .copyright a'),
+            'enlace de la licencia': page.locator('footer .copyright a[href*="LICENSE"]'),
+            'enlace de privacidad': page.locator('footer .copyright a[href="privacidad.html"]'),
             'enlace de Ko-fi': page.locator('footer .donate a'),
         };
         const measured = {};
@@ -85,10 +86,21 @@ for (const theme of THEMES) {
         for (const [name, contrast] of Object.entries(measured)) {
             expect(contrast, `contraste de «${name}»`).toBeGreaterThanOrEqual(MIN_CONTRAST);
         }
-        // Los 3 enlaces del pie, subrayados
+        // Los 4 enlaces del pie, subrayados (desde la 3.2.0 se suma el de privacidad)
         for (const link of await page.locator('footer a').all()) {
             await expect(link).toHaveCSS('text-decoration-line', 'underline');
         }
-        await expect(page.locator('footer a')).toHaveCount(3);
+        await expect(page.locator('footer a')).toHaveCount(4);
     });
 }
+
+test('el enlace «Privacidad» del pie lleva a la pagina de privacidad', async ({ page }) => {
+    await openApp(page);
+    const link = page.locator('footer .copyright a[href="privacidad.html"]');
+    await expect(link).toHaveText('Privacidad');
+    // Abre en la misma pestaña: es una pagina del sitio
+    await expect(link).not.toHaveAttribute('target', /.*/);
+    await link.click();
+    await expect(page).toHaveURL(/\/simulador\/privacidad\.html$/);
+    await expect(page.locator('h1')).toHaveText('Privacidad');
+});

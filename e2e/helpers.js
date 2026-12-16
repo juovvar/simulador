@@ -13,7 +13,36 @@ import path from 'node:path';
 // como el del CI. Sin la variable, o en WebKit (que no tiene CDP), no cambia nada
 const CPU_SLOWDOWN = Number(process.env.CPU_SLOWDOWN) || 0;
 
+// Analitica (GoatCounter): ninguna prueba hace peticiones reales. Se interceptan en el contexto del navegador
+// (todas sus paginas) el script (gc.zgo.at) y el envio de visitas (*.goatcounter.com)
+export function isAnalyticsUrl(url) {
+    const { hostname } = new URL(url);
+    return hostname === 'gc.zgo.at' || hostname === 'goatcounter.com' || hostname.endsWith('.goatcounter.com');
+}
+
+// Todas las specs importan este test (lo verifica tests/analytics.test.js), no el de @playwright/test
 export const test = base.extend({
+    // Registro de la analitica en la prueba: requests = peticiones que intento la pagina; handled = las que
+    // contesto la intercepcion sin salir a la red (vacio por defecto, o abortadas si la prueba lo pide)
+    analytics: async ({}, use) => {
+        await use({ requests: [], handled: 0, abort: false });
+    },
+    context: async ({ context, analytics }, use, testInfo) => {
+        context.on('request', request => {
+            if (isAnalyticsUrl(request.url())) analytics.requests.push(request.url());
+        });
+        await context.route(isAnalyticsUrl, async route => {
+            analytics.handled++;
+            // Por defecto un script vacio: sin red y sin errores de consola. Con abort, como si no cargara
+            if (analytics.abort) await route.abort('blockedbyclient');
+            else await route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
+        });
+        await use(context);
+        testInfo.annotations.push({ type: 'analitica', description: `${analytics.handled} de ${analytics.requests.length} peticiones interceptadas` });
+        // Toda peticion a la analitica paso por la intercepcion: ninguna llego a la red
+        expect(analytics.handled, `peticiones a la analitica sin interceptar: ${analytics.requests.join(', ')}`)
+            .toBe(analytics.requests.length);
+    },
     page: async ({ page, browserName }, use) => {
         if (CPU_SLOWDOWN > 1 && browserName === 'chromium') {
             const cdp = await page.context().newCDPSession(page);
