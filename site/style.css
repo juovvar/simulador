@@ -23,7 +23,11 @@ body {
     margin: 0;
     background-color: var(--bg-color);
     color: var(--text-color);
-    transition: background-color 0.3s ease, color 0.3s ease;
+}
+/* Transicion de colores solo al cambiar de tema con el boton (clase que agrega theme.js). Al cargar no hay nada
+   que animar: si body ya tenia su estilo claro cuando el script en linea agrega dark-mode (CPU lenta), no hay fundido */
+@media (prefers-reduced-motion: no-preference) {
+    body.theme-transition {transition: background-color 0.3s ease, color 0.3s ease;}
 }
 main {flex: 1;}
 .main-header h1 {white-space: nowrap; font-size: clamp(1.4rem, 4vw, 2.2rem);}

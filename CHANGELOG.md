@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [No publicado]
 
+### Corregido
+- **Fundido al cargar en tema oscuro en equipos lentos:** si el navegador ya había dado a la página su estilo claro cuando el script del tema agregaba el oscuro, el fondo pasaba de claro a oscuro con la transición de 0,3 s en los primeros cuadros. Ahora la transición de colores solo ocurre al cambiar de tema con el botón (clase `theme-transition`, que agrega `theme.js`) y nunca con `prefers-reduced-motion: reduce`.
+- **Pruebas del tema estables con la CPU lenta:** las de carga comparan con el primer pintado real (Paint Timing) y anotan cuándo aparece el tema oscuro (`MutationObserver`) y cualquier transición del fondo, en vez de usar el primer `requestAnimationFrame`; la del botón escucha `transitionrun` antes del clic, y una nueva comprueba que con movimiento reducido no haya transición. `textContrasts()` espera a que terminen las animaciones del elemento y de sus ancestros antes de medir el contraste.
+
 ## [3.1.0] - 2026-12-14
 
 ### Agregado

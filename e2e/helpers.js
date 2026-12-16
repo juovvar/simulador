@@ -73,7 +73,7 @@ export function shotPath(testInfo, name) {
 // Captura de la pagina en e2e-screenshots/<proyecto>/<nombre>.png
 export async function shot(page, testInfo, name, options = {}) {
     const file = shotPath(testInfo, name);
-    // Espera a que terminen las transiciones (p. ej. el fondo al aplicar el tema oscuro al cargar)
+    // Espera a que terminen las transiciones (p. ej. el color de un boton al pasar el puntero)
     await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
     await page.screenshot({ path: file, ...options });
     return file;
@@ -142,33 +142,43 @@ export function pageOverflow(page) {
 
 // Contraste del texto de cada elemento contra su fondo real: se mezclan los fondos (con transparencia)
 // del elemento y de sus ancestros hasta llegar a uno opaco (o al blanco, si ninguno lo es).
-// La opacidad del elemento y de sus ancestros atenua el texto sobre ese fondo
+// La opacidad del elemento y de sus ancestros atenua el texto sobre ese fondo.
+// Antes de medir espera a que terminen las animaciones del elemento y de sus ancestros (p. ej. el cambio de tema
+// o un hover): a mitad de una transicion, los colores no son los finales. No hay animaciones infinitas en el sitio
 export function textContrasts(locator) {
-    return locator.evaluateAll(els => els.map(el => {
-        const parse = s => {
-            const n = (s.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
-            return { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 };
-        };
-        const layers = [];
-        for (let n = el; n; n = n.parentElement) {
-            const c = parse(getComputedStyle(n).backgroundColor);
-            if (c.a > 0) layers.push(c);
-            if (c.a >= 1) break;
-        }
-        let bg = { r: 255, g: 255, b: 255 };
-        for (const c of layers.reverse()) {
-            bg = { r: c.r * c.a + bg.r * (1 - c.a), g: c.g * c.a + bg.g * (1 - c.a), b: c.b * c.a + bg.b * (1 - c.a) };
-        }
-        const lum = c => {
-            const ch = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-            return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
-        };
-        let opacity = 1;
-        for (let n = el; n; n = n.parentElement) opacity *= parseFloat(getComputedStyle(n).opacity);
-        const fg = parse(getComputedStyle(el).color);
-        const a = fg.a * opacity;
-        const text = { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a) };
-        const [hi, lo] = [lum(text), lum(bg)].sort((x, y) => y - x);
-        return { text: el.textContent, contrast: (hi + 0.05) / (lo + 0.05) };
-    }));
+    return locator.evaluateAll(async els => {
+        const running = document.getAnimations().filter(a => {
+            const target = a.effect?.target;
+            return target && els.some(el => target.contains(el));
+        });
+        // Una transicion cancelada rechaza finished: igual cuenta como terminada
+        await Promise.all(running.map(a => a.finished.catch(() => {})));
+        return els.map(el => {
+            const parse = s => {
+                const n = (s.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number);
+                return { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 };
+            };
+            const layers = [];
+            for (let n = el; n; n = n.parentElement) {
+                const c = parse(getComputedStyle(n).backgroundColor);
+                if (c.a > 0) layers.push(c);
+                if (c.a >= 1) break;
+            }
+            let bg = { r: 255, g: 255, b: 255 };
+            for (const c of layers.reverse()) {
+                bg = { r: c.r * c.a + bg.r * (1 - c.a), g: c.g * c.a + bg.g * (1 - c.a), b: c.b * c.a + bg.b * (1 - c.a) };
+            }
+            const lum = c => {
+                const ch = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+                return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+            };
+            let opacity = 1;
+            for (let n = el; n; n = n.parentElement) opacity *= parseFloat(getComputedStyle(n).opacity);
+            const fg = parse(getComputedStyle(el).color);
+            const a = fg.a * opacity;
+            const text = { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a) };
+            const [hi, lo] = [lum(text), lum(bg)].sort((x, y) => y - x);
+            return { text: el.textContent, contrast: (hi + 0.05) / (lo + 0.05) };
+        });
+    });
 }
