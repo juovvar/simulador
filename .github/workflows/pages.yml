@@ -11,16 +11,19 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Permisos minimos: cada job pide solo lo que necesita
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   # Pruebas y subida del sitio. Si las pruebas fallan no se sube nada y no se publica
   build:
     name: Pruebas y artefacto del sitio
     runs-on: ubuntu-latest
+    # configure-pages solo lee la configuracion de Pages
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v7
 
@@ -45,6 +48,10 @@ jobs:
     name: Publicar en GitHub Pages
     needs: build
     runs-on: ubuntu-latest
+    # Publicar en Pages requiere escribir en Pages y un token OIDC
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
