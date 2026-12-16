@@ -30,7 +30,9 @@ body {
     body.theme-transition {transition: background-color 0.3s ease, color 0.3s ease;}
 }
 main {flex: 1;}
-.main-header h1 {white-space: nowrap; font-size: clamp(1.4rem, 4vw, 2.2rem);}
+/* El titulo se parte (despues de "Calculadora", ver index.html) solo si no cabe: con nowrap desbordaba en pantallas
+   angostas con fuentes del sistema mas anchas que la de Windows */
+.main-header h1 {white-space: normal; font-size: clamp(1.4rem, 4vw, 2.2rem);}
 /* Tipografias */
 h1 { color: #004884; line-height: 48px; font-size: 40px; font-weight: 600; }
 h2 { color: #004884; line-height: 44px; font-size: 32px; font-weight: 600; }

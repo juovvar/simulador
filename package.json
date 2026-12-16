@@ -2,7 +2,7 @@
   "name": "simulador",
   "version": "3.1.1",
   "private": true,
-  "description": "Simulador de tablas de verdad: sitio estatico que evalua expresiones logicas en el navegador.",
+  "description": "Calculadora de tablas de verdad: sitio estatico que evalua expresiones logicas en el navegador.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {

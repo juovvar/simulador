@@ -262,12 +262,12 @@ Se trabaja en una rama nueva desde `main` (por ejemplo `v3.2.0`), que Juan crea.
    - **Open Graph y Twitter:** `og:type` (`website`), `og:title`, `og:description`, `og:url`, `og:locale` (`es_419`), `og:site_name`, `og:image` (URL absoluta) con `og:image:width`, `og:image:height` y `og:image:alt`; `twitter:card` = `summary_large_image`.
    - **Imagen para redes:** `site/img/og-image.png`, de 1200 × 630 px, con el título y una tabla de ejemplo, generada con Playwright a partir de una página temporal (que no se publica). Debe leerse bien en miniatura.
    - **Datos estructurados** (JSON-LD, `type="application/ld+json"`): `WebApplication` con `name`, `url`, `description`, `applicationCategory` (`EducationalApplication`), `operatingSystem` (`Any`), `inLanguage` (`es`), `offers` con precio 0 y `license` (AGPL-3.0). No es código ejecutable, así que no afecta a LibreJS ni a una futura CSP.
-   - **Título visible (`h1`):** pendiente de decidir. Mantener «Simulador de tabla de verdad» o alinearlo con el `<title>` («Calculadora de tablas de verdad»).
+   - **Título visible (`h1`):** ✅ decidido: «Calculadora de tablas de verdad», alineado con el `<title>`. En pantallas angostas no debe desbordar con ninguna fuente (en el CI, Ubuntu, `system-ui` es otra fuente que en Windows).
 2. **`site/sitemap.xml`** con la URL canónica del simulador. Sin `robots.txt` (ver "Decisiones ya tomadas").
-3. **Google Search Console** (lo hace Juan): propiedad de prefijo de URL `https://juovvar.github.io/simulador/`, verificada con `<meta name="google-site-verification">` (Juan pasa el código), y envío del sitemap.
+3. **Google Search Console** (lo hace Juan): la propiedad `https://juovvar.github.io/simulador/` ya está verificada a través de la del portafolio (`juovvar.github.io`), así que no hace falta etiqueta de verificación. Solo queda enviar el sitemap después de publicar.
 4. **GoatCounter:**
-   - Juan crea la cuenta y pasa el código del sitio.
-   - Script oficial al final de `<body>`, con `async` y `data-goatcounter`. Sin cookies.
+   - Código del sitio: `juovvar`. Script oficial al final de `<body>`, sin cookies:
+     `<script data-goatcounter="https://juovvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`
    - En las pruebas no se hace ninguna petición a GoatCounter: Playwright bloquea `gc.zgo.at` y `*.goatcounter.com`, para que las pruebas no dependan de la red. Una prueba comprueba que el script está en la página y otra que la página funciona igual si no carga.
 5. **Página de privacidad** (`site/privacidad.html`) con el mismo estilo del sitio, tema claro y oscuro y el script del tema guardado:
    - Qué mide GoatCounter (visitas agregadas, sin cookies ni datos personales) y enlace a su política.
@@ -311,7 +311,7 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 | 12 | **Historial** de expresiones en `localStorage` (máximo 10, sin duplicados, botón para borrarlo) | Ubicación en la interfaz |
 | 13 | ✅ **Donaciones:** enlace a Ko-fi en el pie y `.github/FUNDING.yml` con `ko_fi: juovvar`, hechos en la 3.1.0. GitHub Sponsors descartado por ahora | — |
 | 14 | **Afiliados:** 1 o 2 cursos recomendados (Coursera o Udemy vía Impact) en la sección explicativa, con aviso de enlace de afiliado | Cursos y aprobación en Impact |
-| 15 | **Etiquetas LibreJS** (`@license` / `@license-end`) en cada archivo JavaScript. **Ojo:** desde la 3.1.0 hay un script en línea al inicio de `<body>` (aplica el tema guardado antes del primer pintado); también necesitará su etiqueta `@license`, y si algún día se agrega una **Content-Security-Policy** sin `'unsafe-inline'`, habrá que permitirlo con su hash (`'sha256-…'`), que cambia con cualquier cambio del script | Confirmar si se hace |
+| 15 | **Etiquetas LibreJS** (`@license` / `@license-end`) en cada archivo JavaScript. **Ojo:** desde la 3.1.0 hay un script en línea al inicio de `<body>` (aplica el tema guardado antes del primer pintado); también necesitará su etiqueta `@license`, y si algún día se agrega una **Content-Security-Policy** sin `'unsafe-inline'`, habrá que permitirlo con su hash (`'sha256-…'`), que cambia con cualquier cambio del script. Desde la 3.2.0, esa CSP también tendrá que permitir GoatCounter: `https://gc.zgo.at` en `script-src` y `https://juovvar.goatcounter.com` para el envío de las visitas | Confirmar si se hace |
 | 16 | **Portugués y ruso** | Orden y quién revisa las traducciones |
 | 17 | **Funciones avanzadas:** equivalencia de 2 expresiones, validación de argumentos, NAND/NOR, FND/FNC | Cuáles y en qué orden |
 | 18 | **Suite de herramientas de matemáticas discretas** (largo plazo) | — |

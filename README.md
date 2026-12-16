@@ -1,8 +1,8 @@
-# Simulador de Tablas de Verdad
+# Calculadora de tablas de verdad
 
 [![CI](https://github.com/juovvar/simulador/actions/workflows/ci.yml/badge.svg)](https://github.com/juovvar/simulador/actions/workflows/ci.yml)
 
-Simulador de tablas de verdad para lógica proposicional. Es un **sitio 100 % estático**: la expresión se evalúa en el navegador con JavaScript, sin servidor, sin cuentas y sin base de datos. No tiene dependencias externas.
+Calculadora de tablas de verdad para lógica proposicional, con los pasos intermedios. Es un **sitio 100 % estático**: la expresión se evalúa en el navegador con JavaScript, sin servidor, sin cuentas y sin base de datos. No tiene dependencias externas.
 
 Al generar la tabla, indica si la expresión es una **tautología**, una **contradicción** o una **contingencia**. Debajo de la herramienta, una sección explica qué es una tabla de verdad, resume los conectivos (cómo se escribe cada uno con el teclado y cuándo es verdadero) y ofrece ejemplos que se cargan con un clic.
 
