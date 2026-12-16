@@ -2,8 +2,8 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { test, expect } from '@playwright/test';
-import { THEMES, openApp, generate, textContrasts } from './helpers.js';
+import { expect } from '@playwright/test';
+import { test, THEMES, openApp, generate, textContrasts } from './helpers.js';
 
 /**
  * Pildoras V/F de la columna de resultado: contraste de al menos 4,5:1 sobre su fondo, en los 2 temas

@@ -2,8 +2,8 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { test, expect } from '@playwright/test';
-import { THEMES, openApp, pageOverflow, textContrasts } from './helpers.js';
+import { expect } from '@playwright/test';
+import { test, THEMES, openApp, pageOverflow, textContrasts } from './helpers.js';
 
 /**
  * Seccion explicativa: debajo de la herramienta y antes del pie, tabla de conectivos que no desborda la pagina

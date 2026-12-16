@@ -2,8 +2,8 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { test, expect } from '@playwright/test';
-import { THEMES, openApp, pageOverflow, textContrasts } from './helpers.js';
+import { expect } from '@playwright/test';
+import { test, THEMES, openApp, pageOverflow, textContrasts } from './helpers.js';
 
 /**
  * Pie: enlace simple a Ko-fi (sin widget), con el emoji junto a "café"; todo el pie legible (4,5:1) en los 2 temas

@@ -2,10 +2,10 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { EXPRESSIONS, THEMES, openApp, generate, scrollBox, measureTable, pageOverflow } from './helpers.js';
+import { test, EXPRESSIONS, THEMES, openApp, generate, scrollBox, measureTable, pageOverflow } from './helpers.js';
 
 /**
  * Tabla de verdad en cada proyecto (escritorio, Android, iPhone, Android pequeño):
