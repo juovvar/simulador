@@ -3,14 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador</title>
+    <title>Calculadora de tablas de verdad online, paso a paso</title>
+    <meta name="description" content="Genera la tabla de verdad de cualquier proposición lógica con sus pasos intermedios y descubre si es tautología, contradicción o contingencia. Gratis.">
+    <!-- URL canonica: apunta a si misma (al cambiar de dominio se actualiza aqui, en Open Graph, en el JSON-LD y en sitemap.xml) -->
+    <link rel="canonical" href="https://juovvar.github.io/simulador/">
     <link rel="stylesheet" href="style.css">
     <link rel="shortcut icon" href="img/logo.png">
-    <!-- Imagen para redes: la genera npm run og-image (tools/og-image/). URL absoluta, como piden las redes -->
+
+    <!-- Vista previa al compartir (Open Graph y Twitter/X). Las URL son absolutas, como piden las redes -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Calculadora de tablas de verdad online, paso a paso">
+    <meta property="og:description" content="Genera la tabla de verdad de cualquier proposición lógica con sus pasos intermedios y descubre si es tautología, contradicción o contingencia. Gratis.">
+    <meta property="og:url" content="https://juovvar.github.io/simulador/">
+    <meta property="og:locale" content="es_419">
+    <meta property="og:site_name" content="Calculadora de tablas de verdad">
+    <!-- Imagen para redes: la genera npm run og-image (tools/og-image/) -->
     <meta property="og:image" content="https://juovvar.github.io/simulador/img/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Calculadora de tablas de verdad: tabla de verdad de (p∧q)→r con sus pasos intermedios.">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Datos estructurados para buscadores (no es codigo ejecutable). Sin calificaciones ni reseñas: no hay reales -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Calculadora de tablas de verdad",
+        "url": "https://juovvar.github.io/simulador/",
+        "description": "Genera la tabla de verdad de cualquier proposición lógica con sus pasos intermedios y descubre si es tautología, contradicción o contingencia. Gratis.",
+        "image": "https://juovvar.github.io/simulador/img/og-image.png",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "es",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "creator": {
+            "@type": "Person",
+            "name": "Juan José Oviedo Varona",
+            "url": "https://github.com/juovvar"
+        }
+    }
+    </script>
 </head>
 <body class="Contvtc">
 <!-- Tema guardado aplicado antes del primer pintado: sin destello blanco al cargar en oscuro. Solo agrega dark-mode;
