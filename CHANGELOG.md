@@ -6,6 +6,27 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [No publicado]
 
+## [3.2.0] - 2026-12-16
+
+### Agregado
+- **Metadatos para buscadores y redes** en `index.html`: título «Calculadora de tablas de verdad online, paso a paso» (51 caracteres), descripción de 150 caracteres, URL canónica, Open Graph (`og:type`, `og:title`, `og:description`, `og:url`, `og:locale` `es_419`, `og:site_name` e imagen con medidas y texto alternativo) y `twitter:card` `summary_large_image`.
+- **Datos estructurados** (JSON-LD `WebApplication`): nombre, URL, descripción, imagen, categoría educativa, sistema `Any`, idioma, oferta gratuita (`price` 0, `priceCurrency` USD), licencia AGPL-3.0 y autor. Sin calificaciones ni reseñas.
+- **Imagen para redes** (`site/img/og-image.png`, 1200 × 630 px, 43 KB), con una tabla real de `(p∧q)→r`. Lo imprescindible va en el cuadrado central de 630 × 630 px, para que se lea aunque una app (como WhatsApp) recorte la vista previa al centro, y nada sale del margen seguro de 60 px. Se regenera con `npm run og-image` (`tools/og-image/`), que falla si algo sale del margen o del cuadrado.
+- **Íconos cuadrados:** `favicon-48.png`, `favicon-192.png` y `apple-touch-icon.png` (180 × 180, opaco), con el logo centrado sin deformar y el cuadrado relleno de su mismo azul. Se generan con `npm run icons` (`tools/icons/`).
+- **`site/sitemap.xml`** con la URL canónica y `<lastmod>`, para enviarlo en Google Search Console.
+- **Analítica sin cookies con GoatCounter:** script oficial, asíncrono, al final de `<body>`. Si no carga (por ejemplo, por un bloqueador), la página funciona igual.
+- **Página de privacidad** (`site/privacidad.html`), con el estilo de la sección explicativa y los 2 temas: qué cuenta GoatCounter, qué guarda el navegador (solo el tema), el alojamiento en GitHub Pages, los enlaces externos y un correo de contacto, con enlaces a las políticas oficiales. Enlace «Privacidad» en el pie.
+- **Pruebas:** metadatos, JSON-LD, imagen para redes, íconos, sitemap (con validación real del XML en el navegador), analítica y página de privacidad; el título visible con una fuente ancha forzada en los 4 proyectos y a 320 px.
+
+### Cambiado
+- **Nombre:** el título visible pasa a «Calculadora de tablas de verdad» (antes «Simulador de tabla de verdad»), igual que el README, `.github/portfolio.json` y la descripción de `package.json`. El repositorio y la URL no cambian.
+- **El título visible ya no desborda en pantallas angostas:** con `white-space: nowrap`, una fuente del sistema más ancha (como la del CI) lo sacaba de la pantalla. Ahora, si no cabe, se parte solo después de «Calculadora».
+- **Pruebas en navegador sin red externa:** todas las pruebas de Playwright interceptan las peticiones a GoatCounter (`gc.zgo.at` y `*.goatcounter.com`) y comprueban que ninguna llegue a la red. Una prueba unitaria exige que todas las specs usen el `test` de `e2e/helpers.js`.
+- El pie tiene 4 enlaces (se suma «Privacidad»).
+
+### Eliminado
+- `site/img/logo.png` deja de publicarse: pasa a `tools/icons/logo.png`, como origen de los íconos. El favicon anterior (`shortcut icon`, de 106 × 79 px) se reemplaza por los íconos cuadrados.
+
 ## [3.1.1] - 2026-12-16
 
 ### Corregido
@@ -119,4 +140,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 [3.1.1]: https://github.com/juovvar/simulador/compare/v3.1.0...v3.1.1
 
-[No publicado]: https://github.com/juovvar/simulador/compare/v3.1.1...HEAD
+[3.2.0]: https://github.com/juovvar/simulador/compare/v3.1.1...v3.2.0
+
+[No publicado]: https://github.com/juovvar/simulador/compare/v3.2.0...HEAD

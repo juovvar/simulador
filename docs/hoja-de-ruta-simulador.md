@@ -41,10 +41,11 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 
 ## Contexto del proyecto
 
-- Repositorio: `juovvar/simulador`. Última versión publicada: **3.1.1** (etiqueta `v3.1.1`, sobre el commit del merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
+- Repositorio: `juovvar/simulador`. Última versión publicada: **3.2.0** (etiqueta `v3.2.0`, sobre el commit del merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
 - **Rama `main`**: sitio 100 % estático, licencia **AGPL-3.0-only**, publicado en **GitHub Pages** (https://juovvar.github.io/simulador/) con `.github/workflows/pages.yml` en cada push a `main` (o a mano con `workflow_dispatch`), solo si pasan las pruebas.
   - `pages.yml` tiene dos jobs: `build` (pruebas unitarias, `configure-pages` y `upload-pages-artifact`) y `deploy` (`needs: build`, `deploy-pages`), con permisos mínimos por job. Si `deploy` falla, se usa **Re-run failed jobs**, nunca *Re-run all jobs*: repetir `build` sube un segundo artefacto y la publicación falla por «Multiple artifacts».
-  - `site/`: lo único que se publica (`index.html`, `style.css`, `img/`, `js/app.js`, `js/logic/` y `js/ui/`).
+  - `site/`: lo único que se publica (`index.html`, `privacidad.html`, `sitemap.xml`, `style.css`, `img/`, `js/app.js`, `js/privacy.js`, `js/logic/` y `js/ui/`).
+  - `tools/`: generadores solo de desarrollo, que no se publican: `og-image/` (`npm run og-image`, imagen para redes) e `icons/` (`npm run icons`, íconos cuadrados a partir de `tools/icons/logo.png`).
   - `tests/`: pruebas unitarias con `node --test`.
   - `e2e/` y `playwright.config.js`: pruebas en navegador con Playwright (escritorio con Chromium a 1440 px, Android con el perfil «Pixel 7», iPhone con el perfil «iPhone 17» y WebKit, y Android pequeño con el perfil «Pixel 10» llevado a 360 × 780 px).
   - `.github/workflows/ci.yml`: jobs `test` (unitarias) y `e2e` (Playwright) en push a `main` y en pull requests.
@@ -246,9 +247,9 @@ Etiquetas LibreJS, SEO, analítica, las variables `--shadow-dark` y `--shadow-li
 
 ---
 
-## Fase 3 — Versión 3.2.0: SEO básico y analítica (en curso)
+## Fase 3 — Versión 3.2.0: SEO básico y analítica ✅ terminada
 
-Se trabaja en una rama nueva desde `main` (por ejemplo `v3.2.0`), que Juan crea. Los commits se acumulan y el push se hace al cerrar la versión.
+**Estado:** ✅ terminada el 2026-12-16 (ver `CHANGELOG.md`). Se trabajó en la rama `v3.2.0`, con los commits acumulados y un solo push al cerrar la versión. La etiqueta `v3.2.0` va sobre el commit del merge en `main`.
 
 **Objetivo:** que Google entienda y muestre bien el simulador, y medir el tráfico real sin cookies. Es la base para decidir después la versión en inglés.
 
@@ -276,6 +277,17 @@ Se trabaja en una rama nueva desde `main` (por ejemplo `v3.2.0`), que Juan crea.
    - Enlace «Privacidad» en el pie de `index.html`, con el mismo estilo y contraste de los demás enlaces del pie.
    - Sin mockup de Claude Design: es una página de texto con los estilos de la sección explicativa. Claude Code muestra capturas antes de cerrar el subpaso.
 
+### Decisiones tomadas durante la fase
+
+- **Título visible:** «Calculadora de tablas de verdad». Si no cabe en una línea, solo se parte después de «Calculadora» (espacios de no separación); una prueba fuerza una fuente ancha (Verdana) en los 4 proyectos y a 320 px.
+- **Nombre del proyecto alineado:** README, `.github/portfolio.json` ("Truth Table Calculator") y la descripción de `package.json`. El repositorio y la URL `/simulador/` no cambian.
+- **Imagen para redes:** diseño centrado y tema claro. Lo imprescindible (expresión, título, subtítulo y clasificaciones) va en el cuadrado central de 630 × 630 px, porque WhatsApp, el canal principal, recorta la vista previa al centro; la tabla, partida a los lados, solo acompaña. Sin URL ni dominio. El generador falla si algo sale del margen de 60 px o del cuadrado.
+- **JSON-LD:** con `image`, `offers.priceCurrency` (`USD`) y `creator`; sin `aggregateRating` ni reseñas (no hay reales).
+- **Íconos cuadrados** (fuera del alcance inicial, en su propio commit): `favicon-48.png`, `favicon-192.png` y `apple-touch-icon.png`, con el cuadrado relleno del azul del logo (sin franjas). El logo pasó a `tools/icons/logo.png`, porque ya no se publica.
+- **Sitemap:** con `<lastmod>` (fecha de la versión).
+- **GoatCounter en las pruebas:** todas las specs importan `test` de `e2e/helpers.js`, que intercepta sus peticiones en el contexto del navegador; una prueba unitaria impide importar el `test` de `@playwright/test`.
+- **Página de privacidad:** indexable, fuera del sitemap. Lo que dice de GoatCounter y de GitHub Pages sale de su documentación oficial, enlazada. Contacto por correo y fecha de «Última actualización».
+
 ### Pruebas
 
 - **Unitarias** (`tests/site-files.test.js` o un archivo nuevo): longitud del `<title>` (≤ 60) y de la descripción (120–160); `canonical` y `og:url` con la misma URL absoluta; todas las etiquetas Open Graph y Twitter presentes, con URL absolutas; `og-image.png` existe y mide 1200 × 630; el JSON-LD es JSON válido y tiene los campos del alcance; `sitemap.xml` es XML válido y contiene la URL canónica; el script de GoatCounter tiene `async` y `data-goatcounter`.
@@ -298,9 +310,9 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 | # | Tarea | Pendiente de decidir |
 |---|---|---|
 | 1 | **Dominio propio:** se movió al final de la lista (tarea 20) | — |
-| 2 | ➡️ **SEO básico:** en la 3.2.0 | — |
+| 2 | ✅ **SEO básico:** hecho en la 3.2.0 | — |
 | 3 | ✅ **Sección explicativa:** hecha en la 3.1.0 | — |
-| 4 | ➡️ **Analítica sin cookies (GoatCounter)** + página de privacidad: en la 3.2.0 | — |
+| 4 | ✅ **Analítica sin cookies (GoatCounter)** + página de privacidad: hechas en la 3.2.0 | — |
 | 5 | ✅ **Contraste del mensaje de error:** hecho en la 3.0.1 | — |
 | 6 | **Detalles del CSS:** ✅ las fuentes pasaron a `system-ui` en la 3.1.0. Siguen pendientes las variables `--shadow-dark` y `--shadow-light`, que se usan pero no están definidas | Definirlas o quitar su uso |
 | 7 | **Versión en inglés** (`/en/`, T/F en lugar de V/F, `hreflang`) | Estructura de traducción |

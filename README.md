@@ -8,6 +8,8 @@ Al generar la tabla, indica si la expresión es una **tautología**, una **contr
 
 **Versión en línea:** <https://juovvar.github.io/simulador/>
 
+**Privacidad:** sin cookies ni cuentas. Las visitas se cuentan de forma agregada con [GoatCounter](https://www.goatcounter.com/), y la [página de privacidad](https://juovvar.github.io/simulador/privacidad.html) explica qué datos se usan.
+
 > La versión anterior (2.0.0), con un backend en **Java 21** sin frameworks, se conserva en la rama [`java`](https://github.com/juovvar/simulador/tree/java) como demo de portafolio.
 
 ---
@@ -25,6 +27,7 @@ Al generar la tabla, indica si la expresión es una **tautología**, una **contr
 * Un navegador actual.
 * Para servir el sitio en local: cualquier servidor estático (por ejemplo, Python 3).
 * Para las pruebas: **Node.js 24** (no hace falta `npm install`: no hay dependencias).
+* Para las pruebas en navegadores y los generadores (`npm run og-image`, `npm run icons`): `npm install` y el Chromium de Playwright (ver abajo).
 
 ---
 
@@ -44,7 +47,7 @@ Luego abre <http://localhost:8000>. Sirve cualquier otro servidor estático apun
 npm test          # pruebas unitarias: node --test "tests/**/*.test.js"
 ```
 
-Las pruebas cubren el lexer, el parser, los operadores, la asociatividad, las variables, los mensajes de error, la tabla y su formato de salida, el formato de los encabezados, la conversión de lo que se escribe (`normalize.js`), la clasificación (tautología, contradicción o contingencia), la coherencia entre el teclado de botones y el evaluador, que la tabla de conectivos de la sección explicativa liste exactamente las teclas que acepta `normalize.js`, los ejemplos clicables y los archivos del sitio (sin imágenes sin uso ni fuentes externas, y donaciones sin widget). El CI las ejecuta en cada push a `main` y en cada pull request.
+Las pruebas cubren el lexer, el parser, los operadores, la asociatividad, las variables, los mensajes de error, la tabla y su formato de salida, el formato de los encabezados, la conversión de lo que se escribe (`normalize.js`), la clasificación (tautología, contradicción o contingencia), la coherencia entre el teclado de botones y el evaluador, que la tabla de conectivos de la sección explicativa liste exactamente las teclas que acepta `normalize.js`, los ejemplos clicables, los archivos del sitio (sin imágenes sin uso ni fuentes externas, y donaciones sin widget), los metadatos para buscadores y redes (título, descripción, URL canónica, Open Graph y JSON-LD), la imagen para redes y los íconos (medidas exactas), el sitemap, el script de GoatCounter y la página de privacidad. Una prueba además exige que todas las pruebas de Playwright usen el `test` de `e2e/helpers.js`, que bloquea la analítica. El CI las ejecuta en cada push a `main` y en cada pull request.
 
 ### Pruebas en navegadores (Playwright)
 
@@ -54,7 +57,9 @@ npx playwright install chromium webkit   # navegadores, una sola vez
 npm run test:e2e                         # escritorio, Android, iPhone (WebKit) y Android de 360 px
 ```
 
-Playwright levanta `e2e/static-server.mjs`, que sirve `site/` bajo `/simulador/`, igual que GitHub Pages. Las pruebas de `e2e/` revisan la tabla en celular (desborde, desplazamiento, columna de resultado y encabezado fijos, encabezados largos), el teclado, el mensaje de error bajo el campo y cuándo desaparecen la tabla y la clasificación, la píldora de clasificación, los íconos SVG, la fuente del sistema, el tema guardado al cargar (sin destello), la sección explicativa con sus ejemplos (también con el teclado) y el pie; y exigen contraste de 4,5:1 o más en los textos (3:1 en íconos y en el borde del campo), en los 2 temas. Las capturas para revisión manual se guardan en `e2e-screenshots/`, carpeta ignorada por Git. El sitio publicado sigue sin dependencias.
+Playwright levanta `e2e/static-server.mjs`, que sirve `site/` bajo `/simulador/`, igual que GitHub Pages. Las pruebas de `e2e/` revisan la tabla en celular (desborde, desplazamiento, columna de resultado y encabezado fijos, encabezados largos), el teclado, el mensaje de error bajo el campo y cuándo desaparecen la tabla y la clasificación, la píldora de clasificación, los íconos SVG, la fuente del sistema, el tema guardado al cargar (sin destello), la sección explicativa con sus ejemplos (también con el teclado), el pie, el título visible con una fuente ancha forzada (también a 320 px), el sitemap (XML bien formado) y la página de privacidad; y exigen contraste de 4,5:1 o más en los textos (3:1 en íconos y en el borde del campo), en los 2 temas. Las capturas para revisión manual se guardan en `e2e-screenshots/`, carpeta ignorada por Git. El sitio publicado sigue sin dependencias.
+
+**Ninguna prueba contacta a GoatCounter:** el `test` de `e2e/helpers.js` intercepta las peticiones a `gc.zgo.at` y `*.goatcounter.com` (responde un script vacío) y comprueba al final de cada prueba que ninguna llegó a la red. Una prueba aborta el script a propósito para comprobar que la página funciona igual sin él.
 
 ### Imagen para redes (Open Graph)
 
@@ -69,6 +74,26 @@ npm run og-image -- --margen --salida revision.png     # dibuja el margen seguro
 Lo imprescindible (la expresión de ejemplo, el título, el subtítulo y las clasificaciones) va en el **cuadrado central de 630 × 630 px**, porque algunas apps, como WhatsApp, recortan la vista previa al centro; la tabla, partida a los lados y atenuada, solo acompaña. El script falla si algo queda fuera de ese cuadrado o del margen seguro de 60 px por lado (algunas redes recortan los bordes), e indica el peso del PNG. Una prueba unitaria comprueba que la imagen mide 1200 × 630 px y pesa 300 KB o menos.
 
 Hay que regenerarla si cambian el título, los colores o la tabla de ejemplo. No lleva la URL del sitio, así que no cambia con el dominio.
+
+### Íconos (favicons)
+
+`site/img/favicon-48.png`, `favicon-192.png` y `apple-touch-icon.png` (180 × 180, para la pantalla de inicio de iOS) se generan a partir de `tools/icons/logo.png`, que es el origen y no se publica:
+
+```bash
+npm run icons   # regenera los 3 íconos en site/img/
+```
+
+El logo se centra sin deformarlo y el resto del cuadrado se rellena con su mismo azul (se estiran su primera y su última fila, porque el azul tiene un degradado), así que los 3 íconos son opacos. Una prueba unitaria comprueba sus medidas y que `index.html` los enlace. Como el origen mide 106 × 79 px, los de 192 y 180 px quedan algo suaves; redibujar el logo en SVG está en la hoja de ruta.
+
+---
+
+## Buscadores, analítica y privacidad
+
+* **Metadatos:** título, descripción, URL canónica, Open Graph, Twitter/X y datos estructurados (JSON-LD `WebApplication`) en `site/index.html`.
+* **Sitemap:** `site/sitemap.xml`, con la URL canónica y la fecha de la última versión (`<lastmod>`). Se envía en Google Search Console. No hay `robots.txt`: en un sitio de proyecto de GitHub Pages solo se lee el de la raíz del dominio.
+* **Analítica:** [GoatCounter](https://www.goatcounter.com/), sin cookies, con el script oficial al final de `<body>` de las 2 páginas. Si no carga, el sitio funciona igual.
+* **Privacidad:** `site/privacidad.html` explica qué cuenta GoatCounter, qué guarda el navegador (solo el tema) y el alojamiento en GitHub Pages, con enlaces a sus políticas. Si cambia lo que se mide o se guarda, hay que actualizarla.
+* **No contar tus propias visitas:** abre <https://juovvar.github.io/simulador/#toggle-goatcounter> en cada navegador que uses. Si lo escribes en la barra de direcciones, puede hacer falta recargar con F5; debería aparecer un aviso. Ver [Prevent tracking my own pageviews](https://www.goatcounter.com/help/skip-dev) en la documentación de GoatCounter.
 
 ---
 
@@ -140,10 +165,13 @@ Ejemplos: `p∧q∨r` = `(p∧q)∨r`; `~p∧q` = `(~p)∧q`; `p→q↔r` = `(p�
 simulador/
 ├── site/                        Sitio publicable (la carpeta que se sirve)
 │   ├── index.html
+│   ├── privacidad.html          Página de privacidad
+│   ├── sitemap.xml              URL canónica para Google Search Console
 │   ├── style.css
-│   ├── img/                     Favicon e imagen para redes (og-image.png)
+│   ├── img/                     Íconos (favicon-48, favicon-192, apple-touch-icon) e imagen para redes (og-image.png)
 │   └── js/
 │       ├── app.js               Punto de entrada: conecta la interfaz
+│       ├── privacy.js           Punto de entrada de la página de privacidad (botón de tema)
 │       ├── logic/
 │       │   ├── operators.js     Conectivos (precedencia, asociatividad, semántica), variables y límites
 │       │   ├── errors.js        ExpressionError (mensaje y posición)
@@ -164,11 +192,12 @@ simulador/
 ├── tests/                       Pruebas con node --test
 ├── e2e/                         Pruebas con Playwright y servidor estático de pruebas
 ├── tools/og-image/              Generador de la imagen para redes (npm run og-image; no se publica)
+├── tools/icons/                 Generador de los íconos y su origen, logo.png (npm run icons; no se publica)
 ├── docs/                        Hoja de ruta y mockups
 ├── .github/workflows/           Integración continua (ci.yml) y publicación en GitHub Pages (pages.yml)
 ├── .github/FUNDING.yml          Enlace de donación (Ko-fi) del botón «Sponsor»
 ├── playwright.config.js         Proyectos de Playwright (escritorio, Android, iPhone, 360 px)
-└── package.json                 Scripts de pruebas (Playwright solo como devDependency)
+└── package.json                 Scripts de pruebas y generadores (Playwright solo como devDependency)
 ```
 
 ---
