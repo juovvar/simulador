@@ -40,7 +40,7 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 
 ## Contexto del proyecto
 
-- Repositorio: `juovvar/simulador`. Última versión publicada: **3.1.0** (etiqueta `v3.1.0`, sobre el commit del merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
+- Repositorio: `juovvar/simulador`. Última versión publicada: **3.1.1** (etiqueta `v3.1.1`, sobre el commit del merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
 - **Rama `main`**: sitio 100 % estático, licencia **AGPL-3.0-only**, publicado en **GitHub Pages** (https://juovvar.github.io/simulador/) con `.github/workflows/pages.yml` en cada push a `main` (o a mano con `workflow_dispatch`), solo si pasan las pruebas.
   - `pages.yml` tiene dos jobs: `build` (pruebas unitarias, `configure-pages` y `upload-pages-artifact`) y `deploy` (`needs: build`, `deploy-pages`), con permisos mínimos por job. Si `deploy` falla, se usa **Re-run failed jobs**, nunca *Re-run all jobs*: repetir `build` sube un segundo artefacto y la publicación falla por «Multiple artifacts».
   - `site/`: lo único que se publica (`index.html`, `style.css`, `img/`, `js/app.js`, `js/logic/` y `js/ui/`).
@@ -222,6 +222,7 @@ Objetivo: **el mismo comportamiento que la versión Java**, ahora en el navegado
 - **Ejemplos:** al elegir uno, la página sube hasta el campo; si así la píldora de clasificación no se ve entera, baja lo justo para mostrarla con 16 px de margen. No se enfoca el campo (en celular abriría el teclado).
 - **Contraste exigido por las pruebas:** 4,5:1 en los textos (píldoras, texto de ayuda, sección explicativa, ejemplos y todo el pie) y 3:1 en los íconos y el borde del campo, en los 2 temas. Por eso cambiaron el texto de las píldoras (`--pill-v` / `--pill-f`), el borde del campo (`--input-border`) y el pie (`--footer-text`, sin `opacity`, con sus 3 enlaces subrayados).
 - **Tema guardado sin destello:** un script mínimo en línea al inicio de `<body>` aplica el tema oscuro antes del primer pintado. Ver la tarea 15 de «Después de la 3.1.0» (LibreJS y CSP).
+- **Fundido al cargar en oscuro (corregido en la 3.1.1):** en equipos lentos, `body` podía tener ya su estilo claro cuando el script agregaba `dark-mode`, y la transición de 0,3 s hacía un fundido. La transición de colores pasó a la clase `theme-transition`, que solo se agrega al tocar el botón (y no se aplica con movimiento reducido).
 - **Papelera en tema oscuro:** fondo `#3b2424` e ícono `#fb7d72`, como el mockup.
 
 ### Fuera de alcance
