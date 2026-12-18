@@ -81,7 +81,7 @@ git worktree remove ../simulador-java
 - La versión Java se conserva en una **rama `java`**, desplegada en Render como demo de portafolio, **congelada** (solo correcciones de seguridad) y con licencia **MIT**.
   - Lleva `noindex` y un enlace a la versión actual, pero **no `canonical`**: Google recomienda no mezclar `noindex` con `canonical` (son señales contradictorias, y el `noindex` podría pasar al sitio principal), y las dos versiones ya no tienen el mismo contenido.
 - `main` usa licencia **AGPL-3.0-only**. Las versiones hasta la 2.0.0 y la rama `java` siguen bajo MIT. El README ofrece licencia comercial.
-- **Idiomas:** una carpeta por idioma (`/es/`, `/en/`…) con `hreflang`, cuando llegue el momento. El inglés es la prioridad.
+- **Idiomas** (decidido en la 3.3.0): el español se queda en `/simulador/` y cada idioma nuevo va en su carpeta (`/simulador/en/`…), con `hreflang` recíproco y `x-default` hacia el inglés. **No se mueve el español a `/es/`:** GitHub Pages no permite redirecciones 301, y la URL actual ya está indexada. **Sin redirección automática** por el idioma del navegador: un enlace «English» / «Español» junto al título. Los textos de JavaScript van en un módulo por idioma (`site/js/i18n/`), elegido según `<html lang>`; la lógica no tiene textos. Agregar un idioma = traducir su módulo, registrarlo y sumar su carpeta con las páginas traducidas.
 - **Monetización:** donaciones solo por **Ko-fi** (https://ko-fi.com/juovvar), con enlace simple, sin widget. GitHub Sponsors descartado por ahora. **Sin publicidad** hasta que haya dominio propio, sección explicativa publicada y tráfico real medido.
 - **Reglas de entrada por teclado:**
   - Los espacios se ignoran.
@@ -303,6 +303,64 @@ Etiquetas LibreJS, SEO, analítica, las variables `--shadow-dark` y `--shadow-li
 
 ---
 
+## Fase 4 — Versión 3.3.0: inglés, compartir, exportar y tabla nueva 🚧 en curso
+
+**Estado:** en curso en la rama `v3.3.0` (creada desde `main` en la 3.2.0), con los commits acumulados y un solo push al cerrar la versión.
+
+**Referencia visual:** `docs/mockups/mockup-v3.3.0.md` (decisiones finales, manda) y `docs/mockups/mockup-v3.3.0.html` (solo referencia visual: no se copia su código).
+
+**Prioridad:** los bloques van en este orden (A, B, C, D). **Cada bloque termina con todas las pruebas en verde y sin trabajo a medias**, para poder cerrar la versión en cualquier punto. Si se acaba el tiempo antes de D, el cierre se hace con A, B y C, y D pasa a la 3.4.0.
+
+**Pausas:** subpaso 0 + A1 · A2 + A3 · B · C1 + C2 · explicación de las pruebas de D que cambian (antes de tocar nada) · D completo · E (opcional) · cierre. Cada pausa lleva informe, capturas antes/después y comandos de Git.
+
+### A — Versión en inglés
+
+- El español se queda en `/simulador/`; el inglés va en `/simulador/en/` (`index.html` y `privacy.html`). Ver «Idiomas» en "Decisiones ya tomadas".
+- Enlace «English» / «Español» con ícono de globo arriba a la derecha del título (variante 6-A del mockup); en ≤ 650 px, en su propia línea, alineado a la derecha. Sin redirección automática.
+- Nombre «Truth Table Calculator»; `<title>` **«Truth Table Calculator Online, Step by Step»** (43 caracteres); `<meta name="description">` **«Generate the truth table of any logical proposition with its intermediate steps and find out if it is a tautology, contradiction or contingency. Free.»** (150 caracteres).
+- **T/F** en inglés y **V/F** en español, a partir de `TRUE_VALUE` / `FALSE_VALUE` (`site/js/logic/table.js`), que siguen siendo los valores internos. Errores con el mismo significado y las mismas posiciones en los dos idiomas.
+- Todo traducido: errores, clasificación, sección explicativa, ejemplos, pista, texto de ayuda, `aria-label`, pie y privacidad.
+- **Estructura:** `site/js/i18n/es.js` y `en.js` (un catálogo por idioma) y `site/js/i18n/index.js` (elige según `<html lang>` y da formato a los errores). La lógica lanza `ExpressionError` con `code`, `params` y `position`, sin textos.
+- **SEO:** `hreflang` (`es`, `en` y `x-default` → `en`) en las dos versiones de cada página, `canonical` propio, `og:locale` (`es_419` / `en_US`) y `og:locale:alternate`, JSON-LD en inglés, `sitemap.xml` con las dos URL y sus alternates, y `site/img/og-image-en.png` generada con `npm run og-image`.
+
+### B — Enlace para compartir (`#expr=`)
+
+- ✅ **Decidido: fragmento `#expr=…`, no `?expr=…`.** Según la documentación y el código de GoatCounter, `count.js` envía la ruta (`pathname + search`, salvo que se cambie con `canonical` o la opción `path`) y además, **siempre**, `q: location.search`, que ninguna opción oficial desactiva. El fragmento no se envía a ningún servidor (ni a GitHub Pages ni a GoatCounter), así que GoatCounter no necesita configuración.
+- Al abrir la página con `#expr=…` (y si el fragmento cambia con la página abierta, evento `hashchange`), la expresión se carga en el campo y se genera la tabla; si es inválida, se muestra el error normal bajo el campo.
+- «Copiar enlace» arma la URL de la página actual (con su idioma) con la expresión normalizada de la tabla generada, codificada. La URL de la barra no cambia mientras se escribe.
+- Privacidad (es y en): la expresión sigue sin salir del navegador, tampoco al compartir un enlace (va después de `#`).
+
+### C — Copiar y exportar
+
+- «Copiar tabla» (texto separado por tabulaciones, para Excel o Sheets), «CSV» (UTF-8 con BOM; separador «;» en español y «,» en inglés) y «LaTeX» (menú: copiar o descargar `.tex`; un `tabular` con `\neg`, `\land`, `\lor`, `\oplus`, `\rightarrow`, `\leftrightarrow`).
+- Exportan exactamente las columnas visibles (variables, pasos si el interruptor está encendido, resultado), **sin el número de fila**, con V/F o T/F según el idioma. Los encabezados salen de la expresión original y las etiquetas de los pasos, **nunca** del texto de `formatHeader()`.
+- Archivos: `tabla-de-verdad.csv` / `.tex` en español y `truth-table.csv` / `.tex` en inglés.
+- Confirmación específica debajo de los botones (variante 5-A del mockup), en un espacio reservado, con `aria-live="polite"`.
+
+### D — Tabla y campo según el mockup (decisiones 1 a 6)
+
+- Encabezado en una sola barra, sin saltos de línea; columna del resultado normal (no fija) con la expresión completa; cuadrícula 2-B con separadores gruesos en los 4 grupos; barra de desplazamiento propia sin escalón en el encabezado; tamaños fluidos sin saltos; tarjeta del ancho de su contenido; píldora en su propio renglón y acciones debajo; interruptor centrado.
+- **Revierte decisiones de la 3.0.1** (encabezados partidos en celular y columna del resultado fija). Las pruebas que cambian se explican antes de cambiarlas.
+
+### E (opcional) — Límite de 10 variables
+
+Solo si D está cerrado con todas las pruebas en verde. `MAX_VARIABLES` de 8 a 10 (1.024 filas), sin virtualización ni paginación. Si en algún proyecto generar la tabla (o exportarla) pasa de 1 s o la página deja de responder, no se aplica y se anotan aquí las mediciones. El teclado se queda con 8 variables.
+
+### Pruebas
+
+- **A:** todo lo que se prueba en español, también en inglés; `hreflang`; enlace de idioma; ninguna cadena en español en la versión en inglés ni al revés; analítica (script presente, peticiones interceptadas, sin cookies) también en las páginas en inglés.
+- **B:** abrir con `#expr=` válida e inválida; el enlace copiado reproduce la misma tabla; ninguna petición de la página lleva la expresión.
+- **C:** contenido exacto de TSV, CSV y LaTeX con y sin pasos, en los dos idiomas; sin U+2060; nombres de archivo; confirmaciones.
+- **D:** cada `<th>` en una sola línea de 320 a 1440 px; bordes de cada fila alineados en todas sus celdas (medidos); recorrido de 320 a 1440 px de 10 en 10 sin saltos en el ancho del campo ni en el tamaño de letra; sin desborde de la página; contraste de las líneas de la cuadrícula y de la barra informado.
+- En los 4 proyectos × 2 temas cuando aplique, con capturas antes/después en cada pausa.
+
+### Cierre
+
+- CHANGELOG `[3.3.0]`, `npm version 3.3.0 --no-git-tag-version`, README, esta hoja de ruta (Fase 4 terminada) y `<lastmod>` del sitemap.
+- Push de la rama y pull request hacia `main`. La etiqueta `v3.3.0` la crea Juan sobre el commit del merge.
+
+---
+
 ## Después de la 3.2.0 (decidir antes de desarrollar cada una)
 
 En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la apruebe primero.** Las que cambian la interfaz llevan antes su mockup incremental.
@@ -315,11 +373,11 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 | 4 | ✅ **Analítica sin cookies (GoatCounter)** + página de privacidad: hechas en la 3.2.0 | — |
 | 5 | ✅ **Contraste del mensaje de error:** hecho en la 3.0.1 | — |
 | 6 | **Detalles del CSS:** ✅ las fuentes pasaron a `system-ui` en la 3.1.0. Siguen pendientes las variables `--shadow-dark` y `--shadow-light`, que se usan pero no están definidas | Definirlas o quitar su uso |
-| 7 | **Versión en inglés** (`/en/`, T/F en lugar de V/F, `hreflang`) | Estructura de traducción |
+| 7 | **Versión en inglés:** pasa a la Fase 4 (3.3.0), bloque A | — |
 | 8 | ✅ **Clasificación:** hecha en la 3.1.0 | — |
 | 9 | **Modo 1/0**, con las filas en orden binario ascendente | Ubicación del control |
-| 10 | **Enlace para compartir** (`?expr=...`). **Antes de implementarla, verificar si GoatCounter registra el query string (`?expr=…`). Si lo registra, quitarlo del path que se envía o actualizar la página de privacidad, que hoy dice que las expresiones no salen del navegador** | — |
-| 11 | **Copiar y exportar** (CSV, LaTeX) | Formatos |
+| 10 | **Enlace para compartir:** pasa a la Fase 4 (3.3.0), bloque B, con `#expr=…` (GoatCounter envía siempre el query string; el fragmento no sale del navegador) | — |
+| 11 | **Copiar y exportar:** pasa a la Fase 4 (3.3.0), bloque C | — |
 | 12 | **Historial** de expresiones en `localStorage` (máximo 10, sin duplicados, botón para borrarlo) | Ubicación en la interfaz |
 | 13 | ✅ **Donaciones:** enlace a Ko-fi en el pie y `.github/FUNDING.yml` con `ko_fi: juovvar`, hechos en la 3.1.0. GitHub Sponsors descartado por ahora | — |
 | 14 | **Afiliados:** 1 o 2 cursos recomendados (Coursera o Udemy vía Impact) en la sección explicativa, con aviso de enlace de afiliado | Cursos y aprobación en Impact |
@@ -327,6 +385,6 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 | 16 | **Portugués y ruso** | Orden y quién revisa las traducciones |
 | 17 | **Funciones avanzadas:** equivalencia de 2 expresiones, validación de argumentos, NAND/NOR, FND/FNC | Cuáles y en qué orden |
 | 18 | **Suite de herramientas de matemáticas discretas** (largo plazo) | — |
-| 19 | **Ancho máximo del resultado en escritorio, si molesta:** con una expresión cerca de los 50 caracteres, la columna de resultado fija llega a 399 px y tapa más columnas al abrir la tabla. En celular ya tiene un ancho máximo | Si hace falta, y qué ancho |
+| 19 | **Ancho máximo del resultado en escritorio:** se resuelve en la Fase 4 (3.3.0), bloque D: la columna del resultado deja de ser fija | — |
 | 20 | **Dominio propio (lo último de todo).** Hosting decidido: GitHub Pages. Al comprar el dominio: actualizar `canonical`, `og:url`, `og:image`, el JSON-LD y el sitemap, el enlace de la franja de la rama `java` y la propiedad de Search Console; reconsiderar Cloudflare Web Analytics | Nombre del dominio |
 | 21 | **Logo en SVG (prioridad baja):** redibujar el logo (la compuerta lógica sobre el azul) en SVG para que los íconos queden nítidos a cualquier tamaño. Hoy `npm run icons` parte de `tools/icons/logo.png`, de 106 × 79 px, y en `favicon-192.png` y `apple-touch-icon.png` se agranda unas 1,8 veces (bordes suaves) | Si se hace, y si se conserva el degradado del azul |
