@@ -156,7 +156,25 @@ export async function generate(page, expr) {
     await expect(box).toBeVisible();
     // Los pasos intermedios se ven por defecto
     await expect(page.locator('#tableContainer .tt')).toHaveClass(/show-steps/);
+    // Al generar, la pagina se desplaza con animacion hasta la tabla (ui/reveal.js): se espera a que termine, para
+    // no tocar un boton que se esta moviendo (el toque caeria en otro lado)
+    await waitForScrollEnd(page);
     return box;
+}
+
+// Espera a que la pagina deje de desplazarse: la posicion no cambia durante 5 cuadros seguidos
+export function waitForScrollEnd(page) {
+    return page.evaluate(() => new Promise(resolve => {
+        let last = window.scrollY;
+        let still = 0;
+        const tick = () => {
+            if (window.scrollY === last) still++;
+            else { still = 0; last = window.scrollY; }
+            if (still >= 5) resolve();
+            else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }));
 }
 
 // Desplaza la caja de la tabla y espera a que el navegador pinte
