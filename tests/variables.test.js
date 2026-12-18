@@ -32,9 +32,16 @@ describe('Variables', () => {
             "Variable no permitida 'v' en la posición 3. Variables permitidas: a–z excepto v.", 3);
     });
 
-    test('a∧b∧…∧i: 9 variables distintas dan el error de maximo', () => {
-        assertError(() => generateTable('a∧b∧c∧d∧e∧f∧g∧h∧i'),
-            'La expresión tiene 9 variables distintas; el máximo permitido es 8.');
+    // CAMBIO A PROPOSITO (3.3.0): el maximo paso de 8 a 10 variables; 9 ya no da error
+    test('a∧b∧…∧k: 11 variables distintas dan el error de maximo', () => {
+        assertError(() => generateTable('a∧b∧c∧d∧e∧f∧g∧h∧i∧j∧k'),
+            'La expresión tiene 11 variables distintas; el máximo permitido es 10.');
+    });
+
+    test('a∧b∧…∧j: 10 variables distintas se aceptan (1.024 filas)', () => {
+        const table = generateTable('a∧b∧c∧d∧e∧f∧g∧h∧i∧j');
+        assert.equal(table.varCount, 10);
+        assert.equal(table.rows.length, 1024);
     });
 
     test('Las 8 variables del teclado (p q r s t u w x) juntas se aceptan', () => {

@@ -5,8 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculadora de tablas de verdad online, paso a paso</title>
     <meta name="description" content="Genera la tabla de verdad de cualquier proposición lógica con sus pasos intermedios y descubre si es tautología, contradicción o contingencia. Gratis.">
-    <!-- URL canonica: apunta a si misma (al cambiar de dominio se actualiza aqui, en Open Graph, en el JSON-LD y en sitemap.xml) -->
+    <!-- URL canonica: apunta a si misma (al cambiar de dominio se actualiza aqui, en Open Graph, en el JSON-LD y en sitemap.xml).
+         Versiones por idioma: la misma lista en las dos (x-default apunta al ingles) -->
     <link rel="canonical" href="https://juovvar.github.io/simulador/">
+    <link rel="alternate" hreflang="es" href="https://juovvar.github.io/simulador/">
+    <link rel="alternate" hreflang="en" href="https://juovvar.github.io/simulador/en/">
+    <link rel="alternate" hreflang="x-default" href="https://juovvar.github.io/simulador/en/">
     <link rel="stylesheet" href="style.css">
     <!-- Iconos cuadrados generados con npm run icons (tools/icons/) -->
     <link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png">
@@ -19,6 +23,7 @@
     <meta property="og:description" content="Genera la tabla de verdad de cualquier proposición lógica con sus pasos intermedios y descubre si es tautología, contradicción o contingencia. Gratis.">
     <meta property="og:url" content="https://juovvar.github.io/simulador/">
     <meta property="og:locale" content="es_419">
+    <meta property="og:locale:alternate" content="en_US">
     <meta property="og:site_name" content="Calculadora de tablas de verdad">
     <!-- Imagen para redes: la genera npm run og-image (tools/og-image/) -->
     <meta property="og:image" content="https://juovvar.github.io/simulador/img/og-image.png">
@@ -63,6 +68,10 @@
     <a href="./" class="header-link">
         <!-- Espacios de no separacion: si el titulo no cabe en una linea, solo se parte despues de "Calculadora" -->
         <h1>Calculadora de&nbsp;tablas&nbsp;de&nbsp;verdad</h1>
+    </a>
+    <!-- Enlace a la otra version (sin redireccion automatica por el idioma del navegador) -->
+    <a class="lang-link" href="en/" hreflang="en" lang="en">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>English
     </a>
 </header>
 
@@ -123,6 +132,8 @@
 
     <!-- Area de despliegue con contenedor responsivo de la Tabla -->
     <div class="table-responsive-wrapper">
+        <!-- Aviso de espera mientras se dibuja una tabla grande (9 o 10 variables); vacio el resto del tiempo -->
+        <p id="generateStatus" class="generate-status" role="status" aria-live="polite"></p>
         <div id="tableContainer" class="Contvcc">
             <!-- La tabla generada se renderiza aqui -->
         </div>
@@ -134,7 +145,7 @@
 <section class="learn" aria-labelledby="learnTitle">
     <div class="learn-block">
         <h2 id="learnTitle">¿Qué es una tabla de verdad?</h2>
-        <p>Una tabla de verdad muestra el valor (verdadero o falso) de una expresión lógica para cada combinación posible de valores de sus variables. Con n variables hay 2<sup>n</sup> filas, así que permite comprobar de forma sistemática cuándo se cumple una proposición.</p>
+        <p>Una tabla de verdad muestra el valor (verdadero o falso) de una expresión lógica para cada combinación posible de valores de sus variables. Con n variables hay 2<sup>n</sup> filas, así que permite comprobar de forma sistemática cuándo se cumple una proposición. Aquí puedes usar hasta 10 variables (1.024 filas).</p>
     </div>
 
     <div class="learn-block">

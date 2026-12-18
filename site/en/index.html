@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truth Table Calculator Online, Step by Step</title>
+    <meta name="description" content="Generate the truth table of any logical proposition with its intermediate steps and find out if it is a tautology, contradiction or contingency. Free.">
+    <!-- Version en ingles de index.html (mismo HTML, textos traducidos). URL canonica propia y versiones por idioma:
+         x-default apunta al ingles. Al cambiar de dominio se actualizan aqui, en Open Graph, en el JSON-LD y en sitemap.xml -->
+    <link rel="canonical" href="https://juovvar.github.io/simulador/en/">
+    <link rel="alternate" hreflang="es" href="https://juovvar.github.io/simulador/">
+    <link rel="alternate" hreflang="en" href="https://juovvar.github.io/simulador/en/">
+    <link rel="alternate" hreflang="x-default" href="https://juovvar.github.io/simulador/en/">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="icon" type="image/png" sizes="48x48" href="../img/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../img/favicon-192.png">
+    <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Truth Table Calculator Online, Step by Step">
+    <meta property="og:description" content="Generate the truth table of any logical proposition with its intermediate steps and find out if it is a tautology, contradiction or contingency. Free.">
+    <meta property="og:url" content="https://juovvar.github.io/simulador/en/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="es_419">
+    <meta property="og:site_name" content="Truth Table Calculator">
+    <!-- Imagen para redes en ingles: npm run og-image -- --idioma en -->
+    <meta property="og:image" content="https://juovvar.github.io/simulador/img/og-image-en.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Truth Table Calculator: truth table of (p∧q)→r with its intermediate steps.">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Truth Table Calculator",
+        "url": "https://juovvar.github.io/simulador/en/",
+        "description": "Generate the truth table of any logical proposition with its intermediate steps and find out if it is a tautology, contradiction or contingency. Free.",
+        "image": "https://juovvar.github.io/simulador/img/og-image-en.png",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "creator": {
+            "@type": "Person",
+            "name": "Juan José Oviedo Varona",
+            "url": "https://github.com/juovvar"
+        }
+    }
+    </script>
+</head>
+<body class="Contvtc">
+<!-- Tema guardado aplicado antes del primer pintado: sin destello blanco al cargar en oscuro. Solo agrega dark-mode;
+     la transicion de colores es de la clase theme-transition, que js/ui/theme.js pone al tocar el boton, asi que
+     tampoco hay fundido al cargar. Licencia AGPL-3.0 (ver LICENSE). -->
+<script>try { if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode'); } catch (e) { /* sin localStorage: tema claro */ }</script>
+
+<header class="Conthcc main-header">
+    <a href="./" class="header-link">
+        <!-- Espacio de no separacion: si el titulo no cabe en una linea, solo se parte despues de "Table" -->
+        <h1>Truth Table&nbsp;Calculator</h1>
+    </a>
+    <!-- Enlace a la otra version (sin redireccion automatica por el idioma del navegador) -->
+    <a class="lang-link" href="../" hreflang="es" lang="es">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>Español
+    </a>
+</header>
+
+<main class="Contvtc main-content">
+
+    <div class="input-wrapper">
+        <input type="text" id="expressionInput" class="app-input" placeholder="Enter a logical proposition..."
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
+               aria-label="Logical expression">
+        <p id="expressionError" class="Txwarning input-error" role="alert" hidden></p>
+    </div>
+
+    <div class="keypad-container">
+        <div class="keypad-row" role="group" aria-label="Grouping">
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="(">(</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="[">[</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="{">{</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="}">}</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol="]">]</button>
+            <button type="button" class="Bt2 btn-symbol key-group" data-symbol=")">)</button>
+        </div>
+        <div class="keypad-row" role="group" aria-label="Connectives">
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="~">~</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="∧">∧</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="∨">∨</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="Δ">Δ</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="→">→</button>
+            <button type="button" class="Bt2 btn-symbol key-op" data-symbol="↔">↔</button>
+        </div>
+        <div class="keypad-row keypad-row-vars" role="group" aria-label="Variables">
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="p">p</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="q">q</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="r">r</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="s">s</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="t">t</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="u">u</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="w">w</button>
+            <button type="button" class="Bt2 btn-symbol key-var" data-symbol="x">x</button>
+        </div>
+    </div>
+
+    <div class="Conthcc actions-container">
+        <button id="btnClear" class="Bt2r" title="Clear all" aria-label="Clear all">
+            <svg class="Img20x20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+
+        <button id="btnGenerate" class="Bt4b">Generate table</button>
+
+        <button id="btnBackspace" class="Bt2" title="Backspace" aria-label="Backspace">
+            <svg class="Img20x20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>
+        </button>
+    </div>
+
+    <div class="table-responsive-wrapper">
+        <!-- Aviso de espera mientras se dibuja una tabla grande (9 o 10 variables); vacio el resto del tiempo -->
+        <p id="generateStatus" class="generate-status" role="status" aria-live="polite"></p>
+        <div id="tableContainer" class="Contvcc">
+        </div>
+    </div>
+</main>
+
+<!-- Las teclas de cada conectivo deben ser las que acepta js/logic/normalize.js; lo verifica tests/learn-section.test.js -->
+<section class="learn" aria-labelledby="learnTitle">
+    <div class="learn-block">
+        <h2 id="learnTitle">What is a truth table?</h2>
+        <p>A truth table shows the value (true or false) of a logical expression for every possible combination of values of its variables. With n variables there are 2<sup>n</sup> rows, so it lets you check systematically when a proposition holds. Here you can use up to 10 variables (1,024 rows).</p>
+    </div>
+
+    <div class="learn-block">
+        <h2 id="connectivesTitle">Connectives</h2>
+        <div class="learn-scroll" role="region" aria-labelledby="connectivesTitle" tabindex="0">
+            <table class="connectives">
+                <thead>
+                    <tr><th scope="col">Symbol</th><th scope="col">Name</th><th scope="col">Typed with</th><th scope="col">True when</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td class="connective-symbol">~</td><td>Negation</td><td><kbd>~</kbd> <kbd>!</kbd> <kbd>¬</kbd></td><td>p is false</td></tr>
+                    <tr><td class="connective-symbol">∧</td><td>Conjunction</td><td><kbd>&amp;</kbd> <kbd>^</kbd></td><td>p and q are both true</td></tr>
+                    <tr><td class="connective-symbol">∨</td><td>Disjunction</td><td><kbd>|</kbd> <kbd>v</kbd> <kbd>V</kbd></td><td>at least one is true</td></tr>
+                    <tr><td class="connective-symbol">Δ</td><td>Exclusive disjunction</td><td>only the Δ button</td><td>exactly one is true</td></tr>
+                    <tr><td class="connective-symbol">→</td><td>Conditional</td><td><kbd>-&gt;</kbd> <kbd>=&gt;</kbd></td><td>p is false or q is true</td></tr>
+                    <tr><td class="connective-symbol">↔</td><td>Biconditional</td><td><kbd>&lt;-&gt;</kbd> <kbd>&lt;=&gt;</kbd></td><td>p and q have the same value</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="learn-block">
+        <h2 id="examplesTitle">Examples</h2>
+        <div class="example-chips" role="group" aria-labelledby="examplesTitle">
+            <button type="button" class="example-chip" data-expr="p∨~p">p∨~p</button>
+            <button type="button" class="example-chip" data-expr="p∧~p">p∧~p</button>
+            <button type="button" class="example-chip" data-expr="(p∧q)→r">(p∧q)→r</button>
+        </div>
+        <p class="examples-hint">Pick an example to see its table.</p>
+    </div>
+</section>
+
+<footer class="footer-credits">
+    <p>Created by <a href="https://github.com/juovvar/simulador" target="_blank" rel="noopener noreferrer" class="author-link">juovvar</a></p>
+    <p class="copyright">&copy; 2026 juovvar · <a href="https://github.com/juovvar/simulador/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0 License</a> · <a href="privacy.html">Privacy</a></p>
+    <p class="donate"><a href="https://ko-fi.com/juovvar" target="_blank" rel="noopener noreferrer">Found it useful? Buy me a coffee&nbsp;☕</a></p>
+</footer>
+
+<div class="theme-toggle-container">
+    <button id="themeToggleBtn" class="theme-btn" aria-label="Toggle theme">
+        <span id="themeIcon">💡</span>
+    </button>
+</div>
+
+<script type="module" src="../js/app.js"></script>
+<!-- Analitica sin cookies (GoatCounter), igual que en la version en español -->
+<script data-goatcounter="https://juovvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

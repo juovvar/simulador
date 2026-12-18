@@ -29,10 +29,13 @@ body {
 @media (prefers-reduced-motion: no-preference) {
     body.theme-transition {transition: background-color 0.3s ease, color 0.3s ease;}
 }
-main {flex: 1;}
+/* Todo el ancho (body centra a sus hijos y main tomaba el de su contenido: 280 px en el celular, con el teclado en
+   columna); main centra lo suyo, y los anchos en % del campo y de la tabla se miden contra la pantalla */
+main {flex: 1; width: 100%;}
 /* El titulo se parte (despues de "Calculadora", ver index.html) solo si no cabe: con nowrap desbordaba en pantallas
-   angostas con fuentes del sistema mas anchas que la de Windows */
-.main-header h1 {white-space: normal; font-size: clamp(1.4rem, 4vw, 2.2rem);}
+   angostas con fuentes del sistema mas anchas que la de Windows. Letra e interlineado fluidos: sin saltos (hasta la
+   3.2.0 el interlineado pasaba de 48 a 32 px en 576 px) */
+.main-header h1 {white-space: normal; font-size: clamp(1.4rem, 4vw, 2.2rem); line-height: 1.35; text-align: center;}
 /* Tipografias */
 h1 { color: #004884; line-height: 48px; font-size: 40px; font-weight: 600; }
 h2 { color: #004884; line-height: 44px; font-size: 32px; font-weight: 600; }
@@ -59,14 +62,18 @@ nav ul li a:hover { font-size: 16px; color: #7357ba; }
 /* Componentes de contenido e Inputs */
 label { color: #4b4b4b; font-size: 14px; }
 
-/* Fuerza el estiramiento del campo y su contenedor */
-input, input[type="text"], #expressionInput {display: block !important; width: 75vw !important;max-width: 800px !important;min-width: 280px !important;height: 50px !important;font-size: 22px !important;font-weight: 500 !important;text-align: center !important;padding: 0 15px !important;overflow-x: auto !important;white-space:nowrap!important;border: 1px solid var(--input-border);border-radius: 8px !important;margin:15px auto 20px auto !important;box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
+/* Campo de la expresion (decision 4 del mockup 3.3.0): ancho, alto y letra fluidos, sin saltos ni media queries.
+   El ancho lo pone su contenedor (.input-wrapper), para que el mensaje de error tome el mismo ancho.
+   La letra nunca baja de 16 px (con menos, iOS acerca la pagina al tocar el campo) */
+#expressionInput {display: block; width: 100%; height: clamp(42px, 39px + .8vw, 50px); font-size: clamp(16px, 13.5px + .6vw, 22px); font-weight: 500; text-align: center; padding: 0 15px; overflow-x: auto; white-space: nowrap; border: 1px solid var(--input-border); border-radius: 8px; margin: 15px auto 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
 textarea { padding: 7px; border: #bababa solid 1px; border-radius: 5px; font-size: 14px; font-weight: 400; resize: none; }
 textarea:focus, input:focus, select:focus { border-color: rgb(51, 102, 204); outline: 0 none; box-shadow: 0 1px 1px rgba(51, 102, 204, 0.075), 0 0 8px rgba(51, 102, 204, 0.6); }
 select { padding: 2px; border: #bababa solid 1px; border-radius: 5px; font-size: 14px; font-weight: 400; }
 
 /* Tablas */
-.table-responsive-wrapper {width: 100%; max-width: 100%; overflow-x: auto; margin-top: 15px;}
+/* overflow-x: clip (no auto): nada se sale por los lados, pero no recorta en vertical el menu de LaTeX, que se
+   despliega sobre lo que hay debajo. La tabla se desplaza dentro de su propia caja (.tt-box) */
+.table-responsive-wrapper {width: 100%; max-width: 100%; overflow-x: clip; margin-top: 15px;}
 
 table { border: 1px solid #555; width: 100%; text-align: center; border-collapse: collapse; }
 th { background: #121b7b; color: #E1E1E1; padding: 8px; }
@@ -162,6 +169,22 @@ body.dark-mode {
 }
 
 .main-header h1 {color: var(--header-color);}
+/* Enlace de idioma (variante 6-A del mockup 3.3.0): con globo, arriba a la derecha del titulo. Fuera del flujo,
+   asi que la cabecera reserva su ancho a los dos lados y el titulo sigue centrado; en <= 650 px pasa a su propia
+   linea, alineado a la derecha. Mismo color del titulo (4,5:1 en los 2 temas) */
+.main-header {position: relative; width: 100%;}
+.lang-link {display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 6px; font-size: 14px; font-weight: 600; line-height: 1; color: var(--header-color); text-decoration: underline; text-underline-offset: 3px;}
+.lang-link svg {width: 16px; height: 16px; flex: none;}
+.lang-link:hover {text-decoration-thickness: 2px;}
+.lang-link:focus-visible {outline: 2px solid var(--key-op); outline-offset: 2px; border-radius: 4px;}
+@media (min-width: 651px) {
+    .main-header {padding: 0 112px;}
+    .lang-link {position: absolute; right: 0; top: 50%; transform: translateY(-50%);}
+}
+@media (max-width: 650px) {
+    .main-header {flex-direction: column; gap: 0;}
+    .lang-link {align-self: flex-end; min-height: 32px;}
+}
 .app-input {background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--input-border);}
 /* Texto de ayuda del campo vacio: centrado como el texto del campo (Firefox y Safari lo atenuan con opacity) */
 #expressionInput::placeholder {color: var(--input-placeholder); opacity: 1;}
@@ -181,8 +204,12 @@ body.dark-mode {
 
 /* Campo y mensaje de error: el contenedor toma el ancho del campo; el mensaje no lo ensancha
    (ancho 0) y ocupa ese mismo ancho (min-width 100%), partiendose en varias lineas si hace falta */
-.input-wrapper {display: flex; flex-direction: column; align-items: center;}
+.input-wrapper {display: flex; flex-direction: column; align-items: center; width: min(800px, max(90%, 75vw));}
 .input-error {width: 0; min-width: 100%; margin: -12px 0 12px; text-align: center; overflow-wrap: anywhere;}
+/* Aviso de espera de las tablas grandes: centrado donde aparecera la tabla; sin texto no ocupa lugar */
+.generate-status {margin: 0; text-align: center; font-size: 15px; font-weight: 600; color: var(--learn-muted);}
+.generate-status:not(:empty) {padding: 12px 0;}
+.Bt4b:disabled {opacity: .6; cursor: progress;}
 /* Texto de las pildoras (resultado de la tabla y clasificacion): mas oscuro en tema claro para llegar a 4,5:1 sobre su fondo tenue.
    Las celdas V/F sin pildora siguen con --v y --f de la tabla */
 :root {--pill-v: #166534; --pill-f: #a82d24;}
@@ -229,7 +256,7 @@ body.dark-mode {--learn-muted: #8d99aa;}
 /* Pagina de privacidad: texto con los estilos de la seccion explicativa, sin la separacion de arriba */
 .main-header .site-title {color: var(--header-color); font-size: clamp(1.4rem, 4vw, 2.2rem); line-height: 1.3; font-weight: 600; text-align: center;}
 .learn.privacy {margin-top: 24px; padding-top: 0; border-top: 0;}
-.learn h1 {font-size: 28px; line-height: 1.25; font-weight: 600; color: var(--header-color); text-align: left; margin: 0;}
+.learn h1 {font-size: clamp(24px, 16.6px + 1.143vw, 28px); line-height: 1.25; font-weight: 600; color: var(--header-color); text-align: left; margin: 0;}
 .privacy-updated {margin: 4px 0 20px; font-size: 14px; color: var(--learn-muted);}
 .privacy-intro {margin-bottom: 36px;}
 .learn p + p {margin-top: 10px;}
@@ -240,7 +267,6 @@ body.dark-mode {--learn-muted: #8d99aa;}
 .learn a:hover {text-decoration-thickness: 2px;}
 @media (max-width: 650px) {
     .learn.privacy {margin-top: 16px;}
-    .learn h1 {font-size: 24px;}
 }
 
 /* Botón del foco */
@@ -264,49 +290,71 @@ body.dark-mode {--learn-muted: #8d99aa;}
 }
 /* Media Queries */
 @media (max-width: 1200px) { .Contptc, .Contptl { width: 95%; }}
-@media (max-width: 768px) { input, input[type="text"], #expressionInput {width: 95% !important;font-size: 16px !important;}}
-/* Ajuste automatico para pantallas pequeñas sin desbordamiento */
-@media (max-width: 650px) { input, input[type="text"], #expressionInput {width: 95% !important;font-size: 16px !important;height: 42px !important;}}
 @media (max-width: 650px) { .keypad-container {flex-direction: column; align-items: center;} .keypad-row-vars {max-width: 184px;}}
 /* Mantiene el contenedor al 100% */
 .Contvcc, .Contptc, form {width: 100% !important;}
-@media (max-width: 576px) { h1 { font-size: 24px; line-height: 32px; text-align: center; }}
-@media (max-width: 480px) { input, input[type="text"], #expressionInput {width: 90vw !important;font-size: 16px !important;height: 42px !important;}}
 
-/* ===== Tabla de verdad (diseño de referencia: design-preview/tabla_verdad_n_diseno.html) ===== */
+/* ===== Tabla de verdad (mockup 3.3.0, decisiones 1 a 4) =====
+   - El encabezado es una sola barra azul: todas sus celdas en una linea (nowrap), con la misma altura (--hh).
+   - El resultado es una columna normal (no fija): se desplaza con la tabla; sus valores van en pildora.
+   - Cuadricula 2-B: lineas verticales del mismo gris (--vline) en el encabezado y el cuerpo, horizontales --grid,
+     y separadores de 2 px antes de cada grupo (clase grp: variables, pasos, resultado).
+   - Tamaños fluidos con clamp(): letra, relleno y radio cambian de forma continua, sin media queries.
+   - La tarjeta toma el ancho de su tabla y queda centrada; si la tabla no cabe, ocupa el ancho y se desplaza.
+   --vline y --grid son los del mockup (su contraste se informa en table-layout.spec.js). La barra conserva el tono del
+   mockup con mas opacidad: 60 % en reposo (3:1 contra su pista en los dos temas) y 80 % con el puntero encima */
 .tt{--surface:#ffffff;--border:#e4e8ee;--border-strong:#cbd3de;--text:#1d2533;--muted:#5f6b7c;
 --var-bg:#f9fafc;--stripe:#fbfcfd;--hover:#edf3fc;--accent:#1b4591;--accent-text:#ffffff;--result-bg:#f1f5fc;
 --v:#15803d;--v-bg:#e6f5eb;--f:#c0352b;--f-bg:#fcebe9;--shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+--vline:#a9b3c2;--grid:#d3dae4;--sb:#1b459199;--sb-hover:#1b4591cc;
 color-scheme:light;}
 body.dark-mode .tt{--surface:#151a22;--border:#252d38;--border-strong:#364152;--text:#e5eaf1;--muted:#8d99aa;
 --var-bg:#171d26;--stripe:#171c25;--hover:#1c2738;--accent:#3a6fd8;--accent-text:#ffffff;--result-bg:#172033;
 --v:#4ade80;--v-bg:rgba(74,222,128,.13);--f:#fb7d72;--f-bg:rgba(251,125,114,.13);--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+--vline:#4b586b;--grid:#3b4757;--sb:#4da3ff99;--sb-hover:#4da3ffcc;
 color-scheme:dark;}
-.tt{width:100%;min-width:0;contain:inline-size;color:var(--text);line-height:normal;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-.tt-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:auto;max-height:70vh}
-.tt table{border:0;border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px;text-align:center;font-variant-numeric:tabular-nums}
-.tt th{position:sticky;top:0;z-index:2;background:var(--accent);color:var(--accent-text);font-weight:600;font-size:13px;
-padding:11px 14px;white-space:nowrap;border-bottom:1px solid var(--accent)}
-.tt th.var{font-size:14px;font-style:italic;min-width:40px}
-.tt th.idx{color:var(--accent-text);font-size:11.5px;font-weight:500;min-width:72px;text-align:left;padding:0 10px;border-right:1px solid var(--accent)}
-.tt-corner{display:flex;align-items:center;gap:6px}
-.tt td.idx{color:var(--muted);font-size:11.5px;font-weight:500;min-width:72px;text-align:left;padding-left:14px;border-right:1px solid var(--border)}
-.tt td{border-top:0;padding:7px 14px;border-bottom:1px solid var(--border);white-space:nowrap;font-weight:600}
+.tt{--thp:clamp(8px,6.6px + .3vw,11px);--thl:19px;--hh:calc(2*var(--thp) + var(--thl));
+--cpx:clamp(9px,7.2px + .5vw,14px);--cpy:clamp(5px,3.6px + .3vw,7px);--r:clamp(10px,8.6px + .35vw,14px)}
+/* Relleno del encabezado en px enteros: --hh coincide exactamente con la altura del encabezado */
+@supports (width:round(1.5px,1px)){.tt{--thp:round(clamp(8px,6.6px + .3vw,11px),1px)}}
+.tt{width:100%;min-width:0;contain:inline-size;display:flex;justify-content:center;color:var(--text);line-height:normal;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+/* Fondo de la tarjeta: franja azul de la altura del encabezado (tambien bajo la barra vertical: sin escalon en la
+   esquina) y la superficie debajo. Fijo a la tarjeta: no se mueve al desplazar la tabla */
+.tt-box{min-width:0;max-width:100%;max-height:70vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);
+background:linear-gradient(var(--accent),var(--accent)) 0 0/100% calc(var(--hh) + 1px) no-repeat border-box,var(--surface)}
+.tt table{border:0;border-collapse:separate;border-spacing:0;width:auto;font-size:clamp(12px,11.2px + .17vw,13.5px);text-align:center;font-variant-numeric:tabular-nums}
+.tt th{position:sticky;top:0;z-index:2;background:var(--accent);color:var(--accent-text);font-weight:600;font-size:.96em;line-height:var(--thl);
+padding:var(--thp) var(--cpx);white-space:nowrap;border:0}
+.tt th+th,.tt td+td{border-left:1px solid var(--vline)}
+.tt th.grp,.tt td.grp{border-left-width:2px}
+.tt th.var{font-size:1.04em;font-style:italic;min-width:38px}
+.tt th.sub{font-weight:500}
+.tt th.idx{min-width:52px;padding:0 8px;text-align:center;font-size:11.5px;font-weight:500}
+.tt-corner{display:flex;align-items:center;justify-content:center}
+.tt td{padding:var(--cpy) var(--cpx);border-top:0;border-bottom:1px solid var(--grid);white-space:nowrap;font-weight:600}
+.tt td.idx{color:var(--muted);font-size:11.5px;font-weight:500;min-width:52px;text-align:left}
 .tt td.var{background:var(--var-bg)}
-.tt tbody tr:nth-child(even) td:not(.var):not(.res){background:var(--stripe)}
+.tt td.sub{font-weight:500;opacity:.92}
+.tt td.res{padding-top:calc(var(--cpy) - 2px);padding-bottom:calc(var(--cpy) - 2px)}
+.tt tbody tr:nth-child(even) td:not(.var){background:var(--stripe)}
 .tt tbody tr:hover td{background:var(--hover)}
 .tt tbody tr:last-child td{border-bottom:0}
 .tt .V{color:var(--v)}.tt .F{color:var(--f)}
-.tt th.res{position:sticky;top:0;right:0;z-index:3;background:var(--accent);color:var(--accent-text);border-left:2px solid var(--accent)}
-.tt td.res{position:sticky;right:0;z-index:1;background:var(--result-bg);border-left:2px solid var(--border-strong);padding:5px 14px}
-.tt tbody tr:hover td.res{background:var(--hover)}
 .tt:not(.show-steps) .sub{display:none}
-.tt th.sub{font-weight:500;font-size:12.5px;padding:11px 20px;border-left:1px solid rgba(255,255,255,.16)}
-.tt td.sub{font-weight:500;padding:7px 20px;border-left:1px solid var(--border);opacity:.92}
-.tt th.sub-first{border-left:2px solid rgba(255,255,255,.35)}
-.tt td.sub-first{border-left:2px solid var(--border-strong)}
-.tt.show-steps td.res{box-shadow:-10px 0 10px -10px rgba(0,0,0,.28)}
-.tt.show-steps th.res{box-shadow:-10px 0 10px -10px rgba(0,0,0,.4);border-left-color:rgba(255,255,255,.35)}
+/* Barra de desplazamiento propia (solo con puntero; en el celular, las barras superpuestas del sistema): delgada,
+   dentro del borde redondeado; la vertical empieza justo donde termina el encabezado (--hh).
+   En Chromium, scrollbar-color/scrollbar-width anulan ::-webkit-scrollbar: van aparte, solo donde este no existe */
+@media (hover:hover) and (pointer:fine){
+.tt-box::-webkit-scrollbar{width:10px;height:10px}
+.tt-box::-webkit-scrollbar-track{background:transparent}
+.tt-box::-webkit-scrollbar-track:vertical{margin-top:var(--hh);margin-bottom:var(--r)}
+.tt-box::-webkit-scrollbar-track:horizontal{margin-left:var(--r);margin-right:var(--r)}
+/* Pulgar de casi todo el ancho de la franja (8 de 10 px) */
+.tt-box::-webkit-scrollbar-thumb{background:var(--sb);background-clip:padding-box;border:1px solid transparent;border-radius:10px}
+.tt-box::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);background-clip:padding-box}
+.tt-box::-webkit-scrollbar-corner{background:transparent}
+}
+@supports not selector(::-webkit-scrollbar){.tt-box{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}}
 .tt-steps{background:transparent;border:0;padding:6px;margin:-6px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;vertical-align:middle}
 .tt-steps:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .tt-sw{width:26px;height:15px;border-radius:999px;background:rgba(255,255,255,.28);position:relative;transition:background .2s}
@@ -317,14 +365,6 @@ body.dark-mode .tt-steps[aria-pressed="true"] .tt-sw{background:#4ade80}
 .tt-steps[aria-pressed="true"] .tt-sw::after{transform:translateX(11px);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .tt .pill{display:inline-block;min-width:30px;padding:3px 0;border-radius:7px;font-weight:700;font-size:13px}
 .tt .pill.V{color:var(--pill-v);background:var(--v-bg)}.tt .pill.F{color:var(--pill-f);background:var(--f-bg)}
-/* Celular: encabezados en varias lineas y ancho maximo para los pasos y la columna de resultado fija,
-   para que esta no tape el resto de la tabla con expresiones largas */
-@media (max-width: 650px) {
-.tt table{width:max-content;min-width:100%}
-.tt th{white-space:normal;line-height:1.25;vertical-align:bottom}
-.tt th.sub{max-width:120px}
-.tt th.res,.tt td.res{max-width:128px}
-}
 .copyright a,
 .copyright a:visited {
   color: inherit;
@@ -339,3 +379,42 @@ body.dark-mode .tt-steps[aria-pressed="true"] .tt-sw{background:#4ade80}
 .donate {font-size: 0.75rem;}
 .donate a, .donate a:visited {color: inherit; text-decoration: underline;}
 .donate a:hover {color: var(--key-op);}
+
+/* Acciones de la tabla (variante 5-A del mockup 3.3.0): fila de botones centrada debajo de la pildora de clasificacion
+   y, debajo, la confirmacion en un renglon de 20 px reservado desde el principio (nada salta al aparecer).
+   En el celular la etiqueta se acorta ("Enlace"); la completa sigue en aria-label */
+.tt-actions-area {display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; width: 100%;}
+.tt-actions {position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;}
+.tt-action {height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--btn-bg); color: var(--btn-text); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease;}
+.tt-action svg {width: 16px; height: 16px; flex: none;}
+/* Solo con puntero: en pantallas tactiles el hover se queda pegado despues de tocar el boton */
+@media (hover: hover) {.tt-action:hover {background: #004884; color: #EFF3F5;}}
+.tt-action:focus-visible {outline: 2px solid var(--key-op); outline-offset: 2px;}
+.tt-action-short {display: none;}
+.tt-action[aria-expanded="true"] {background: #004884; color: #EFF3F5;}
+/* Colores del menu de LaTeX (bordes como --grid-strong del mockup) */
+:root {--menu-bg: #ffffff; --menu-border: #8e9cb1; --menu-muted: #5b6474; --menu-hover: #eef2f7;}
+body.dark-mode {--menu-bg: #1e1e1e; --menu-border: #6d81a0; --menu-muted: #a3abb8; --menu-hover: #2c3440;}
+/* Menu de LaTeX: debajo de la fila, alineado a su borde derecho (el del boton LaTeX), sobre lo que haya abajo.
+   Se ancla a la fila y no al boton para no salirse de la pantalla en el celular */
+.tt-menu-wrap {display: inline-flex;}
+.tt-menu {position: absolute; top: calc(100% + 6px); right: 0; z-index: 6; min-width: 220px; display: flex; flex-direction: column; padding: 6px; background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);}
+.tt-menu[hidden] {display: none;}
+.tt-menu-item {display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--text-color); font-size: 13.5px; font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer;}
+.tt-menu-item svg {width: 16px; height: 16px; flex: none; color: var(--menu-muted);}
+.tt-menu-hint {margin-left: auto; padding-left: 12px; color: var(--menu-muted); font-size: 12px;}
+.tt-menu-item:focus-visible {outline: 2px solid var(--key-op); outline-offset: -2px;}
+@media (hover: hover) {.tt-menu-item:hover {background: var(--menu-hover);}}
+.tt-status {margin: 0; width: 100%; height: 20px; line-height: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--pill-v); white-space: nowrap;}
+.tt-status svg {width: 16px; height: 16px; flex: none;}
+.tt-status.is-error {color: var(--pill-f);}
+@media (max-width: 650px) {
+    .tt-actions {gap: 4px;}
+    .tt-action {height: 40px; padding: 0 8px; gap: 4px;}
+    .tt-action-long {display: none;}
+    .tt-action-short {display: inline;}
+}
+/* Pantallas de 320 px: un poco menos de relleno para que los cuatro botones quepan en una fila */
+@media (max-width: 379px) {
+    .tt-action {padding: 0 6px; gap: 3px;}
+}

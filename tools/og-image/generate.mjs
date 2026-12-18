@@ -7,7 +7,9 @@ import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { generateTable } from '../../site/js/logic/table.js';
+import { getMessages } from '../../site/js/i18n/index.js';
+import { CONTINGENCY, CONTRADICTION, TAUTOLOGY } from '../../site/js/logic/classify.js';
+import { TRUE_VALUE, generateTable } from '../../site/js/logic/table.js';
 import { formatHeader } from '../../site/js/ui/table-view.js';
 
 /**
@@ -17,8 +19,9 @@ import { formatHeader } from '../../site/js/ui/table-view.js';
  * recortan la vista previa al centro. El script falla si algo sale del margen seguro o del cuadrado central.
  *
  * Opciones:
+ *   --idioma es|en        por defecto es: textos, letras de la tabla (V/F o T/F) y archivo de salida
  *   --tema claro|oscuro   por defecto claro
- *   --salida <archivo>    por defecto site/img/og-image.png
+ *   --salida <archivo>    por defecto site/img/og-image.png (es) o site/img/og-image-<idioma>.png
  *   --margen              dibuja el margen seguro y el cuadrado central para revisarlos (nunca en la imagen publicada)
  */
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -31,14 +34,26 @@ const SAFE = 60;
 // Cuadrado central: lo que queda cuando una app recorta la vista previa al centro
 const SQUARE = { left: (WIDTH - HEIGHT) / 2, right: (WIDTH + HEIGHT) / 2 };
 
+// Textos de la imagen por idioma (el titulo, partido en dos lineas); las clasificaciones salen del catalogo del sitio
+const TEXTS = {
+    es: { title: 'Calculadora de<br>tablas de verdad', subtitle: 'Con los pasos intermedios, gratis.' },
+    en: { title: 'Truth Table<br>Calculator', subtitle: 'Every intermediate step. Free.' },
+};
+
 const { values } = parseArgs({
     options: {
+        idioma: { type: 'string', default: 'es' },
         tema: { type: 'string', default: 'claro' },
-        salida: { type: 'string', default: path.join(ROOT, 'site', 'img', 'og-image.png') },
+        salida: { type: 'string' },
         margen: { type: 'boolean', default: false },
     },
 });
 if (!['claro', 'oscuro'].includes(values.tema)) throw new Error(`Tema desconocido: ${values.tema}`);
+if (!TEXTS[values.idioma]) throw new Error(`Idioma desconocido: ${values.idioma}`);
+values.salida ??= path.join(ROOT, 'site', 'img', values.idioma === 'es' ? 'og-image.png' : `og-image-${values.idioma}.png`);
+const messages = getMessages(values.idioma);
+// Letra del idioma; la clase (V / F) es el nombre interno del color
+const letter = value => (value === TRUE_VALUE ? messages.trueLetter : messages.falseLetter);
 
 const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -49,8 +64,8 @@ function tableHtml(from = 0, to = Infinity) {
     const pick = list => list.map((item, i) => [item, i]).slice(from, to);
     const head = pick(headers).map(([h]) => `<th>${escape(formatHeader(h))}</th>`).join('');
     const body = rows.map(row => '<tr>' + pick(row).map(([value, i]) => i === last
-        ? `<td class="res"><span class="pill ${value}">${value}</span></td>`
-        : `<td class="${value}">${value}</td>`).join('') + '</tr>').join('');
+        ? `<td class="res"><span class="pill ${value}">${letter(value)}</span></td>`
+        : `<td class="${value}">${letter(value)}</td>`).join('') + '</tr>').join('');
     return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
@@ -58,6 +73,12 @@ const { varCount } = generateTable(EXPRESSION);
 const template = await readFile(path.join(HERE, 'template.html'), 'utf8');
 const classes = [values.tema === 'oscuro' ? 'dark' : '', values.margen ? 'show-safe' : ''].join(' ').trim();
 const html = template
+    .replace('{{LANG}}', values.idioma)
+    .replace('{{TITLE}}', TEXTS[values.idioma].title)
+    .replace('{{SUBTITLE}}', TEXTS[values.idioma].subtitle)
+    .replace('{{TAUTOLOGY}}', messages.classification[TAUTOLOGY])
+    .replace('{{CONTRADICTION}}', messages.classification[CONTRADICTION])
+    .replace('{{CONTINGENCY}}', messages.classification[CONTINGENCY])
     .replace('{{THEME}}', classes)
     .replace('{{EXPRESSION}}', escape(formatHeader(EXPRESSION)))
     .replace('{{TABLE_LEFT}}', tableHtml(0, varCount))
@@ -97,4 +118,4 @@ try {
     await browser.close();
 }
 const { size } = await stat(values.salida);
-console.log(`${path.relative(ROOT, values.salida)}: ${WIDTH} × ${HEIGHT} px, ${(size / 1024).toFixed(1)} KB (tema ${values.tema})`);
+console.log(`${path.relative(ROOT, values.salida)}: ${WIDTH} × ${HEIGHT} px, ${(size / 1024).toFixed(1)} KB (idioma ${values.idioma}, tema ${values.tema})`);

@@ -3,7 +3,7 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { test } from './helpers.js';
+import { test, texts } from './helpers.js';
 
 /**
  * Tema guardado aplicado antes del primer pintado: con el oscuro, la pagina nunca se pinta en blanco
@@ -45,7 +45,7 @@ async function openWithSavedTheme(page, saved) {
             if (e.target === document.body) load.transitions.push(e.propertyName);
         }, true);
     }, saved);
-    await page.goto('./');
+    await page.goto(texts().app);
     await expect(page.locator('#expressionInput')).toBeVisible();
     await page.waitForFunction(() => window.__load.paint !== null);
     // Dos cuadros mas: los eventos de transicion pendientes ya se despacharon

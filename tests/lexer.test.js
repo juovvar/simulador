@@ -5,7 +5,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { assertError } from './helpers.js';
-import { CLOSE, EMPTY, OPEN, OPERATOR, VARIABLE, token, tokenize } from '../site/js/logic/lexer.js';
+import { CLOSE, OPEN, OPERATOR, VARIABLE, token, tokenize } from '../site/js/logic/lexer.js';
 import { AND } from '../site/js/logic/operators.js';
 
 describe('Lexer', () => {
@@ -52,6 +52,6 @@ describe('Lexer', () => {
     });
 
     test('Vacia o solo espacios: error sin posicion', () => {
-        assertError(() => tokenize('  '), EMPTY, 0);
+        assertError(() => tokenize('  '), 'La expresión no puede estar vacía.', 0);
     });
 });

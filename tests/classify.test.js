@@ -37,6 +37,22 @@ describe('Clasificacion', () => {
         }
     });
 
+    describe('10 variables (1.024 filas, el maximo)', () => {
+        const cases = [
+            ['(a∧b∧c∧d∧e∧f∧g∧h∧i∧j)→a', TAUTOLOGY],
+            ['a∧b∧c∧d∧e∧f∧g∧h∧i∧j∧~j', CONTRADICTION],
+            ['a∧b∧c∧d∧e∧f∧g∧h∧i∧j', CONTINGENCY],
+        ];
+        for (const [expr, expected] of cases) {
+            test(`${expr} es ${expected}`, () => {
+                const table = generateTable(expr);
+                assert.equal(table.varCount, 10);
+                assert.equal(table.rows.length, 1024);
+                assert.equal(classify(table), expected);
+            });
+        }
+    });
+
     describe('8 variables (256 filas)', () => {
         const cases = [
             ['(a∧b∧c∧d∧e∧f∧g∧h)→a', TAUTOLOGY],

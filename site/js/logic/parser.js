@@ -2,7 +2,7 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { ExpressionError } from './errors.js';
+import { ERRORS, ExpressionError } from './errors.js';
 import { CLOSE, OPEN, OPERATOR, VARIABLE } from './lexer.js';
 import { LEFT, NOT, apply } from './operators.js';
 
@@ -11,9 +11,6 @@ import { LEFT, NOT, apply } from './operators.js';
  * Nodos: { type: 'var', name }, { type: 'not', operand }, { type: 'binary', operator, left, right }.
  * Gramatica infija: tras un operador o '(' se espera operando; tras un operando, operador binario o ')'.
  */
-
-// Defensivo: el lexer ya valida los delimitadores, asi que con su salida esto no deberia ocurrir
-const UNBALANCED = 'Delimitadores desbalanceados.';
 
 export function variable(name) {
     return { type: 'var', name };
@@ -38,7 +35,7 @@ export function evaluate(expr, values) {
         case 'var': {
             const value = values.get(expr.name);
             if (value === undefined) {
-                throw new ExpressionError(`La variable '${expr.name}' no tiene un valor asignado.`);
+                throw new ExpressionError(ERRORS.UNASSIGNED_VARIABLE, { name: expr.name });
             }
             return value;
         }
@@ -73,10 +70,8 @@ export function parse(tokens) {
             || t.kind === OPEN
             || (t.kind === OPERATOR && t.operator.unary);
         if (expectOperand !== isOperandStart) {
-            throw new ExpressionError(expectOperand
-                ? `Falta un operando antes de '${t.symbol}' en la posición ${t.position}.`
-                : `Falta un conectivo antes de '${t.symbol}' en la posición ${t.position}.`,
-                t.position);
+            throw new ExpressionError(expectOperand ? ERRORS.MISSING_OPERAND : ERRORS.MISSING_CONNECTIVE,
+                { symbol: t.symbol, position: t.position }, t.position);
         }
 
         switch (t.kind) {
@@ -92,7 +87,8 @@ export function parse(tokens) {
                     reduce(operators.pop(), operands);
                 }
                 if (operators.length === 0) {
-                    throw new ExpressionError(UNBALANCED, t.position);
+                    // Defensivo: el lexer ya valida los delimitadores, asi que con su salida esto no deberia ocurrir
+                    throw new ExpressionError(ERRORS.UNBALANCED, {}, t.position);
                 }
                 operators.pop();
                 break;
@@ -110,23 +106,22 @@ export function parse(tokens) {
 
     if (expectOperand) {
         if (tokens.length === 0) {
-            throw new ExpressionError('La expresión termina sin operando.');
+            throw new ExpressionError(ERRORS.ENDS_WITHOUT_OPERAND);
         }
         const last = tokens[tokens.length - 1];
-        throw new ExpressionError(`La expresión termina sin operando después de '${last.symbol}'`
-            + ` en la posición ${last.position}.`, last.position);
+        throw new ExpressionError(ERRORS.ENDS_AFTER, { symbol: last.symbol, position: last.position }, last.position);
     }
 
     while (operators.length > 0) {
         const t = operators.pop();
         if (t.kind === OPEN) {
-            throw new ExpressionError(UNBALANCED, t.position);
+            throw new ExpressionError(ERRORS.UNBALANCED, {}, t.position);
         }
         reduce(t, operands);
     }
 
     if (operands.length !== 1) {
-        throw new ExpressionError('Expresión mal formada.');
+        throw new ExpressionError(ERRORS.MALFORMED);
     }
     return operands.pop();
 }
@@ -155,7 +150,7 @@ function reduce(operatorToken, operands) {
 
 function popOperand(operands, operatorToken) {
     if (operands.length === 0) {
-        throw new ExpressionError('Expresión mal formada.', operatorToken.position);
+        throw new ExpressionError(ERRORS.MALFORMED, {}, operatorToken.position);
     }
     return operands.pop();
 }

@@ -3,16 +3,13 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { openApp, pageOverflow, test } from './helpers.js';
+import { currentLang, openApp, pageOverflow, test, texts } from './helpers.js';
 
 /**
  * Titulo visible: no desborda con ninguna fuente. En el CI (Ubuntu) system-ui es otra fuente que en Windows,
  * asi que la prueba fuerza una fuente ancha (Verdana). Si el titulo no cabe en una linea, se parte solo
- * despues de "Calculadora" (espacios de no separacion en index.html).
+ * despues de "Calculadora" en español y de "Table" en ingles (espacios de no separacion en el HTML).
  */
-
-const TITLE = 'Calculadora de tablas de verdad';
-const SPLIT = ['Calculadora', 'de tablas de verdad'];
 const WIDE_FONT = '*{font-family:Verdana,"DejaVu Sans",sans-serif!important;transition:none!important}';
 
 // Texto de cada linea del titulo, agrupando sus caracteres por la posicion vertical
@@ -48,9 +45,9 @@ async function checkTitle(page, testInfo, { mustSplit = false } = {}) {
     expect(o.scrollWidth, `documento mas ancho que la pantalla; se salen: ${o.offenders.join(', ')}`).toBeLessThanOrEqual(o.innerWidth);
     expect(t.right, 'el titulo se sale por la derecha').toBeLessThanOrEqual(o.innerWidth);
     if (mustSplit || t.lines.length > 1) {
-        expect(t.lines, 'el titulo solo se parte despues de "Calculadora"').toEqual(SPLIT);
+        expect(t.lines, `el titulo solo se parte en "${texts().titleSplit[0]}"`).toEqual(texts().titleSplit);
     } else {
-        expect(t.lines).toEqual([TITLE]);
+        expect(t.lines).toEqual([texts().title]);
     }
 }
 
@@ -59,9 +56,9 @@ test('el titulo no desborda con una fuente ancha', async ({ page }, testInfo) =>
     await checkTitle(page, testInfo);
 });
 
-// Celulares pequenos: 320 px de ancho
-test('el titulo no desborda a 320 px y se parte despues de "Calculadora"', async ({ page }, testInfo) => {
+// Celulares pequenos: 320 px de ancho. El titulo en español no cabe en una linea; el ingles, mas corto, puede caber
+test('el titulo no desborda a 320 px y solo se parte donde debe', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await openApp(page);
-    await checkTitle(page, testInfo, { mustSplit: true });
+    await checkTitle(page, testInfo, { mustSplit: currentLang() === 'es' });
 });

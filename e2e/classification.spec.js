@@ -5,7 +5,7 @@
 import { expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { test, EXPRESSIONS, THEMES, openApp, generate, scrollBox, textContrasts } from './helpers.js';
+import { test, EXPRESSIONS, THEMES, openApp, generate, messages, scrollBox, textContrasts } from './helpers.js';
 
 /**
  * Pildora de clasificacion: texto y color correctos, centrada debajo de la tarjeta (fuera del area desplazable),
@@ -17,13 +17,15 @@ const EPS = 1.5;
 // Contraste minimo del texto normal (WCAG AA); 15 px en negrita no cuenta como texto grande
 const MIN_CONTRAST = 4.5;
 const CASES = [
-    { expr: 'p∨~p', kind: 'tautologia', text: 'Tautología', color: { claro: 'rgb(22, 101, 52)', oscuro: 'rgb(74, 222, 128)' } },
-    { expr: 'p∧~p', kind: 'contradiccion', text: 'Contradicción', color: { claro: 'rgb(168, 45, 36)', oscuro: 'rgb(251, 125, 114)' } },
-    { expr: '(p∧q)→r', kind: 'contingencia', text: 'Contingencia', color: { claro: 'rgb(27, 69, 145)', oscuro: 'rgb(77, 163, 255)' } },
+    { expr: 'p∨~p', kind: 'tautologia', color: { claro: 'rgb(22, 101, 52)', oscuro: 'rgb(74, 222, 128)' } },
+    { expr: 'p∧~p', kind: 'contradiccion', color: { claro: 'rgb(168, 45, 36)', oscuro: 'rgb(251, 125, 114)' } },
+    { expr: '(p∧q)→r', kind: 'contingencia', color: { claro: 'rgb(27, 69, 145)', oscuro: 'rgb(77, 163, 255)' } },
 ];
 const LONG = EXPRESSIONS.find(e => e.slug === 'limite').expr;
 
 const pill = page => page.locator('#tableContainer .tt-class');
+
+// El texto de cada clasificacion sale del catalogo del idioma (Tautología / Tautology...)
 
 // Posicion de la pildora respecto a la tarjeta
 function measurePill(page) {
@@ -43,12 +45,12 @@ function measurePill(page) {
 
 for (const theme of THEMES) {
     for (const c of CASES) {
-        test(`${c.text} · ${theme}`, async ({ page }, testInfo) => {
+        test(`${c.kind} · ${theme}`, async ({ page }, testInfo) => {
             await openApp(page, theme);
             await generate(page, c.expr);
             await expect(pill(page)).toHaveCount(1);
             await expect(pill(page)).toBeVisible();
-            await expect(pill(page)).toHaveText(c.text);
+            await expect(pill(page)).toHaveText(messages().classification[c.kind]);
             await expect(pill(page)).toHaveAttribute('data-kind', c.kind);
             await expect(pill(page)).toHaveAttribute('role', 'status');
             await expect(pill(page)).toHaveCSS('color', c.color[theme]);

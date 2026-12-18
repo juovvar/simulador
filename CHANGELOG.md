@@ -6,6 +6,32 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [No publicado]
 
+## [3.3.0] - 2026-12-18
+
+### Agregado
+- **Versión en inglés** en `/simulador/en/` (`index.html` y `privacy.html`): «Truth Table Calculator», con todo traducido (errores con las mismas posiciones, clasificación, sección explicativa, ejemplos, pie, privacidad y `aria-label`) y **T/F** en lugar de V/F. El español se queda en `/simulador/`, sin redirección automática. Un enlace «English» / «Español» con un globo, arriba a la derecha del título, lleva a la otra versión.
+- **Textos por idioma:** un catálogo por idioma (`site/js/i18n/es.js` y `en.js`) y `site/js/i18n/index.js`, que elige según `<html lang>` y da formato a los errores. La lógica lanza `ExpressionError` con `code`, `params` y `position`, sin textos. Para sumar un idioma: traducir un catálogo, registrarlo y agregar su carpeta.
+- **SEO del inglés:** `hreflang` (`es`, `en` y `x-default` → `en`) y `canonical` propio en las 4 páginas, `og:locale` / `og:locale:alternate` (`es_419` / `en_US`), JSON-LD en inglés, `sitemap.xml` con las dos URL y sus alternates, y `site/img/og-image-en.png` (`npm run og-image -- --idioma en`).
+- **Enlace para compartir:** «Copiar enlace» copia la URL de la página (con su idioma) con la expresión de la tabla generada en el fragmento (`#expr=…`). Al abrir un enlace así, o si el fragmento cambia con la página abierta, se carga la expresión y se genera la tabla; si es inválida, se ve el error de siempre. El fragmento no se envía a ningún servidor (ni a GitHub Pages ni a GoatCounter), y la página de privacidad lo explica.
+- **Copiar y exportar:** «Copiar tabla» (texto con tabulaciones, para Excel o Sheets), «CSV» (UTF-8 con BOM; «;» en español y «,» en inglés) y «LaTeX» (menú accesible para copiar o descargar un `tabular` con `\neg`, `\land`, `\lor`, `\oplus`, `\rightarrow` y `\leftrightarrow`). Exportan las columnas visibles, sin el número de fila, con las letras del idioma. Los encabezados salen de la expresión original, nunca del texto que se muestra. Archivos `tabla-de-verdad.csv` / `.tex` y `truth-table.csv` / `.tex`. Una confirmación debajo de los botones («Tabla copiada», «CSV descargado»…) se anuncia con `aria-live`. En el celular, las etiquetas se acortan.
+- **Aviso de espera** «Generando tabla…» / «Generating table…» con 9 o 10 variables: aparece antes de dibujar la tabla y desaparece al terminar. Mientras tanto, «Generar tabla» queda deshabilitado. Funciona igual desde el botón, Enter, los ejemplos y `#expr`.
+- **Pruebas:** todo lo que se probaba en español, también en inglés (analítica incluida), paridad entre las páginas y entre los catálogos, ninguna cadena de un idioma en el otro, enlace para compartir (ninguna petición lleva la expresión), contenido exacto de las exportaciones, cuadrícula y medidas de la tabla de 320 a 1440 px, contraste de la barra de desplazamiento, límite de variables y aviso de espera. Los tiempos con 10 variables se anotan en el informe de Playwright.
+
+### Cambiado
+- **Límite de 10 variables distintas** (1.024 filas), antes 8. El teclado sigue con 8 variables y la sección explicativa lo menciona. Las filas se arman de una vez, lo que es algo más rápido con tablas grandes.
+- **Tabla nueva** (`docs/mockups/mockup-v3.3.0.md`):
+  - Encabezado en una sola barra y una sola línea, en cualquier ancho.
+  - La columna del resultado es una columna normal (ya no queda fija), con la expresión completa.
+  - Cuadrícula con líneas verticales continuas y separadores de 2 px entre número de fila, variables, pasos y resultado.
+  - Tarjeta del ancho de su contenido, centrada.
+  - Interruptor de pasos centrado.
+  - En equipos con ratón, una barra de desplazamiento propia de 10 px (pulgar con contraste de 3:1 o más) que empieza debajo del encabezado, con el azul hasta la esquina.
+  - La píldora de clasificación va en su propio renglón, con las acciones debajo.
+- **Tamaños fluidos:** el campo, la tabla y los títulos cambian de tamaño con `clamp()`, sin saltos de 320 a 1440 px (la letra del campo nunca baja de 16 px). Se quitan los `!important` y las media queries del campo.
+
+### Eliminado
+- Los encabezados partidos en varias líneas y la columna del resultado fija en pantallas de hasta 650 px (de la 3.0.1), reemplazados por la tabla nueva.
+
 ## [3.2.0] - 2026-12-16
 
 ### Agregado
@@ -142,4 +168,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 [3.2.0]: https://github.com/juovvar/simulador/compare/v3.1.1...v3.2.0
 
-[No publicado]: https://github.com/juovvar/simulador/compare/v3.2.0...HEAD
+[3.3.0]: https://github.com/juovvar/simulador/compare/v3.2.0...v3.3.0
+
+[No publicado]: https://github.com/juovvar/simulador/compare/v3.3.0...HEAD

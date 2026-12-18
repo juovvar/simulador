@@ -3,7 +3,7 @@
      Lo imprescindible (titulo, subtitulo y clasificaciones) va en el cuadrado central de 630 × 630 px, que es lo que
      queda cuando una app (p. ej. WhatsApp) recorta la vista previa al centro. La tabla, partida a los lados y atenuada,
      solo acompaña. Margen seguro de 60 px por lado y sin URL ni dominio. Licencia AGPL-3.0 (ver LICENSE). -->
-<html lang="es">
+<html lang="{{LANG}}">
 <head>
 <meta charset="UTF-8">
 <style>
@@ -66,9 +66,9 @@
 <div class="side right">{{TABLE_RIGHT}}</div>
 <div class="center">
     <span class="expr essential">{{EXPRESSION}}</span>
-    <h1 class="essential">Calculadora de<br>tablas de verdad</h1>
-    <p class="subtitle essential">Con los pasos intermedios, gratis.</p>
-    <div class="kinds essential"><span class="kind t">Tautología</span><span class="kind c">Contradicción</span><span class="kind m">Contingencia</span></div>
+    <h1 class="essential">{{TITLE}}</h1>
+    <p class="subtitle essential">{{SUBTITLE}}</p>
+    <div class="kinds essential"><span class="kind t">{{TAUTOLOGY}}</span><span class="kind c">{{CONTRADICTION}}</span><span class="kind m">{{CONTINGENCY}}</span></div>
 </div>
 <div class="guide safe"></div>
 <div class="guide square"></div>

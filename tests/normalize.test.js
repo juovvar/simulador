@@ -4,6 +4,7 @@
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { assertError } from './helpers.js';
 import { normalize, normalizeWithCursor } from '../site/js/logic/normalize.js';
 import { generateTable } from '../site/js/logic/table.js';
 
@@ -45,8 +46,7 @@ describe('Normalizacion de la entrada', () => {
             assert.equal(normalize('p AND q'), 'pandq');
             assert.equal(normalize('NOT p'), 'notp');
             assert.equal(normalize('p OR q'), 'porq');
-            assert.throws(() => generateTable(normalize('p AND q')),
-                { message: "Falta un conectivo antes de 'a' en la posición 2." });
+            assertError(() => generateTable(normalize('p AND q')), "Falta un conectivo antes de 'a' en la posición 2.", 2);
         });
     });
 
@@ -88,7 +88,7 @@ describe('Normalizacion de la entrada', () => {
         });
 
         test('Un sinonimo sin completar llega al evaluador como caracter no permitido', () => {
-            assert.throws(() => generateTable(normalize('p-q')), { message: "Carácter no permitido '-' en la posición 2." });
+            assertError(() => generateTable(normalize('p-q')), "Carácter no permitido '-' en la posición 2.", 2);
         });
 
         test('Escribir y normalizar es idempotente', () => {

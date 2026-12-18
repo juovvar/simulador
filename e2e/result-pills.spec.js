@@ -3,7 +3,7 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { test, THEMES, openApp, generate, textContrasts } from './helpers.js';
+import { test, THEMES, device, openApp, generate, messages, textContrasts } from './helpers.js';
 
 /**
  * Pildoras V/F de la columna de resultado: contraste de al menos 4,5:1 sobre su fondo, en los 2 temas
@@ -24,17 +24,19 @@ for (const theme of THEMES) {
         const pills = page.locator('#tableContainer td.res .pill');
         await expect(pills).toHaveCount(8);
 
+        // Letras del idioma: V/F en español, T/F en ingles (las clases .V / .F son internas)
+        const { trueLetter, falseLetter } = messages();
         const check = async label => {
             const values = await textContrasts(pills);
-            expect(new Set(values.map(v => v.text))).toEqual(new Set(['V', 'F']));
+            expect(new Set(values.map(v => v.text))).toEqual(new Set([trueLetter, falseLetter]));
             const low = values.filter(v => v.contrast < MIN_CONTRAST).map(v => `${v.text} ${v.contrast.toFixed(2)}`);
             expect(low, `pildoras con contraste menor de ${MIN_CONTRAST} (${label})`).toEqual([]);
             const min = side => Math.min(...values.filter(v => v.text === side).map(v => v.contrast)).toFixed(2);
-            testInfo.annotations.push({ type: `contraste ${label}`, description: `V ${min('V')} · F ${min('F')}` });
+            testInfo.annotations.push({ type: `contraste ${label}`, description: `${trueLetter} ${min(trueLetter)} · ${falseLetter} ${min(falseLetter)}` });
         };
         await check('normal');
 
-        if (testInfo.project.name === 'desktop') {
+        if (device(testInfo) === 'desktop') {
             // Fila resaltada al pasar el mouse: cambia el fondo de la celda
             await page.locator('#tableContainer tbody tr').nth(1).hover();
             const hovered = page.locator('#tableContainer tbody tr:nth-child(2) td.res .pill');

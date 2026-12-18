@@ -3,7 +3,7 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { test, THEMES, openApp, pageOverflow, textContrasts } from './helpers.js';
+import { test, THEMES, device, openApp, pageOverflow, textContrasts, texts } from './helpers.js';
 
 /**
  * Seccion explicativa: debajo de la herramienta y antes del pie, tabla de conectivos que no desborda la pagina
@@ -39,7 +39,7 @@ for (const theme of THEMES) {
     test(`seccion explicativa ubicada y sin desbordar · ${theme}`, async ({ page }, testInfo) => {
         await openApp(page, theme);
         const section = page.locator('section.learn');
-        await expect(section.locator('h2')).toHaveText(['¿Qué es una tabla de verdad?', 'Conectivos', 'Ejemplos']);
+        await expect(section.locator('h2')).toHaveText(texts().learnTitles);
         await expect(section.locator('table.connectives tbody tr')).toHaveCount(6);
 
         // Debajo de la herramienta y antes del pie
@@ -58,12 +58,12 @@ for (const theme of THEMES) {
         expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width + EPS);
 
         // Region con nombre que se puede enfocar para desplazarla con el teclado
-        await expect(page.getByRole('region', { name: 'Conectivos' })).toHaveAttribute('tabindex', '0');
+        await expect(page.getByRole('region', { name: texts().connectives })).toHaveAttribute('tabindex', '0');
 
         // Si la tabla no cabe, se desplaza dentro de su contenedor
         const { scrollWidth, clientWidth } = await scroller.evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
         testInfo.annotations.push({ type: 'tabla de conectivos', description: `${scrollWidth} px de tabla en ${clientWidth} px` });
-        if (testInfo.project.name === 'android-small') {
+        if (device(testInfo) === 'android-small') {
             expect(scrollWidth, 'en 360 px la tabla es mas ancha que su contenedor').toBeGreaterThan(clientWidth);
         }
         if (scrollWidth > clientWidth + EPS) {

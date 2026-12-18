@@ -3,7 +3,7 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { test, EXPRESSIONS, THEMES, openApp, generate, scrollBox, shot, shotPath } from './helpers.js';
+import { test, EXPRESSIONS, THEMES, device, openApp, generate, recordClipboard, scrollBox, shot, shotPath } from './helpers.js';
 
 /**
  * Capturas para revision manual (no comparan contra imagenes de referencia).
@@ -36,7 +36,7 @@ for (const theme of THEMES) {
         await page.addStyleTag({ content: '*{transition:none!important}' });
         const actions = page.locator('.actions-container');
         await actions.screenshot({ path: shotPath(testInfo, `${theme}-acciones-reposo`) });
-        if (testInfo.project.name !== 'desktop') return;
+        if (device(testInfo) !== 'desktop') return;
         for (const [id, name] of [['#btnClear', 'papelera'], ['#btnBackspace', 'retroceso']]) {
             await page.locator(id).hover();
             await actions.screenshot({ path: shotPath(testInfo, `${theme}-acciones-hover-${name}`) });
@@ -50,6 +50,31 @@ for (const theme of THEMES) {
         await expect(page.locator('#tableContainer .tt-class')).toBeVisible();
         await page.waitForFunction(() => new Promise(r => setTimeout(() => r(true), 800)));
         await shot(page, testInfo, `${theme}-ejemplo-elegido`);
+    });
+
+    // Pildora, botones de la tabla y la confirmacion despues de copiar el enlace
+    test(`captura enlace copiado · ${theme}`, async ({ page }, testInfo) => {
+        await recordClipboard(page);
+        await openApp(page, theme);
+        await page.addStyleTag({ content: '*{transition:none!important}' });
+        await generate(page, '(p∧q)→r');
+        await page.locator('#tableContainer .tt-action[data-action="link"]').click();
+        await expect(page.locator('#tableContainer .tt-status')).not.toHaveText('');
+        const area = page.locator('#tableContainer .tt-actions-area');
+        await area.scrollIntoViewIfNeeded();
+        await page.locator('#tableContainer').screenshot({ path: shotPath(testInfo, `${theme}-enlace-copiado`) });
+    });
+
+    // Menu de LaTeX abierto (cubre lo que hay debajo de los botones)
+    test(`captura menu latex · ${theme}`, async ({ page }, testInfo) => {
+        await openApp(page, theme);
+        await page.addStyleTag({ content: '*{transition:none!important}' });
+        await generate(page, '(p∧q)→r');
+        await page.locator('#tableContainer .tt-action[data-action="latex"]').click();
+        await expect(page.locator('#tableContainer .tt-menu')).toBeVisible();
+        const area = await page.locator('#tableContainer .tt-actions-area').boundingBox();
+        const top = Math.max(0, area.y - 60);
+        await page.screenshot({ path: shotPath(testInfo, `${theme}-menu-latex`), clip: { x: 0, y: top, width: page.viewportSize().width, height: Math.min(260, page.viewportSize().height - top) } });
     });
 
     // Pie de pagina de cerca

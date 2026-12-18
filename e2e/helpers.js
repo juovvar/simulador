@@ -4,6 +4,8 @@
 
 import { test as base, expect } from '@playwright/test';
 import path from 'node:path';
+import en from '../site/js/i18n/en.js';
+import es from '../site/js/i18n/es.js';
 
 /**
  * Utilidades compartidas por las pruebas de Playwright (no es un archivo de pruebas).
@@ -22,6 +24,8 @@ export function isAnalyticsUrl(url) {
 
 // Todas las specs importan este test (lo verifica tests/analytics.test.js), no el de @playwright/test
 export const test = base.extend({
+    // Idioma de la pagina que abren las pruebas: lo fija cada proyecto de playwright.config.js
+    lang: ['es', { option: true }],
     // Registro de la analitica en la prueba: requests = peticiones que intento la pagina; handled = las que
     // contesto la intercepcion sin salir a la red (vacio por defecto, o abortadas si la prueba lo pide)
     analytics: async ({}, use) => {
@@ -63,13 +67,83 @@ export const EXPRESSIONS = [
 
 export const THEMES = ['claro', 'oscuro'];
 
+// Catalogos de textos de la pagina (los mismos que usa el sitio)
+export const MESSAGES = { es, en };
+
+// Textos fijos de cada version (los del HTML), para las pruebas que los comprueban
+export const TEXT = {
+    es: {
+        app: './',
+        appUrl: /\/simulador\/$/,
+        privacy: 'privacidad.html',
+        privacyUrl: /\/simulador\/privacidad\.html$/,
+        title: 'Calculadora de tablas de verdad',
+        // Si el titulo no cabe en una linea, solo se parte aqui (espacios de no separacion en el HTML)
+        titleSplit: ['Calculadora', 'de tablas de verdad'],
+        placeholder: 'Ingrese la proposición lógica...',
+        learnTitles: ['¿Qué es una tabla de verdad?', 'Conectivos', 'Ejemplos'],
+        connectives: 'Conectivos',
+        clear: 'Limpiar todo',
+        backspace: 'Retroceder',
+        kofi: '¿Te sirvió? Invítame un café ☕',
+        // Palabra que va en la misma linea que el emoji
+        kofiWord: 'café',
+        privacyLink: 'Privacidad',
+        // href del enlace del pie (relativo a la carpeta del idioma)
+        privacyHref: 'privacidad.html',
+        privacyTitle: 'Privacidad · Calculadora de tablas de verdad',
+        createdBy: 'Creado por',
+        other: { lang: 'en', text: 'English', app: 'en/', appUrl: /\/simulador\/en\/$/, privacy: 'en/privacy.html', privacyUrl: /\/simulador\/en\/privacy\.html$/ },
+    },
+    en: {
+        app: 'en/',
+        appUrl: /\/simulador\/en\/$/,
+        privacy: 'en/privacy.html',
+        privacyUrl: /\/simulador\/en\/privacy\.html$/,
+        title: 'Truth Table Calculator',
+        titleSplit: ['Truth Table', 'Calculator'],
+        placeholder: 'Enter a logical proposition...',
+        learnTitles: ['What is a truth table?', 'Connectives', 'Examples'],
+        connectives: 'Connectives',
+        clear: 'Clear all',
+        backspace: 'Backspace',
+        kofi: 'Found it useful? Buy me a coffee ☕',
+        kofiWord: 'coffee',
+        privacyLink: 'Privacy',
+        privacyHref: 'privacy.html',
+        privacyTitle: 'Privacy · Truth Table Calculator',
+        createdBy: 'Created by',
+        other: { lang: 'es', text: 'Español', app: './', appUrl: /\/simulador\/$/, privacy: 'privacidad.html', privacyUrl: /\/simulador\/privacidad\.html$/ },
+    },
+};
+
+// Idioma del proyecto que corre la prueba actual
+export function currentLang() {
+    return test.info().project.use.lang ?? 'es';
+}
+
+// Textos fijos y catalogo del idioma de la prueba actual
+export function texts() {
+    return TEXT[currentLang()];
+}
+export function messages() {
+    return MESSAGES[currentLang()];
+}
+
+// Dispositivo del proyecto (desktop, android, iphone, android-small), sin el idioma
+export function device(testInfo = test.info()) {
+    return testInfo.project.metadata.device;
+}
+
 // Carpeta ignorada por Git; SHOTS_DIR permite separar "antes" y "despues"
 const SHOTS_ROOT = process.env.SHOTS_DIR || 'e2e-screenshots';
 
-// Abre el simulador con el tema indicado (se fija en localStorage antes de cargar)
-export async function openApp(page, theme = 'claro') {
+// Abre el simulador en el idioma del proyecto y con el tema indicado (se fija en localStorage antes de cargar).
+// hash: fragmento opcional de la direccion (p. ej. un enlace compartido, "#expr=...")
+export async function openApp(page, theme = 'claro', hash = '') {
     await page.addInitScript(t => localStorage.setItem('theme', t), theme === 'oscuro' ? 'dark' : 'light');
-    await page.goto('./');
+    await page.goto(texts().app + hash);
+    await expect(page.locator('html')).toHaveAttribute('lang', currentLang());
     await expect(page.locator('#expressionInput')).toBeVisible();
     await expect(page.locator('body')).toHaveClass(theme === 'oscuro' ? /dark-mode/ : /^(?!.*dark-mode)/);
 }
@@ -82,7 +156,25 @@ export async function generate(page, expr) {
     await expect(box).toBeVisible();
     // Los pasos intermedios se ven por defecto
     await expect(page.locator('#tableContainer .tt')).toHaveClass(/show-steps/);
+    // Al generar, la pagina se desplaza con animacion hasta la tabla (ui/reveal.js): se espera a que termine, para
+    // no tocar un boton que se esta moviendo (el toque caeria en otro lado)
+    await waitForScrollEnd(page);
     return box;
+}
+
+// Espera a que la pagina deje de desplazarse: la posicion no cambia durante 5 cuadros seguidos
+export function waitForScrollEnd(page) {
+    return page.evaluate(() => new Promise(resolve => {
+        let last = window.scrollY;
+        let still = 0;
+        const tick = () => {
+            if (window.scrollY === last) still++;
+            else { still = 0; last = window.scrollY; }
+            if (still >= 5) resolve();
+            else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }));
 }
 
 // Desplaza la caja de la tabla y espera a que el navegador pinte
@@ -210,4 +302,31 @@ export function textContrasts(locator) {
             return { text: el.textContent, contrast: (hi + 0.05) / (lo + 0.05) };
         });
     });
+}
+
+// Registra lo que la pagina copia al portapapeles (window.__copied), igual en Chromium y WebKit: reemplaza
+// navigator.clipboard.writeText antes de cargar. El portapapeles real se prueba aparte, en Chromium
+export async function recordClipboard(page) {
+    await page.addInitScript(() => {
+        window.__copied = [];
+        if (!navigator.clipboard) {
+            Object.defineProperty(navigator, 'clipboard', { value: {}, configurable: true });
+        }
+        navigator.clipboard.writeText = async text => { window.__copied.push(text); };
+    });
+}
+
+// Ultimo texto copiado (espera a que haya uno nuevo, despues de `count` copias)
+export async function lastCopied(page, count = 0) {
+    await expect.poll(() => page.evaluate(() => window.__copied.length), { message: 'la pagina no copio nada' })
+        .toBeGreaterThan(count);
+    return page.evaluate(() => window.__copied.at(-1));
+}
+
+// Encabezados y valores de la tabla dibujada (para comparar dos tablas)
+export function tableContent(page) {
+    return page.locator('#tableContainer table').evaluate(table => ({
+        headers: [...table.querySelectorAll('thead th')].map(th => th.textContent),
+        rows: [...table.querySelectorAll('tbody tr')].map(tr => [...tr.cells].map(td => td.textContent)),
+    }));
 }

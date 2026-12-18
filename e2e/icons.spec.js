@@ -5,7 +5,7 @@
 import { expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { test, THEMES, openApp, textContrasts } from './helpers.js';
+import { test, THEMES, device, openApp, textContrasts, texts } from './helpers.js';
 
 /**
  * Iconos de papelera y retroceso: SVG en linea que toman el color del texto del boton, visibles y con
@@ -14,9 +14,10 @@ import { test, THEMES, openApp, textContrasts } from './helpers.js';
 
 // Contraste minimo de un componente grafico (WCAG 1.4.11)
 const MIN_CONTRAST = 3;
-const BUTTONS = [
-    { id: '#btnClear', name: 'Limpiar todo' },
-    { id: '#btnBackspace', name: 'Retroceder' },
+// Nombre accesible de cada boton en el idioma de la pagina
+const buttons = () => [
+    { id: '#btnClear', name: texts().clear },
+    { id: '#btnBackspace', name: texts().backspace },
 ];
 
 for (const theme of THEMES) {
@@ -24,10 +25,10 @@ for (const theme of THEMES) {
         await openApp(page, theme);
         // Sin transiciones: se mide el color final de cada estado
         await page.addStyleTag({ content: '*{transition:none!important}' });
-        const desktop = testInfo.project.name === 'desktop';
+        const desktop = device(testInfo) === 'desktop';
         const rows = [];
 
-        for (const { id, name } of BUTTONS) {
+        for (const { id, name } of buttons()) {
             const button = page.locator(id);
             const icon = button.locator('svg');
 

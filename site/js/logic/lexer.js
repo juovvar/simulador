@@ -2,17 +2,14 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { ExpressionError } from './errors.js';
-import { ALLOWED_VARIABLES_TEXT, MAX_LENGTH, fromSymbol, isVariable } from './operators.js';
+import { ERRORS, ExpressionError } from './errors.js';
+import { MAX_LENGTH, fromSymbol, isVariable } from './operators.js';
 
 /**
  * Convierte el texto en tokens y valida el alfabeto y los delimitadores.
  * Orden de validacion: vacia, longitud, caracteres (primera pasada) y delimitadores (segunda pasada).
- * Las posiciones de los mensajes cuentan desde 1 sobre el texto recibido.
+ * Las posiciones de los errores cuentan desde 1 sobre el texto recibido. Los mensajes los arma cada idioma (i18n/).
  */
-
-export const EMPTY = 'La expresión no puede estar vacía.';
-export const TOO_LONG = `La expresión excede el límite máximo de ${MAX_LENGTH} caracteres.`;
 
 // Tipos de token
 export const VARIABLE = 'variable';
@@ -34,10 +31,10 @@ export function token(kind, symbol, position, operator = null) {
 
 export function tokenize(raw) {
     if (raw == null || isBlank(raw)) {
-        throw new ExpressionError(EMPTY);
+        throw new ExpressionError(ERRORS.EMPTY);
     }
     if (raw.length > MAX_LENGTH) {
-        throw new ExpressionError(TOO_LONG);
+        throw new ExpressionError(ERRORS.TOO_LONG, { max: MAX_LENGTH });
     }
 
     // Primera pasada: todo caracter debe pertenecer al alfabeto
@@ -84,17 +81,16 @@ function invalidCharacter(raw, index) {
 
     // Una letra minuscula que no es variable (la v): se explica cuales se pueden usar
     if (c >= 'a' && c <= 'z') {
-        return new ExpressionError(`Variable no permitida '${c}' en la posición ${position}. `
-            + `Variables permitidas: ${ALLOWED_VARIABLES_TEXT}.`, position);
+        return new ExpressionError(ERRORS.VARIABLE_NOT_ALLOWED, { char: c, position }, position);
     }
 
     // Todos los caracteres anteriores son validos y ocupan una sola unidad, asi que el indice coincide
     // con lo que ve el usuario; codePointAt muestra completo un caracter de dos unidades (p. ej. un emoji)
-    return new ExpressionError(`Carácter no permitido ${describe(raw.codePointAt(index))}`
-        + ` en la posición ${position}.`, position);
+    return new ExpressionError(ERRORS.CHARACTER_NOT_ALLOWED, { char: describe(raw.codePointAt(index)), position },
+        position);
 }
 
-// Caracteres visibles entre comillas; los invisibles (control, espacios Unicode) como U+XXXX
+// Caracteres visibles entre comillas; los invisibles (control, espacios Unicode) como U+XXXX (igual en todo idioma)
 function describe(codePoint) {
     const c = String.fromCodePoint(codePoint);
     // El espacio normal se muestra como ' ' (es el error mas comun y se entiende asi)
@@ -111,20 +107,20 @@ function checkDelimiters(tokens) {
             open.push(t);
         } else if (t.kind === CLOSE) {
             if (open.length === 0) {
-                throw new ExpressionError(`Delimitador '${t.symbol}' en la posición ${t.position} sin apertura.`,
+                throw new ExpressionError(ERRORS.UNOPENED_DELIMITER, { symbol: t.symbol, position: t.position },
                     t.position);
             }
             const opener = open.pop();
             if (PAIRS.get(opener.symbol) !== t.symbol) {
-                throw new ExpressionError(`Delimitador '${t.symbol}' en la posición ${t.position}`
-                    + ` no corresponde con '${opener.symbol}' de la posición ${opener.position}.`, t.position);
+                throw new ExpressionError(ERRORS.MISMATCHED_DELIMITER, { symbol: t.symbol, position: t.position,
+                    opener: opener.symbol, openerPosition: opener.position }, t.position);
             }
         }
     }
     if (open.length > 0) {
         // Se señala la apertura mas reciente que quedo sin cerrar
         const unclosed = open[open.length - 1];
-        throw new ExpressionError(`Delimitador '${unclosed.symbol}' en la posición ${unclosed.position} sin cerrar.`,
+        throw new ExpressionError(ERRORS.UNCLOSED_DELIMITER, { symbol: unclosed.symbol, position: unclosed.position },
             unclosed.position);
     }
 }

@@ -3,7 +3,7 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { test, THEMES, openApp, generate, pageOverflow } from './helpers.js';
+import { test, THEMES, device, openApp, generate, messages, pageOverflow } from './helpers.js';
 
 /**
  * Mensaje de error debajo del campo: colores de la hoja de ruta (#c0352b claro, #fb7d72 oscuro), borde rojo
@@ -49,7 +49,8 @@ for (const [theme, color] of Object.entries(COLORS)) {
         await showError(page);
         await expect(page.locator('#tableContainer > *')).toHaveCount(0);
 
-        await expect(warning).toHaveText("La expresión termina sin operando después de '∧' en la posición 2.");
+        // El mensaje del idioma de la pagina (los textos exactos los prueba tests/i18n.test.js)
+        await expect(warning).toHaveText(messages().errors.endsWithoutOperandAfter({ symbol: '∧', position: 2 }));
         await expect(warning).toHaveAttribute('role', 'alert');
         await expect(input).toHaveAttribute('aria-invalid', 'true');
         await expect(input).toHaveAttribute('aria-describedby', 'expressionError');
@@ -74,7 +75,7 @@ for (const [theme, color] of Object.entries(COLORS)) {
         expect(geo.msg.left, 'el mensaje se sale del campo por la izquierda').toBeGreaterThanOrEqual(geo.field.left - EPS);
         expect(geo.msg.right, 'el mensaje se sale del campo por la derecha').toBeLessThanOrEqual(geo.field.right + EPS);
         testInfo.annotations.push({ type: 'lineas', description: String(geo.lines) });
-        if (testInfo.project.name === 'android-small') {
+        if (device(testInfo) === 'android-small') {
             expect(geo.lines, 'en 360 px el mensaje largo se parte en varias lineas').toBeGreaterThan(1);
         }
         const o = await pageOverflow(page);
@@ -85,7 +86,7 @@ for (const [theme, color] of Object.entries(COLORS)) {
 test('el aviso de campo vacio usa el mismo lugar', async ({ page }) => {
     await openApp(page);
     await page.locator('#btnGenerate').click();
-    await expect(page.locator('#expressionError')).toHaveText('Por favor, ingrese una expresión proposicional.');
+    await expect(page.locator('#expressionError')).toHaveText(messages().emptyInput);
     await expect(page.locator('#expressionInput')).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator('#tableContainer > *')).toHaveCount(0);
 });
