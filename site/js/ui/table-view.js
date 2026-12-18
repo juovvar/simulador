@@ -26,7 +26,8 @@ export function formatHeader(text) {
         .replace(/(?<=[^\s ])([)\]}])/g, `${JOIN}$1`);
 }
 
-// Tabla de verdad: variables, pasos intermedios y resultado fijo a la derecha. messages: catalogo del idioma
+// Tabla de verdad: variables, pasos intermedios y resultado fijo a la derecha. messages: catalogo del idioma.
+// Devuelve { isShowingSteps() }: si los pasos estan a la vista (las exportaciones usan las columnas visibles)
 export function renderTable(container, data, messages) {
     const total = data.headers.length;
     const varCount = data.varCount ?? total - 1;
@@ -40,6 +41,7 @@ export function renderTable(container, data, messages) {
     });
 
     // Los pasos intermedios se ven por defecto
+    const state = { showSteps: true };
     const wrapper = document.createElement('div');
     wrapper.className = 'tt show-steps';
     const box = document.createElement('div');
@@ -55,7 +57,7 @@ export function renderTable(container, data, messages) {
     const corner = document.createElement('div');
     corner.className = 'tt-corner';
     if (stepCount > 0) {
-        corner.appendChild(createStepsToggle(wrapper, messages.steps));
+        corner.appendChild(createStepsToggle(wrapper, messages.steps, on => { state.showSteps = on; }));
     }
     idxTh.appendChild(corner);
     headRow.appendChild(idxTh);
@@ -98,10 +100,11 @@ export function renderTable(container, data, messages) {
     box.appendChild(table);
     wrapper.appendChild(box);
     container.replaceChildren(wrapper);
+    return { isShowingSteps: () => state.showSteps };
 }
 
 // Interruptor discreto, sin texto: muestra u oculta las subexpresiones (encendido por defecto)
-function createStepsToggle(wrapper, text) {
+function createStepsToggle(wrapper, text, onChange) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'tt-steps';
@@ -119,6 +122,7 @@ function createStepsToggle(wrapper, text) {
         btn.setAttribute('aria-pressed', String(on));
         btn.setAttribute('aria-label', on ? text.hide : text.show);
         wrapper.classList.toggle('show-steps', on);
+        onChange(on);
     });
     return btn;
 }

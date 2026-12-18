@@ -30,12 +30,28 @@ export default Object.freeze({
         show: 'Mostrar pasos intermedios',
     }),
 
-    // Acciones debajo de la tabla: etiqueta completa (tambien el aria-label) y corta (celular), y confirmaciones
+    // Acciones debajo de la tabla: nombre accesible (aria-label), etiqueta visible larga y corta (celular),
+    // opciones del menu de LaTeX y confirmaciones
     actions: Object.freeze({
         group: 'Acciones de la tabla',
-        copyLink: Object.freeze({ label: 'Copiar enlace', short: 'Enlace' }),
+        copyLink: Object.freeze({ label: 'Copiar enlace', long: 'Copiar enlace', short: 'Enlace' }),
+        copyTable: Object.freeze({ label: 'Copiar tabla', long: 'Copiar tabla', short: 'Tabla' }),
+        csv: Object.freeze({ label: 'Descargar CSV', long: 'CSV', short: 'CSV' }),
+        latex: Object.freeze({ label: 'LaTeX', long: 'LaTeX', short: 'LaTeX' }),
+        latexCopy: 'Copiar LaTeX',
+        latexDownload: 'Descargar LaTeX',
         linkCopied: 'Enlace copiado',
+        tableCopied: 'Tabla copiada',
+        csvDownloaded: 'CSV descargado',
+        latexCopied: 'LaTeX copiado',
+        latexDownloaded: 'LaTeX descargado',
         copyFailed: 'No se pudo copiar',
+    }),
+
+    // Exportacion: separador del CSV (";" para el Excel en español) y nombre de los archivos (sin extension)
+    export: Object.freeze({
+        csvSeparator: ';',
+        fileName: 'tabla-de-verdad',
     }),
 
     // Campo vacio al pedir la tabla

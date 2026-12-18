@@ -29,9 +29,23 @@ export default Object.freeze({
 
     actions: Object.freeze({
         group: 'Table actions',
-        copyLink: Object.freeze({ label: 'Copy link', short: 'Link' }),
+        copyLink: Object.freeze({ label: 'Copy link', long: 'Copy link', short: 'Link' }),
+        copyTable: Object.freeze({ label: 'Copy table', long: 'Copy table', short: 'Table' }),
+        csv: Object.freeze({ label: 'Download CSV', long: 'CSV', short: 'CSV' }),
+        latex: Object.freeze({ label: 'LaTeX', long: 'LaTeX', short: 'LaTeX' }),
+        latexCopy: 'Copy LaTeX',
+        latexDownload: 'Download LaTeX',
         linkCopied: 'Link copied',
+        tableCopied: 'Table copied',
+        csvDownloaded: 'CSV downloaded',
+        latexCopied: 'LaTeX copied',
+        latexDownloaded: 'LaTeX downloaded',
         copyFailed: 'Could not copy',
+    }),
+
+    export: Object.freeze({
+        csvSeparator: ',',
+        fileName: 'truth-table',
     }),
 
     emptyInput: 'Please enter a propositional expression.',

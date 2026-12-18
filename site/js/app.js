@@ -4,6 +4,7 @@
 
 import { formatError, pageMessages } from './i18n/index.js';
 import { classify } from './logic/classify.js';
+import { toCsv, toLatex, toTsv } from './logic/export.js';
 import { generateTable } from './logic/table.js';
 import { showClassification } from './ui/classification-view.js';
 import { setupExamples } from './ui/examples.js';
@@ -61,12 +62,23 @@ function generate() {
         return;
     }
     clearInputError(input, errorMessage);
-    renderTable(tableContainer, table, messages);
+    const view = renderTable(tableContainer, table, messages);
     showClassification(tableContainer, classify(table), messages);
-    // El enlace lleva la expresion de la tabla generada (ya normalizada), aunque despues se edite el campo
+    // El enlace lleva la expresion de la tabla generada (ya normalizada), aunque despues se edite el campo.
+    // Las exportaciones usan las columnas visibles en el momento del clic y las letras del idioma
     const expression = table.headers[table.headers.length - 1];
+    const options = () => ({
+        showSteps: view.isShowingSteps(),
+        trueLetter: messages.trueLetter,
+        falseLetter: messages.falseLetter,
+        separator: messages.export.csvSeparator,
+    });
     showResultActions(tableContainer, messages.actions, {
         getShareUrl: () => buildShareUrl(window.location, expression),
+        getTsv: () => toTsv(table, options()),
+        getCsv: () => toCsv(table, options()),
+        getLatex: () => toLatex(table, options()),
+        fileName: messages.export.fileName,
     });
 }
 

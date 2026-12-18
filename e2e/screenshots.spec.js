@@ -65,6 +65,18 @@ for (const theme of THEMES) {
         await page.locator('#tableContainer').screenshot({ path: shotPath(testInfo, `${theme}-enlace-copiado`) });
     });
 
+    // Menu de LaTeX abierto (cubre lo que hay debajo de los botones)
+    test(`captura menu latex · ${theme}`, async ({ page }, testInfo) => {
+        await openApp(page, theme);
+        await page.addStyleTag({ content: '*{transition:none!important}' });
+        await generate(page, '(p∧q)→r');
+        await page.locator('#tableContainer .tt-action[data-action="latex"]').click();
+        await expect(page.locator('#tableContainer .tt-menu')).toBeVisible();
+        const area = await page.locator('#tableContainer .tt-actions-area').boundingBox();
+        const top = Math.max(0, area.y - 60);
+        await page.screenshot({ path: shotPath(testInfo, `${theme}-menu-latex`), clip: { x: 0, y: top, width: page.viewportSize().width, height: Math.min(260, page.viewportSize().height - top) } });
+    });
+
     // Pie de pagina de cerca
     test(`captura pie · ${theme}`, async ({ page }, testInfo) => {
         await openApp(page, theme);

@@ -128,7 +128,7 @@ for (const theme of THEMES) {
         const text = messages().actions.copyLink;
         await expect(button).toHaveAttribute('aria-label', text.label);
         const mobile = page.viewportSize().width <= 650;
-        await expect(button).toHaveText(mobile ? text.short : text.label, { useInnerText: true });
+        await expect(button).toHaveText(mobile ? text.short : text.long, { useInnerText: true });
 
         // La confirmacion ocupa su renglon desde el principio: nada se mueve al aparecer
         await expect(status(page)).toHaveAttribute('aria-live', 'polite');
@@ -143,7 +143,7 @@ for (const theme of THEMES) {
         await expect(status(page)).toHaveText(messages().actions.linkCopied);
         const after = await geometry();
         expect(after, 'los botones, la confirmacion o el pie se movieron').toEqual(before);
-        await expect(button).toHaveText(mobile ? text.short : text.label, { useInnerText: true });
+        await expect(button).toHaveText(mobile ? text.short : text.long, { useInnerText: true });
 
         // Debajo de los botones, legible, y desaparece a los ~2 s
         expect(after.status[1]).toBeGreaterThanOrEqual(after.button[1] + after.button[3] - EPS);

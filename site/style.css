@@ -66,7 +66,9 @@ textarea:focus, input:focus, select:focus { border-color: rgb(51, 102, 204); out
 select { padding: 2px; border: #bababa solid 1px; border-radius: 5px; font-size: 14px; font-weight: 400; }
 
 /* Tablas */
-.table-responsive-wrapper {width: 100%; max-width: 100%; overflow-x: auto; margin-top: 15px;}
+/* overflow-x: clip (no auto): nada se sale por los lados, pero no recorta en vertical el menu de LaTeX, que se
+   despliega sobre lo que hay debajo. La tabla se desplaza dentro de su propia caja (.tt-box) */
+.table-responsive-wrapper {width: 100%; max-width: 100%; overflow-x: clip; margin-top: 15px;}
 
 table { border: 1px solid #555; width: 100%; text-align: center; border-collapse: collapse; }
 th { background: #121b7b; color: #E1E1E1; padding: 8px; }
@@ -360,18 +362,37 @@ body.dark-mode .tt-steps[aria-pressed="true"] .tt-sw{background:#4ade80}
    y, debajo, la confirmacion en un renglon de 20 px reservado desde el principio (nada salta al aparecer).
    En el celular la etiqueta se acorta ("Enlace"); la completa sigue en aria-label */
 .tt-actions-area {display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; width: 100%;}
-.tt-actions {display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;}
+.tt-actions {position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;}
 .tt-action {height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--btn-bg); color: var(--btn-text); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease;}
 .tt-action svg {width: 16px; height: 16px; flex: none;}
 /* Solo con puntero: en pantallas tactiles el hover se queda pegado despues de tocar el boton */
 @media (hover: hover) {.tt-action:hover {background: #004884; color: #EFF3F5;}}
 .tt-action:focus-visible {outline: 2px solid var(--key-op); outline-offset: 2px;}
 .tt-action-short {display: none;}
+.tt-action[aria-expanded="true"] {background: #004884; color: #EFF3F5;}
+/* Colores del menu de LaTeX (bordes como --grid-strong del mockup) */
+:root {--menu-bg: #ffffff; --menu-border: #8e9cb1; --menu-muted: #5b6474; --menu-hover: #eef2f7;}
+body.dark-mode {--menu-bg: #1e1e1e; --menu-border: #6d81a0; --menu-muted: #a3abb8; --menu-hover: #2c3440;}
+/* Menu de LaTeX: debajo de la fila, alineado a su borde derecho (el del boton LaTeX), sobre lo que haya abajo.
+   Se ancla a la fila y no al boton para no salirse de la pantalla en el celular */
+.tt-menu-wrap {display: inline-flex;}
+.tt-menu {position: absolute; top: calc(100% + 6px); right: 0; z-index: 6; min-width: 220px; display: flex; flex-direction: column; padding: 6px; background: var(--menu-bg); border: 1px solid var(--menu-border); border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);}
+.tt-menu[hidden] {display: none;}
+.tt-menu-item {display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--text-color); font-size: 13.5px; font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer;}
+.tt-menu-item svg {width: 16px; height: 16px; flex: none; color: var(--menu-muted);}
+.tt-menu-hint {margin-left: auto; padding-left: 12px; color: var(--menu-muted); font-size: 12px;}
+.tt-menu-item:focus-visible {outline: 2px solid var(--key-op); outline-offset: -2px;}
+@media (hover: hover) {.tt-menu-item:hover {background: var(--menu-hover);}}
 .tt-status {margin: 0; width: 100%; height: 20px; line-height: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--pill-v); white-space: nowrap;}
 .tt-status svg {width: 16px; height: 16px; flex: none;}
 .tt-status.is-error {color: var(--pill-f);}
 @media (max-width: 650px) {
-    .tt-action {height: 40px; padding: 0 10px; gap: 4px;}
+    .tt-actions {gap: 4px;}
+    .tt-action {height: 40px; padding: 0 8px; gap: 4px;}
     .tt-action-long {display: none;}
     .tt-action-short {display: inline;}
+}
+/* Pantallas de 320 px: un poco menos de relleno para que los cuatro botones quepan en una fila */
+@media (max-width: 379px) {
+    .tt-action {padding: 0 6px; gap: 3px;}
 }
