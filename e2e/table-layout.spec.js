@@ -13,7 +13,8 @@ import { test, EXPRESSIONS, THEMES, generate, openApp, pageOverflow, texts } fro
  * - Interruptor de los pasos centrado en su celda.
  * - La tarjeta toma el ancho de su tabla y queda centrada; si la tabla no cabe, ocupa el ancho y se desplaza.
  * - Recorrido de 320 a 1440 px: el campo, la letra de la tabla y el titulo crecen de forma continua, sin saltos.
- * - Contraste de la cuadricula y de la barra de desplazamiento: se informa, no hace fallar.
+ * - Contraste: la barra de desplazamiento llega a 3:1 contra su pista (y mas con el puntero encima); el de las
+ *   lineas de la cuadricula se informa, no hace fallar.
  */
 const EPS = 1.5;
 const box = page => page.locator('#tableContainer .tt-box');
@@ -224,14 +225,16 @@ function contrastScript() {
 }
 
 for (const theme of THEMES) {
-    test(`contraste de la cuadricula y de la barra (se informa) · ${theme}`, async ({ page }, testInfo) => {
+    test(`contraste de la barra (3:1) y de la cuadricula (se informa) · ${theme}`, async ({ page }, testInfo) => {
         await openApp(page, theme);
         await generate(page, '(p∧q)→r');
         const contrast = await page.evaluate(contrastScript());
         testInfo.annotations.push({ type: 'contraste', description: JSON.stringify(contrast) });
-        // Solo se comprueba que los colores existan (un valor de 1 seria una linea invisible)
+        // Lineas: solo que existan (un valor de 1 seria una linea invisible). Barra: 3:1 contra su pista
         for (const [name, value] of Object.entries(contrast)) {
             expect(value, `${name}: color sin definir o invisible`).toBeGreaterThan(1);
         }
+        expect(contrast.barra, 'barra en reposo contra su pista').toBeGreaterThanOrEqual(3);
+        expect(contrast.barraHover, 'la barra con el puntero encima no se destaca').toBeGreaterThan(contrast.barra);
     });
 }

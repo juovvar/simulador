@@ -100,6 +100,9 @@ export function renderTable(container, data, messages) {
 
     box.appendChild(table);
     wrapper.appendChild(box);
+    // Las filas que se ven bajo la barra vertical son un fondo fijo de la tarjeta (style.css, .tt-box): se corren
+    // con el desplazamiento vertical para seguir alineadas con las de la tabla
+    box.addEventListener('scroll', () => box.style.setProperty('--sy', `${box.scrollTop}px`), { passive: true });
     container.replaceChildren(wrapper);
     return { isShowingSteps: () => state.showSteps };
 }

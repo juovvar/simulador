@@ -297,16 +297,17 @@ body.dark-mode {--learn-muted: #8d99aa;}
      y separadores de 2 px antes de cada grupo (clase grp: variables, pasos, resultado).
    - Tamaños fluidos con clamp(): letra, relleno y radio cambian de forma continua, sin media queries.
    - La tarjeta toma el ancho de su tabla y queda centrada; si la tabla no cabe, ocupa el ancho y se desplaza.
-   --vline, --grid y los colores de la barra son los del mockup; el contraste se informa en table-layout.spec.js */
+   --vline y --grid son los del mockup (su contraste se informa en table-layout.spec.js). La barra conserva el tono del
+   mockup con mas opacidad: 60 % en reposo (3:1 contra su pista en los dos temas) y 80 % con el puntero encima */
 .tt{--surface:#ffffff;--border:#e4e8ee;--border-strong:#cbd3de;--text:#1d2533;--muted:#5f6b7c;
 --var-bg:#f9fafc;--stripe:#fbfcfd;--hover:#edf3fc;--accent:#1b4591;--accent-text:#ffffff;--result-bg:#f1f5fc;
 --v:#15803d;--v-bg:#e6f5eb;--f:#c0352b;--f-bg:#fcebe9;--shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
---vline:#a9b3c2;--grid:#d3dae4;--sb:#1b45914d;--sb-hover:#1b4591a6;
+--vline:#a9b3c2;--grid:#d3dae4;--sb:#1b459199;--sb-hover:#1b4591cc;
 color-scheme:light;}
 body.dark-mode .tt{--surface:#151a22;--border:#252d38;--border-strong:#364152;--text:#e5eaf1;--muted:#8d99aa;
 --var-bg:#171d26;--stripe:#171c25;--hover:#1c2738;--accent:#3a6fd8;--accent-text:#ffffff;--result-bg:#172033;
 --v:#4ade80;--v-bg:rgba(74,222,128,.13);--f:#fb7d72;--f-bg:rgba(251,125,114,.13);--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
---vline:#4b586b;--grid:#3b4757;--sb:#4da3ff40;--sb-hover:#4da3ff8c;
+--vline:#4b586b;--grid:#3b4757;--sb:#4da3ff99;--sb-hover:#4da3ffcc;
 color-scheme:dark;}
 .tt{--thp:clamp(8px,6.6px + .3vw,11px);--thl:19px;--hh:calc(2*var(--thp) + var(--thl));
 --cpx:clamp(9px,7.2px + .5vw,14px);--cpy:clamp(5px,3.6px + .3vw,7px);--r:clamp(10px,8.6px + .35vw,14px)}
@@ -344,7 +345,8 @@ padding:var(--thp) var(--cpx);white-space:nowrap;border:0}
 .tt-box::-webkit-scrollbar-track{background:transparent}
 .tt-box::-webkit-scrollbar-track:vertical{margin-top:var(--hh);margin-bottom:var(--r)}
 .tt-box::-webkit-scrollbar-track:horizontal{margin-left:var(--r);margin-right:var(--r)}
-.tt-box::-webkit-scrollbar-thumb{background:var(--sb);background-clip:padding-box;border:3px solid transparent;border-radius:10px}
+/* Pulgar de casi todo el ancho de la franja (8 de 10 px) */
+.tt-box::-webkit-scrollbar-thumb{background:var(--sb);background-clip:padding-box;border:1px solid transparent;border-radius:10px}
 .tt-box::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);background-clip:padding-box}
 .tt-box::-webkit-scrollbar-corner{background:transparent}
 }

@@ -35,6 +35,16 @@ describe('Estilo de la tabla y del campo', () => {
         assert.match(rules, /--hh: ?calc\(2 ?\* ?var\(--thp\) ?\+ ?var\(--thl\)\)/);
     });
 
+    test('Franja de la barra de 10 px con el pulgar de casi todo su ancho (borde transparente de 1 px)', () => {
+        assert.match(rules, /\.tt-box::-webkit-scrollbar ?\{[^}]*width: ?10px/);
+        assert.match(rules, /\.tt-box::-webkit-scrollbar-thumb ?\{[^}]*border: ?1px solid transparent/);
+    });
+
+    test('El azul del encabezado llega a la esquina: franja de la altura del encabezado en el fondo de la tarjeta', () => {
+        // Fija a la tarjeta y desde su borde: tambien se ve bajo la barra vertical, sin escalon
+        assert.match(rules, /\.tt-box ?\{[^}]*background: ?linear-gradient\(var\(--accent\), ?var\(--accent\)\) 0 0 ?\/ ?100% calc\(var\(--hh\) \+ 1px\) no-repeat border-box/);
+    });
+
     test('scrollbar-color va aparte de ::-webkit-scrollbar (en Chromium lo anularia)', () => {
         assert.match(rules, /@supports not selector\(::-webkit-scrollbar\) ?\{ ?\.tt-box ?\{[^}]*scrollbar-color/);
         // Fuera de ese bloque no hay scrollbar-color ni scrollbar-width para la tabla
@@ -42,8 +52,8 @@ describe('Estilo de la tabla y del campo', () => {
         assert.doesNotMatch(outside, /scrollbar-(color|width)/);
     });
 
-    test('Colores de la barra del mockup, en los dos temas', () => {
-        for (const value of ['--sb:#1b45914d', '--sb-hover:#1b4591a6', '--sb:#4da3ff40', '--sb-hover:#4da3ff8c']) {
+    test('Colores de la barra: tono del mockup, 60 % en reposo (3:1) y 80 % con el puntero, en los dos temas', () => {
+        for (const value of ['--sb:#1b459199', '--sb-hover:#1b4591cc', '--sb:#4da3ff99', '--sb-hover:#4da3ffcc']) {
             assert.ok(rules.replace(/ /g, '').includes(value), value);
         }
     });
