@@ -4,11 +4,11 @@
 
 Calculadora de tablas de verdad para lógica proposicional, con los pasos intermedios. Es un **sitio 100 % estático**: la expresión se evalúa en el navegador con JavaScript, sin servidor, sin cuentas y sin base de datos. No tiene dependencias externas.
 
-Al generar la tabla, indica si la expresión es una **tautología**, una **contradicción** o una **contingencia**. Debajo de la herramienta, una sección explica qué es una tabla de verdad, resume los conectivos (cómo se escribe cada uno con el teclado y cuándo es verdadero) y ofrece ejemplos que se cargan con un clic.
+Al generar la tabla, indica si la expresión es una **tautología**, una **contradicción** o una **contingencia**. La tabla se puede **compartir con un enlace**, **copiar** (para Excel o Sheets) y **exportar a CSV y LaTeX**. Debajo de la herramienta, una sección explica qué es una tabla de verdad, resume los conectivos (cómo se escribe cada uno con el teclado y cuándo es verdadero) y ofrece ejemplos que se cargan con un clic.
 
-**Versión en línea:** <https://juovvar.github.io/simulador/>
+**Versión en línea:** <https://juovvar.github.io/simulador/> (español) y <https://juovvar.github.io/simulador/en/> (inglés, *Truth Table Calculator*)
 
-**Privacidad:** sin cookies ni cuentas. Las visitas se cuentan de forma agregada con [GoatCounter](https://www.goatcounter.com/), y la [página de privacidad](https://juovvar.github.io/simulador/privacidad.html) explica qué datos se usan.
+**Privacidad:** sin cookies ni cuentas. Las visitas se cuentan de forma agregada con [GoatCounter](https://www.goatcounter.com/), y la [página de privacidad](https://juovvar.github.io/simulador/privacidad.html) explica qué datos se usan. La expresión no sale del navegador, tampoco al compartir un enlace: va en el fragmento (`#expr=…`), que el navegador no envía a ningún servidor.
 
 > La versión anterior (2.0.0), con un backend en **Java 21** sin frameworks, se conserva en la rama [`java`](https://github.com/juovvar/simulador/tree/java) como demo de portafolio.
 
@@ -39,7 +39,7 @@ El sitio usa módulos ES (`<script type="module">`), que los navegadores **no ca
 python -m http.server -d site 8000
 ```
 
-Luego abre <http://localhost:8000>. Sirve cualquier otro servidor estático apuntando a la carpeta `site/`.
+Luego abre <http://localhost:8000> (español) o <http://localhost:8000/en/> (inglés). Sirve cualquier otro servidor estático apuntando a la carpeta `site/`.
 
 ## Pruebas
 
@@ -47,7 +47,7 @@ Luego abre <http://localhost:8000>. Sirve cualquier otro servidor estático apun
 npm test          # pruebas unitarias: node --test "tests/**/*.test.js"
 ```
 
-Las pruebas cubren el lexer, el parser, los operadores, la asociatividad, las variables, los mensajes de error, la tabla y su formato de salida, el formato de los encabezados, la conversión de lo que se escribe (`normalize.js`), la clasificación (tautología, contradicción o contingencia), la coherencia entre el teclado de botones y el evaluador, que la tabla de conectivos de la sección explicativa liste exactamente las teclas que acepta `normalize.js`, los ejemplos clicables, los archivos del sitio (sin imágenes sin uso ni fuentes externas, y donaciones sin widget), los metadatos para buscadores y redes (título, descripción, URL canónica, Open Graph y JSON-LD), la imagen para redes y los íconos (medidas exactas), el sitemap, el script de GoatCounter y la página de privacidad. Una prueba además exige que todas las pruebas de Playwright usen el `test` de `e2e/helpers.js`, que bloquea la analítica. El CI las ejecuta en cada push a `main` y en cada pull request.
+Las pruebas cubren el lexer, el parser, los operadores, la asociatividad, las variables, los mensajes de error, la tabla y su formato de salida, el formato de los encabezados, la conversión de lo que se escribe (`normalize.js`), la clasificación (tautología, contradicción o contingencia), el límite de 10 variables, las exportaciones (contenido exacto de TSV, CSV y LaTeX, con y sin pasos, en los dos idiomas), el enlace para compartir, los textos por idioma (los dos catálogos con las mismas claves, los errores en inglés con las mismas posiciones, las páginas en español y en inglés con los mismos elementos y ninguna cadena de un idioma en el otro), las reglas de estilo de la tabla, la coherencia entre el teclado de botones y el evaluador, que la tabla de conectivos de la sección explicativa liste exactamente las teclas que acepta `normalize.js`, los ejemplos clicables, los archivos del sitio (sin imágenes sin uso ni fuentes externas, y donaciones sin widget), los metadatos para buscadores y redes (título, descripción, URL canónica, `hreflang`, Open Graph y JSON-LD), las imágenes para redes y los íconos (medidas exactas), el sitemap, el script de GoatCounter y las páginas de privacidad, en los dos idiomas. Una prueba además exige que todas las pruebas de Playwright usen el `test` de `e2e/helpers.js`, que bloquea la analítica. El CI las ejecuta en cada push a `main` y en cada pull request.
 
 ### Pruebas en navegadores (Playwright)
 
@@ -57,21 +57,22 @@ npx playwright install chromium webkit   # navegadores, una sola vez
 npm run test:e2e                         # escritorio, Android, iPhone (WebKit) y Android de 360 px
 ```
 
-Playwright levanta `e2e/static-server.mjs`, que sirve `site/` bajo `/simulador/`, igual que GitHub Pages. Las pruebas de `e2e/` revisan la tabla en celular (desborde, desplazamiento, columna de resultado y encabezado fijos, encabezados largos), el teclado, el mensaje de error bajo el campo y cuándo desaparecen la tabla y la clasificación, la píldora de clasificación, los íconos SVG, la fuente del sistema, el tema guardado al cargar (sin destello), la sección explicativa con sus ejemplos (también con el teclado), el pie, el título visible con una fuente ancha forzada (también a 320 px), el sitemap (XML bien formado) y la página de privacidad; y exigen contraste de 4,5:1 o más en los textos (3:1 en íconos y en el borde del campo), en los 2 temas. Las capturas para revisión manual se guardan en `e2e-screenshots/`, carpeta ignorada por Git. El sitio publicado sigue sin dependencias.
+Playwright levanta `e2e/static-server.mjs`, que sirve `site/` bajo `/simulador/`, igual que GitHub Pages. Las pruebas de `e2e/` se repiten en español y en inglés (8 proyectos). Revisan la tabla (encabezado en una línea de 320 a 1440 px, filas alineadas, cuadrícula, tarjeta del ancho de su contenido, barra de desplazamiento, desborde y desplazamiento en celular, encabezado fijo), los tamaños fluidos sin saltos, el enlace para compartir (ninguna petición lleva la expresión), copiar y exportar (texto copiado y archivos descargados), el límite de 10 variables con el aviso de espera, el enlace de idioma, el teclado, el mensaje de error bajo el campo y cuándo desaparecen la tabla y la clasificación, la píldora de clasificación, los íconos SVG, la fuente del sistema, el tema guardado al cargar (sin destello), la sección explicativa con sus ejemplos (también con el teclado), el pie, el título visible con una fuente ancha forzada (también a 320 px), el sitemap (XML bien formado), la analítica y las páginas de privacidad; y exigen contraste de 4,5:1 o más en los textos (3:1 en íconos y en el borde del campo), en los 2 temas. Las capturas para revisión manual se guardan en `e2e-screenshots/`, carpeta ignorada por Git. El sitio publicado sigue sin dependencias.
 
 **Ninguna prueba contacta a GoatCounter:** el `test` de `e2e/helpers.js` intercepta las peticiones a `gc.zgo.at` y `*.goatcounter.com` (responde un script vacío) y comprueba al final de cada prueba que ninguna llegó a la red. Una prueba aborta el script a propósito para comprobar que la página funciona igual sin él.
 
 ### Imagen para redes (Open Graph)
 
-`site/img/og-image.png` (1200 × 630 px) es la vista previa que muestran las redes al compartir el enlace. Se genera con Playwright a partir de `tools/og-image/template.html`, con una tabla real calculada por el evaluador del sitio:
+`site/img/og-image.png` y `og-image-en.png` (1200 × 630 px) son la vista previa que muestran las redes al compartir el enlace. Se genera con Playwright a partir de `tools/og-image/template.html`, con una tabla real calculada por el evaluador del sitio:
 
 ```bash
 npm run og-image                                       # regenera site/img/og-image.png (tema claro)
+npm run og-image -- --idioma en                        # regenera site/img/og-image-en.png (inglés, con T/F)
 npm run og-image -- --tema oscuro --salida oscuro.png  # variante en tema oscuro, en otro archivo
 npm run og-image -- --margen --salida revision.png     # dibuja el margen seguro y el cuadrado central, para revisarlos
 ```
 
-Lo imprescindible (la expresión de ejemplo, el título, el subtítulo y las clasificaciones) va en el **cuadrado central de 630 × 630 px**, porque algunas apps, como WhatsApp, recortan la vista previa al centro; la tabla, partida a los lados y atenuada, solo acompaña. El script falla si algo queda fuera de ese cuadrado o del margen seguro de 60 px por lado (algunas redes recortan los bordes), e indica el peso del PNG. Una prueba unitaria comprueba que la imagen mide 1200 × 630 px y pesa 300 KB o menos.
+Lo imprescindible (la expresión de ejemplo, el título, el subtítulo y las clasificaciones) va en el **cuadrado central de 630 × 630 px**, porque algunas apps, como WhatsApp, recortan la vista previa al centro; la tabla, partida a los lados y atenuada, solo acompaña. El script falla si algo queda fuera de ese cuadrado o del margen seguro de 60 px por lado (algunas redes recortan los bordes), e indica el peso del PNG. Una prueba unitaria comprueba que las imágenes miden 1200 × 630 px y pesan 300 KB o menos.
 
 Hay que regenerarla si cambian el título, los colores o la tabla de ejemplo. No lleva la URL del sitio, así que no cambia con el dominio.
 
@@ -89,10 +90,11 @@ El logo se centra sin deformarlo y el resto del cuadrado se rellena con su mismo
 
 ## Buscadores, analítica y privacidad
 
-* **Metadatos:** título, descripción, URL canónica, Open Graph, Twitter/X y datos estructurados (JSON-LD `WebApplication`) en `site/index.html`.
-* **Sitemap:** `site/sitemap.xml`, con la URL canónica y la fecha de la última versión (`<lastmod>`). Se envía en Google Search Console. No hay `robots.txt`: en un sitio de proyecto de GitHub Pages solo se lee el de la raíz del dominio.
-* **Analítica:** [GoatCounter](https://www.goatcounter.com/), sin cookies, con el script oficial al final de `<body>` de las 2 páginas. Si no carga, el sitio funciona igual.
-* **Privacidad:** `site/privacidad.html` explica qué cuenta GoatCounter, qué guarda el navegador (solo el tema) y el alojamiento en GitHub Pages, con enlaces a sus políticas. Si cambia lo que se mide o se guarda, hay que actualizarla.
+* **Metadatos:** título, descripción, URL canónica, Open Graph, Twitter/X y datos estructurados (JSON-LD `WebApplication`) en `site/index.html` y `site/en/index.html`.
+* **Idiomas:** español en `/simulador/` e inglés en `/simulador/en/`, con `hreflang` (`es`, `en` y `x-default` → `en`) en las 4 páginas y un enlace de idioma arriba a la derecha del título. Sin redirección automática.
+* **Sitemap:** `site/sitemap.xml`, con las URL canónicas de los dos idiomas, sus alternates y la fecha de la última versión (`<lastmod>`). Se envía en Google Search Console. No hay `robots.txt`: en un sitio de proyecto de GitHub Pages solo se lee el de la raíz del dominio.
+* **Analítica:** [GoatCounter](https://www.goatcounter.com/), sin cookies, con el script oficial al final de `<body>` de las 4 páginas. Si no carga, el sitio funciona igual.
+* **Privacidad:** `site/privacidad.html` (y `site/en/privacy.html`) explica qué cuenta GoatCounter, qué guarda el navegador (solo el tema), que la expresión de un enlace compartido no sale del navegador y el alojamiento en GitHub Pages, con enlaces a sus políticas. Si cambia lo que se mide o se guarda, hay que actualizarla.
 * **No contar tus propias visitas:** abre <https://juovvar.github.io/simulador/#toggle-goatcounter> en cada navegador que uses. Si lo escribes en la barra de direcciones, puede hacer falta recargar con F5; debería aparecer un aviso. Ver [Prevent tracking my own pageviews](https://www.goatcounter.com/help/skip-dev) en la documentación de GoatCounter.
 
 ---
@@ -149,13 +151,25 @@ Ejemplos: `p∧q∨r` = `(p∧q)∨r`; `~p∧q` = `(~p)∧q`; `p→q↔r` = `(p�
 ### Variables y límites
 
 * Variables: **cualquier letra de la `a` a la `z` excepto la `v`**, que se reserva para la disyunción `∨`. Los botones ofrecen `p q r s t u w x`.
-* Máximo **8 variables distintas** (256 filas) y **50 caracteres**, contados sobre la expresión ya convertida.
+* Máximo **10 variables distintas** (1.024 filas) y **50 caracteres**, contados sobre la expresión ya convertida. Con 9 o 10 variables, la tabla tarda un poco más en dibujarse y se muestra el aviso «Generando tabla…».
 
 ### Lectura de la tabla
 
 * Las columnas de variables van en **orden alfabético**.
 * Las filas **empiezan en V**: la primera tiene todas las variables en V y la última todas en F.
 * Los **pasos intermedios** (subexpresiones, sin repetir, en orden de evaluación) se muestran por defecto; el interruptor de la cabecera los oculta.
+* La última columna es el **resultado**, con la expresión completa como encabezado.
+
+### Compartir, copiar y exportar
+
+Debajo de la tabla:
+
+* **Copiar enlace:** la URL de la página con la expresión en el fragmento, por ejemplo `https://juovvar.github.io/simulador/#expr=p%E2%88%A7q`. Al abrirla se genera la misma tabla.
+* **Copiar tabla:** texto separado por tabulaciones, para pegar en Excel o Google Sheets.
+* **CSV:** descarga `tabla-de-verdad.csv` (`truth-table.csv` en inglés), en UTF-8 con BOM, con «;» como separador en español y «,» en inglés.
+* **LaTeX:** copia o descarga `tabla-de-verdad.tex` con un entorno `tabular`.
+
+Se exportan las columnas visibles (los pasos solo si el interruptor está encendido), sin el número de fila, con V/F en español y T/F en inglés.
 
 ---
 
@@ -166,26 +180,33 @@ simulador/
 ├── site/                        Sitio publicable (la carpeta que se sirve)
 │   ├── index.html
 │   ├── privacidad.html          Página de privacidad
-│   ├── sitemap.xml              URL canónica para Google Search Console
+│   ├── en/                      Versión en inglés (index.html y privacy.html)
+│   ├── sitemap.xml              URL canónicas de los dos idiomas para Google Search Console
 │   ├── style.css
-│   ├── img/                     Íconos (favicon-48, favicon-192, apple-touch-icon) e imagen para redes (og-image.png)
+│   ├── img/                     Íconos (favicon-48, favicon-192, apple-touch-icon) e imágenes para redes (og-image.png, og-image-en.png)
 │   └── js/
 │       ├── app.js               Punto de entrada: conecta la interfaz
 │       ├── privacy.js           Punto de entrada de la página de privacidad (botón de tema)
+│       ├── i18n/
+│       │   ├── es.js, en.js     Un catálogo de textos por idioma (letras V/F o T/F, errores, botones, avisos)
+│       │   └── index.js         Elige el catálogo según <html lang> y da formato a los errores
 │       ├── logic/
 │       │   ├── operators.js     Conectivos (precedencia, asociatividad, semántica), variables y límites
-│       │   ├── errors.js        ExpressionError (mensaje y posición)
+│       │   ├── errors.js        ExpressionError (código, datos y posición; sin textos)
 │       │   ├── lexer.js         Tokenización y validación con posiciones
 │       │   ├── parser.js        AST y shunting-yard que lo construye
 │       │   ├── table.js         Genera la tabla { varCount, stepCount, headers, rows }
 │       │   ├── classify.js      Tautología, contradicción o contingencia, con los valores calculados
-│       │   └── normalize.js     Espacios, mayúsculas y sinónimos, con la posición del cursor
+│       │   ├── normalize.js     Espacios, mayúsculas y sinónimos, con la posición del cursor
+│       │   └── export.js        Tabla a TSV, CSV y LaTeX (columnas visibles)
 │       └── ui/
 │           ├── expression-input.js   Campo editable, cursor, retroceso y Enter
 │           ├── input-error.js        Mensaje de error bajo el campo y su estado accesible
 │           ├── keypad.js             Botones del teclado
 │           ├── table-view.js         Dibujo de la tabla y del interruptor de pasos
 │           ├── classification-view.js  Píldora de clasificación debajo de la tabla
+│           ├── result-actions.js     Copiar enlace, copiar tabla, CSV y menú de LaTeX, con su confirmación
+│           ├── share-link.js         Lee y arma el enlace para compartir (#expr=)
 │           ├── examples.js           Ejemplos clicables de la sección explicativa
 │           ├── reveal.js             Desplaza la página hasta el campo y el resultado
 │           └── theme.js              Tema claro/oscuro
@@ -196,7 +217,7 @@ simulador/
 ├── docs/                        Hoja de ruta y mockups
 ├── .github/workflows/           Integración continua (ci.yml) y publicación en GitHub Pages (pages.yml)
 ├── .github/FUNDING.yml          Enlace de donación (Ko-fi) del botón «Sponsor»
-├── playwright.config.js         Proyectos de Playwright (escritorio, Android, iPhone, 360 px)
+├── playwright.config.js         Proyectos de Playwright (escritorio, Android, iPhone, 360 px; cada uno en español y en inglés)
 └── package.json                 Scripts de pruebas y generadores (Playwright solo como devDependency)
 ```
 

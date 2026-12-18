@@ -41,16 +41,16 @@ Este archivo es para Claude Code. Contiene las reglas de trabajo, las decisiones
 
 ## Contexto del proyecto
 
-- Repositorio: `juovvar/simulador`. Última versión publicada: **3.2.0** (etiqueta `v3.2.0`, sobre el commit del merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
+- Repositorio: `juovvar/simulador`. Última versión publicada: **3.3.0** (etiqueta `v3.3.0`, sobre el commit del merge en `main`). La 2.0.0 (etiqueta `v2.0.0`) es la última versión Java.
 - **Rama `main`**: sitio 100 % estático, licencia **AGPL-3.0-only**, publicado en **GitHub Pages** (https://juovvar.github.io/simulador/) con `.github/workflows/pages.yml` en cada push a `main` (o a mano con `workflow_dispatch`), solo si pasan las pruebas.
   - `pages.yml` tiene dos jobs: `build` (pruebas unitarias, `configure-pages` y `upload-pages-artifact`) y `deploy` (`needs: build`, `deploy-pages`), con permisos mínimos por job. Si `deploy` falla, se usa **Re-run failed jobs**, nunca *Re-run all jobs*: repetir `build` sube un segundo artefacto y la publicación falla por «Multiple artifacts».
-  - `site/`: lo único que se publica (`index.html`, `privacidad.html`, `sitemap.xml`, `style.css`, `img/`, `js/app.js`, `js/privacy.js`, `js/logic/` y `js/ui/`).
+  - `site/`: lo único que se publica (`index.html`, `privacidad.html`, `en/` con `index.html` y `privacy.html`, `sitemap.xml`, `style.css`, `img/` con `og-image.png` y `og-image-en.png`, `js/app.js`, `js/privacy.js`, `js/i18n/`, `js/logic/` y `js/ui/`).
   - `tools/`: generadores solo de desarrollo, que no se publican: `og-image/` (`npm run og-image`, imagen para redes) e `icons/` (`npm run icons`, íconos cuadrados a partir de `tools/icons/logo.png`).
   - `tests/`: pruebas unitarias con `node --test`.
   - `e2e/` y `playwright.config.js`: pruebas en navegador con Playwright (escritorio con Chromium a 1440 px, Android con el perfil «Pixel 7», iPhone con el perfil «iPhone 17» y WebKit, y Android pequeño con el perfil «Pixel 10» llevado a 360 × 780 px).
   - `.github/workflows/ci.yml`: jobs `test` (unitarias) y `e2e` (Playwright) en push a `main` y en pull requests.
   - `docs/`: esta hoja de ruta y los mockups (`docs/mockups/`).
-  - Los encabezados de la tabla se muestran con `formatHeader()` (`site/js/ui/table-view.js`), que agrega espacios y caracteres invisibles (U+2060). **Ese texto es solo para mostrar:** la clasificación, compartir o exportar deben usar la expresión original y los valores calculados, nunca el texto del encabezado.
+  - Los encabezados de la tabla se muestran con `formatHeader()` (`site/js/ui/table-view.js`), que agrega espacios y caracteres invisibles (U+2060); desde la 3.3.0 van en una sola línea. **Ese texto es solo para mostrar:** la clasificación, compartir o exportar deben usar la expresión original y los valores calculados, nunca el texto del encabezado.
 - **Rama `java`**: la versión 2.0.0 completa en **Java 21** sin frameworks, con Maven Wrapper, Dockerfile, 85 pruebas JUnit 5 y CI en GitHub Actions. Desplegada en **Render** (https://simulador-445j.onrender.com, plan gratuito, auto-deploy "After CI Checks Pass"), con `noindex` y la franja "Versión Java (demo de portafolio) · Usa la versión actual", que enlaza a GitHub Pages. Sin `canonical`. Licencia MIT. Congelada.
   - Lógica en `SimuladorTablasVerdad/src/main/java/com/simulador/logic/`: `Syntax`, `Operator`, `Token`, `Lexer`, `Parser` (shunting-yard que arma un AST), `Expr` (sealed interface con records), `TableGenerator`, `TruthTable`, `ExpressionException`. Solo usa `java.util`.
   - Pruebas en `SimuladorTablasVerdad/src/test/java/com/simulador/`.
@@ -98,7 +98,7 @@ git worktree remove ../simulador-java
 
   - No se aceptan palabras (`AND`, `OR`, `NOT`): generan ambigüedad con las variables.
   - Mayúsculas y minúsculas son la misma variable; se muestra en minúscula.
-  - Variables: **cualquier letra de la `a` a la `z` excepto la `v`**, con un máximo de **8 variables distintas**.
+  - Variables: **cualquier letra de la `a` a la `z` excepto la `v`**, con un máximo de **10 variables distintas** (8 hasta la 3.2.0).
 - **Teclado de botones:** la variable `v` se reemplaza por `x`. Botones de variables: `p q r s t u w x`.
 - **Colores del teclado por grupo** (solo el color del símbolo):
 
@@ -146,7 +146,7 @@ Objetivo: **el mismo comportamiento que la versión Java**, ahora en el navegado
 - Conservar:
   - La salida `{ varCount, stepCount, headers, rows }`.
   - Los **mensajes de error, con el mismo texto y las mismas posiciones**.
-  - Los límites: 50 caracteres y 8 variables distintas.
+  - Los límites: 50 caracteres y 8 variables distintas (10 desde la 3.3.0).
   - `→` asociativo a la derecha y la precedencia: `~` > `∧` > `∨` > `Δ` > `→` > `↔`.
 - Reemplazar el `fetch('/api/evaluar')` por una llamada directa a la función local.
 - **Pruebas:** portar las pruebas de lógica de Java a `node --test`.
@@ -179,7 +179,7 @@ Objetivo: **el mismo comportamiento que la versión Java**, ahora en el navegado
 
 ### 3.0.1 — Tabla legible en celular
 
-- En pantallas de hasta 650 px, los encabezados se parten en varias líneas, solo después de un conectivo (pasos de 120 px como máximo y resultado de 128 px), en un solo bloque `@media (max-width: 650px)` de `style.css`.
+- En pantallas de hasta 650 px, los encabezados se parten en varias líneas, solo después de un conectivo (pasos de 120 px como máximo y resultado de 128 px), en un solo bloque `@media (max-width: 650px)` de `style.css`. **Revertido en la 3.3.0 (bloque D):** el encabezado va en una sola línea y la columna del resultado ya no es fija.
 - `formatHeader()` agrega espacios alrededor de los conectivos y uniones de ancho cero (U+2060).
 - Color del error: `#c0352b` (claro) / `#fb7d72` (oscuro).
 - Pruebas de Playwright con su job en el CI.
@@ -303,9 +303,9 @@ Etiquetas LibreJS, SEO, analítica, las variables `--shadow-dark` y `--shadow-li
 
 ---
 
-## Fase 4 — Versión 3.3.0: inglés, compartir, exportar y tabla nueva 🚧 en curso
+## Fase 4 — Versión 3.3.0: inglés, compartir, exportar y tabla nueva ✅ terminada
 
-**Estado:** en curso en la rama `v3.3.0` (creada desde `main` en la 3.2.0), con los commits acumulados y un solo push al cerrar la versión.
+**Estado:** ✅ terminada el 2026-12-18 (ver `CHANGELOG.md`), con los 4 bloques (A, B, C y D) y el opcional E. Se trabajó en la rama `v3.3.0`, con los commits acumulados y un solo push al cerrar la versión. La etiqueta `v3.3.0` va sobre el commit del merge en `main`.
 
 **Referencia visual:** `docs/mockups/mockup-v3.3.0.md` (decisiones finales, manda) y `docs/mockups/mockup-v3.3.0.html` (solo referencia visual: no se copia su código).
 
@@ -396,11 +396,11 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 | 4 | ✅ **Analítica sin cookies (GoatCounter)** + página de privacidad: hechas en la 3.2.0 | — |
 | 5 | ✅ **Contraste del mensaje de error:** hecho en la 3.0.1 | — |
 | 6 | **Detalles del CSS:** ✅ las fuentes pasaron a `system-ui` en la 3.1.0. Siguen pendientes las variables `--shadow-dark` y `--shadow-light`, que se usan pero no están definidas | Definirlas o quitar su uso |
-| 7 | **Versión en inglés:** pasa a la Fase 4 (3.3.0), bloque A | — |
+| 7 | ✅ **Versión en inglés:** hecha en la 3.3.0 | — |
 | 8 | ✅ **Clasificación:** hecha en la 3.1.0 | — |
 | 9 | **Modo 1/0**, con las filas en orden binario ascendente | Ubicación del control |
-| 10 | **Enlace para compartir:** pasa a la Fase 4 (3.3.0), bloque B, con `#expr=…` (GoatCounter envía siempre el query string; el fragmento no sale del navegador) | — |
-| 11 | **Copiar y exportar:** pasa a la Fase 4 (3.3.0), bloque C | — |
+| 10 | ✅ **Enlace para compartir:** hecho en la 3.3.0, con `#expr=…` (GoatCounter envía siempre el query string; el fragmento no sale del navegador) | — |
+| 11 | ✅ **Copiar y exportar:** hecho en la 3.3.0 | — |
 | 12 | **Historial** de expresiones en `localStorage` (máximo 10, sin duplicados, botón para borrarlo) | Ubicación en la interfaz |
 | 13 | ✅ **Donaciones:** enlace a Ko-fi en el pie y `.github/FUNDING.yml` con `ko_fi: juovvar`, hechos en la 3.1.0. GitHub Sponsors descartado por ahora | — |
 | 14 | **Afiliados:** 1 o 2 cursos recomendados (Coursera o Udemy vía Impact) en la sección explicativa, con aviso de enlace de afiliado | Cursos y aprobación en Impact |
@@ -408,6 +408,6 @@ En orden de importancia sugerido. **Ninguna se desarrolla sin que Juan la aprueb
 | 16 | **Portugués y ruso** | Orden y quién revisa las traducciones |
 | 17 | **Funciones avanzadas:** equivalencia de 2 expresiones, validación de argumentos, NAND/NOR, FND/FNC | Cuáles y en qué orden |
 | 18 | **Suite de herramientas de matemáticas discretas** (largo plazo) | — |
-| 19 | **Ancho máximo del resultado en escritorio:** se resuelve en la Fase 4 (3.3.0), bloque D: la columna del resultado deja de ser fija | — |
+| 19 | ✅ **Ancho máximo del resultado en escritorio:** resuelto en la 3.3.0: la columna del resultado dejó de ser fija | — |
 | 20 | **Dominio propio (lo último de todo).** Hosting decidido: GitHub Pages. Al comprar el dominio: actualizar `canonical`, `og:url`, `og:image`, el JSON-LD y el sitemap, el enlace de la franja de la rama `java` y la propiedad de Search Console; reconsiderar Cloudflare Web Analytics | Nombre del dominio |
 | 21 | **Logo en SVG (prioridad baja):** redibujar el logo (la compuerta lógica sobre el azul) en SVG para que los íconos queden nítidos a cualquier tamaño. Hoy `npm run icons` parte de `tools/icons/logo.png`, de 106 × 79 px, y en `favicon-192.png` y `apple-touch-icon.png` se agranda unas 1,8 veces (bordes suaves) | Si se hace, y si se conserva el degradado del azul |
