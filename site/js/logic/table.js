@@ -2,7 +2,7 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
-import { ExpressionError } from './errors.js';
+import { ERRORS, ExpressionError } from './errors.js';
 import { VARIABLE, tokenize } from './lexer.js';
 import { MAX_VARIABLES } from './operators.js';
 import { evaluate, label, parse } from './parser.js';
@@ -20,13 +20,12 @@ export function generateTable(rawExpression, maxVariables = MAX_VARIABLES) {
     // Variables distintas en orden alfabetico (columnas de la tabla)
     const vars = distinctVariables(tokens);
     if (vars.length === 0) {
-        throw new ExpressionError('La expresión debe contener al menos una variable proposicional.');
+        throw new ExpressionError(ERRORS.NO_VARIABLES);
     }
 
     // Control de consumo de memoria (2^n filas)
     if (vars.length > maxVariables) {
-        throw new ExpressionError(`La expresión tiene ${vars.length} variables distintas;`
-            + ` el máximo permitido es ${maxVariables}.`);
+        throw new ExpressionError(ERRORS.TOO_MANY_VARIABLES, { count: vars.length, max: maxVariables });
     }
 
     const root = parse(tokens);
@@ -61,7 +60,8 @@ export function generateTable(rawExpression, maxVariables = MAX_VARIABLES) {
     });
 }
 
-// Representacion de los valores en las filas: unica fuente, la usa tambien classify.js
+// Representacion de los valores en las filas: unica fuente, la usan classify.js y la interfaz. Son valores internos:
+// cada idioma muestra su propia letra (V/F, T/F) a partir de ellos (site/js/i18n/)
 export const TRUE_VALUE = 'V';
 export const FALSE_VALUE = 'F';
 

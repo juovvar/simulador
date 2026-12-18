@@ -2,8 +2,11 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
+import { TRUE_VALUE } from '../logic/table.js';
+
 /**
  * Dibuja la tabla de verdad en el contenedor de resultados (los errores van debajo del campo: input-error.js).
+ * Los textos (letras de los valores y el interruptor) salen del catalogo del idioma de la pagina (i18n/).
  */
 
 // Conectivos binarios: llevan un espacio a cada lado, como en los pasos intermedios
@@ -23,8 +26,8 @@ export function formatHeader(text) {
         .replace(/(?<=[^\s ])([)\]}])/g, `${JOIN}$1`);
 }
 
-// Tabla de verdad: variables, pasos intermedios y resultado fijo a la derecha
-export function renderTable(container, data) {
+// Tabla de verdad: variables, pasos intermedios y resultado fijo a la derecha. messages: catalogo del idioma
+export function renderTable(container, data, messages) {
     const total = data.headers.length;
     const varCount = data.varCount ?? total - 1;
     const stepCount = data.stepCount ?? 0;
@@ -52,7 +55,7 @@ export function renderTable(container, data) {
     const corner = document.createElement('div');
     corner.className = 'tt-corner';
     if (stepCount > 0) {
-        corner.appendChild(createStepsToggle(wrapper));
+        corner.appendChild(createStepsToggle(wrapper, messages.steps));
     }
     idxTh.appendChild(corner);
     headRow.appendChild(idxTh);
@@ -75,16 +78,19 @@ export function renderTable(container, data) {
 
         row.forEach((val, i) => {
             const td = tr.insertCell();
-            const v = val === 'V' ? 'V' : 'F';
+            // Clases V / F: nombres internos del estilo (colores), iguales en todo idioma; la letra es la del idioma
+            const isTrue = val === TRUE_VALUE;
+            const cls = isTrue ? 'V' : 'F';
+            const letter = isTrue ? messages.trueLetter : messages.falseLetter;
             if (colClass[i] === 'res') {
                 td.className = 'res';
                 const pill = document.createElement('span');
-                pill.className = 'pill ' + v;
-                pill.textContent = v;
+                pill.className = 'pill ' + cls;
+                pill.textContent = letter;
                 td.appendChild(pill);
             } else {
-                td.className = colClass[i] + ' ' + v;
-                td.textContent = v;
+                td.className = colClass[i] + ' ' + cls;
+                td.textContent = letter;
             }
         });
     });
@@ -95,13 +101,13 @@ export function renderTable(container, data) {
 }
 
 // Interruptor discreto, sin texto: muestra u oculta las subexpresiones (encendido por defecto)
-function createStepsToggle(wrapper) {
+function createStepsToggle(wrapper, text) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'tt-steps';
-    btn.title = 'Pasos intermedios';
+    btn.title = text.title;
     btn.setAttribute('aria-pressed', 'true');
-    btn.setAttribute('aria-label', 'Ocultar pasos intermedios');
+    btn.setAttribute('aria-label', text.hide);
 
     const sw = document.createElement('span');
     sw.className = 'tt-sw';
@@ -111,7 +117,7 @@ function createStepsToggle(wrapper) {
     btn.addEventListener('click', () => {
         const on = btn.getAttribute('aria-pressed') !== 'true';
         btn.setAttribute('aria-pressed', String(on));
-        btn.setAttribute('aria-label', on ? 'Ocultar pasos intermedios' : 'Mostrar pasos intermedios');
+        btn.setAttribute('aria-label', on ? text.hide : text.show);
         wrapper.classList.toggle('show-steps', on);
     });
     return btn;

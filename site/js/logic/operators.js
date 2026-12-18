@@ -13,9 +13,6 @@ export const MAX_LENGTH = 50;
 // Maximo de variables distintas: 8 variables = 256 filas
 export const MAX_VARIABLES = 8;
 
-// Texto con las variables aceptadas, para los mensajes de error
-export const ALLOWED_VARIABLES_TEXT = 'a–z excepto v';
-
 export const LEFT = 'left';
 export const RIGHT = 'right';
 

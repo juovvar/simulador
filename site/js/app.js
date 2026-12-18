@@ -2,6 +2,7 @@
 // Licencia AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html
 // Repositorio: https://github.com/juovvar/simulador
 
+import { formatError, pageMessages } from './i18n/index.js';
 import { classify } from './logic/classify.js';
 import { generateTable } from './logic/table.js';
 import { showClassification } from './ui/classification-view.js';
@@ -16,6 +17,8 @@ import { setupTheme } from './ui/theme.js';
 /**
  * Punto de entrada: conecta los elementos de la pagina con la logica. Toda la evaluacion ocurre en el navegador.
  */
+// Textos del idioma de la pagina (<html lang>): la misma logica sirve a /simulador/ y a /simulador/en/
+const messages = pageMessages();
 const input = document.getElementById('expressionInput');
 const errorMessage = document.getElementById('expressionError');
 const tableContainer = document.getElementById('tableContainer');
@@ -45,19 +48,19 @@ document.getElementById('btnGenerate').addEventListener('click', generate);
 function generate() {
     const expr = input.value;
     if (!expr.trim()) {
-        showError('Por favor, ingrese una expresión proposicional.');
+        showError(messages.emptyInput);
         return;
     }
     let table;
     try {
         table = generateTable(expr);
     } catch (err) {
-        showError(err.message);
+        showError(formatError(err, messages));
         return;
     }
     clearInputError(input, errorMessage);
-    renderTable(tableContainer, table);
-    showClassification(tableContainer, classify(table));
+    renderTable(tableContainer, table, messages);
+    showClassification(tableContainer, classify(table), messages);
 }
 
 // Ejemplos de la seccion explicativa: cargan la expresion, generan la tabla y suben hasta el campo;

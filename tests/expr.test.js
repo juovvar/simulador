@@ -4,7 +4,7 @@
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ExpressionError } from '../site/js/logic/errors.js';
+import { assertError } from './helpers.js';
 import { AND, IMPLIES, NOT, OR } from '../site/js/logic/operators.js';
 import { binary, evaluate, label, not, variable } from '../site/js/logic/parser.js';
 
@@ -35,11 +35,7 @@ describe('Arbol sintactico (AST)', () => {
     test('evaluate: una variable sin valor lanza ExpressionError', () => {
         const e = binary(AND, P, Q);
 
-        assert.throws(() => evaluate(e, new Map([['p', true]])), err => {
-            assert.ok(err instanceof ExpressionError);
-            assert.equal(err.message, "La variable 'q' no tiene un valor asignado.");
-            return true;
-        });
+        assertError(() => evaluate(e, new Map([['p', true]])), "La variable 'q' no tiene un valor asignado.");
     });
 
     test('binary no admite el operador unario ~', () => {
