@@ -1,9 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Sitemap del simulador: solo la URL canonica. Se envia en Google Search Console (en un sitio de proyecto de
-     GitHub Pages no hay robots.txt propio). lastmod: fecha de la ultima version publicada (AAAA-MM-DD) -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<!-- Sitemap del simulador: la calculadora en cada idioma, con sus versiones por idioma (las mismas hreflang de cada
+     pagina; x-default es el ingles). Las paginas de privacidad no van. Se envia en Google Search Console (en un sitio
+     de proyecto de GitHub Pages no hay robots.txt propio). lastmod: fecha de la ultima version publicada (AAAA-MM-DD) -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
     <url>
         <loc>https://juovvar.github.io/simulador/</loc>
         <lastmod>2026-12-16</lastmod>
+        <xhtml:link rel="alternate" hreflang="es" href="https://juovvar.github.io/simulador/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://juovvar.github.io/simulador/en/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://juovvar.github.io/simulador/en/"/>
+    </url>
+    <url>
+        <loc>https://juovvar.github.io/simulador/en/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <xhtml:link rel="alternate" hreflang="es" href="https://juovvar.github.io/simulador/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://juovvar.github.io/simulador/en/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://juovvar.github.io/simulador/en/"/>
     </url>
 </urlset>

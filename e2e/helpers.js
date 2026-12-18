@@ -4,6 +4,8 @@
 
 import { test as base, expect } from '@playwright/test';
 import path from 'node:path';
+import en from '../site/js/i18n/en.js';
+import es from '../site/js/i18n/es.js';
 
 /**
  * Utilidades compartidas por las pruebas de Playwright (no es un archivo de pruebas).
@@ -22,6 +24,8 @@ export function isAnalyticsUrl(url) {
 
 // Todas las specs importan este test (lo verifica tests/analytics.test.js), no el de @playwright/test
 export const test = base.extend({
+    // Idioma de la pagina que abren las pruebas: lo fija cada proyecto de playwright.config.js
+    lang: ['es', { option: true }],
     // Registro de la analitica en la prueba: requests = peticiones que intento la pagina; handled = las que
     // contesto la intercepcion sin salir a la red (vacio por defecto, o abortadas si la prueba lo pide)
     analytics: async ({}, use) => {
@@ -63,13 +67,82 @@ export const EXPRESSIONS = [
 
 export const THEMES = ['claro', 'oscuro'];
 
+// Catalogos de textos de la pagina (los mismos que usa el sitio)
+export const MESSAGES = { es, en };
+
+// Textos fijos de cada version (los del HTML), para las pruebas que los comprueban
+export const TEXT = {
+    es: {
+        app: './',
+        appUrl: /\/simulador\/$/,
+        privacy: 'privacidad.html',
+        privacyUrl: /\/simulador\/privacidad\.html$/,
+        title: 'Calculadora de tablas de verdad',
+        // Si el titulo no cabe en una linea, solo se parte aqui (espacios de no separacion en el HTML)
+        titleSplit: ['Calculadora', 'de tablas de verdad'],
+        placeholder: 'Ingrese la proposición lógica...',
+        learnTitles: ['¿Qué es una tabla de verdad?', 'Conectivos', 'Ejemplos'],
+        connectives: 'Conectivos',
+        clear: 'Limpiar todo',
+        backspace: 'Retroceder',
+        kofi: '¿Te sirvió? Invítame un café ☕',
+        // Palabra que va en la misma linea que el emoji
+        kofiWord: 'café',
+        privacyLink: 'Privacidad',
+        // href del enlace del pie (relativo a la carpeta del idioma)
+        privacyHref: 'privacidad.html',
+        privacyTitle: 'Privacidad · Calculadora de tablas de verdad',
+        createdBy: 'Creado por',
+        other: { lang: 'en', text: 'English', app: 'en/', appUrl: /\/simulador\/en\/$/, privacy: 'en/privacy.html', privacyUrl: /\/simulador\/en\/privacy\.html$/ },
+    },
+    en: {
+        app: 'en/',
+        appUrl: /\/simulador\/en\/$/,
+        privacy: 'en/privacy.html',
+        privacyUrl: /\/simulador\/en\/privacy\.html$/,
+        title: 'Truth Table Calculator',
+        titleSplit: ['Truth Table', 'Calculator'],
+        placeholder: 'Enter a logical proposition...',
+        learnTitles: ['What is a truth table?', 'Connectives', 'Examples'],
+        connectives: 'Connectives',
+        clear: 'Clear all',
+        backspace: 'Backspace',
+        kofi: 'Found it useful? Buy me a coffee ☕',
+        kofiWord: 'coffee',
+        privacyLink: 'Privacy',
+        privacyHref: 'privacy.html',
+        privacyTitle: 'Privacy · Truth Table Calculator',
+        createdBy: 'Created by',
+        other: { lang: 'es', text: 'Español', app: './', appUrl: /\/simulador\/$/, privacy: 'privacidad.html', privacyUrl: /\/simulador\/privacidad\.html$/ },
+    },
+};
+
+// Idioma del proyecto que corre la prueba actual
+export function currentLang() {
+    return test.info().project.use.lang ?? 'es';
+}
+
+// Textos fijos y catalogo del idioma de la prueba actual
+export function texts() {
+    return TEXT[currentLang()];
+}
+export function messages() {
+    return MESSAGES[currentLang()];
+}
+
+// Dispositivo del proyecto (desktop, android, iphone, android-small), sin el idioma
+export function device(testInfo = test.info()) {
+    return testInfo.project.metadata.device;
+}
+
 // Carpeta ignorada por Git; SHOTS_DIR permite separar "antes" y "despues"
 const SHOTS_ROOT = process.env.SHOTS_DIR || 'e2e-screenshots';
 
-// Abre el simulador con el tema indicado (se fija en localStorage antes de cargar)
+// Abre el simulador en el idioma del proyecto y con el tema indicado (se fija en localStorage antes de cargar)
 export async function openApp(page, theme = 'claro') {
     await page.addInitScript(t => localStorage.setItem('theme', t), theme === 'oscuro' ? 'dark' : 'light');
-    await page.goto('./');
+    await page.goto(texts().app);
+    await expect(page.locator('html')).toHaveAttribute('lang', currentLang());
     await expect(page.locator('#expressionInput')).toBeVisible();
     await expect(page.locator('body')).toHaveClass(theme === 'oscuro' ? /dark-mode/ : /^(?!.*dark-mode)/);
 }

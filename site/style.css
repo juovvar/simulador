@@ -162,6 +162,22 @@ body.dark-mode {
 }
 
 .main-header h1 {color: var(--header-color);}
+/* Enlace de idioma (variante 6-A del mockup 3.3.0): con globo, arriba a la derecha del titulo. Fuera del flujo,
+   asi que la cabecera reserva su ancho a los dos lados y el titulo sigue centrado; en <= 650 px pasa a su propia
+   linea, alineado a la derecha. Mismo color del titulo (4,5:1 en los 2 temas) */
+.main-header {position: relative; width: 100%;}
+.lang-link {display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 6px; font-size: 14px; font-weight: 600; line-height: 1; color: var(--header-color); text-decoration: underline; text-underline-offset: 3px;}
+.lang-link svg {width: 16px; height: 16px; flex: none;}
+.lang-link:hover {text-decoration-thickness: 2px;}
+.lang-link:focus-visible {outline: 2px solid var(--key-op); outline-offset: 2px; border-radius: 4px;}
+@media (min-width: 651px) {
+    .main-header {padding: 0 112px;}
+    .lang-link {position: absolute; right: 0; top: 50%; transform: translateY(-50%);}
+}
+@media (max-width: 650px) {
+    .main-header {flex-direction: column; gap: 0;}
+    .lang-link {align-self: flex-end; min-height: 32px;}
+}
 .app-input {background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--input-border);}
 /* Texto de ayuda del campo vacio: centrado como el texto del campo (Firefox y Safari lo atenuan con opacity) */
 #expressionInput::placeholder {color: var(--input-placeholder); opacity: 1;}

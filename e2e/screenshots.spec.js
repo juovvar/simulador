@@ -3,7 +3,7 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { test, EXPRESSIONS, THEMES, openApp, generate, scrollBox, shot, shotPath } from './helpers.js';
+import { test, EXPRESSIONS, THEMES, device, openApp, generate, scrollBox, shot, shotPath } from './helpers.js';
 
 /**
  * Capturas para revision manual (no comparan contra imagenes de referencia).
@@ -36,7 +36,7 @@ for (const theme of THEMES) {
         await page.addStyleTag({ content: '*{transition:none!important}' });
         const actions = page.locator('.actions-container');
         await actions.screenshot({ path: shotPath(testInfo, `${theme}-acciones-reposo`) });
-        if (testInfo.project.name !== 'desktop') return;
+        if (device(testInfo) !== 'desktop') return;
         for (const [id, name] of [['#btnClear', 'papelera'], ['#btnBackspace', 'retroceso']]) {
             await page.locator(id).hover();
             await actions.screenshot({ path: shotPath(testInfo, `${theme}-acciones-hover-${name}`) });

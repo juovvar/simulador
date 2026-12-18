@@ -3,7 +3,7 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { test, THEMES, pageOverflow, shot, textContrasts } from './helpers.js';
+import { test, THEMES, currentLang, pageOverflow, shot, textContrasts, texts } from './helpers.js';
 
 /**
  * Pagina de privacidad: carga sin errores, respeta el tema guardado (sin destello), no desborda en celular,
@@ -18,8 +18,9 @@ async function openPrivacy(page, theme) {
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(t => localStorage.setItem('theme', t), theme === 'oscuro' ? 'dark' : 'light');
-    await page.goto('privacidad.html');
-    await expect(page.locator('h1')).toHaveText('Privacidad');
+    await page.goto(texts().privacy);
+    await expect(page.locator('html')).toHaveAttribute('lang', currentLang());
+    await expect(page.locator('h1')).toHaveText(texts().privacyLink);
     await page.addStyleTag({ content: '*{transition:none!important}' });
     return errors;
 }
@@ -30,9 +31,9 @@ for (const theme of THEMES) {
         await expect(page.locator('body')).toHaveClass(theme === 'oscuro' ? /dark-mode/ : /^(?!.*dark-mode)/);
         await expect(page.locator('body')).toHaveCSS('background-color', BACKGROUND[theme]);
         await expect(page.locator('#themeIcon')).toHaveText(theme === 'oscuro' ? '🔌' : '💡');
-        await expect(page).toHaveTitle('Privacidad · Calculadora de tablas de verdad');
+        await expect(page).toHaveTitle(texts().privacyTitle);
         // El enlace de la pagina actual en el pie
-        await expect(page.locator('footer a[aria-current="page"]')).toHaveAttribute('href', 'privacidad.html');
+        await expect(page.locator('footer a[aria-current="page"]')).toHaveAttribute('href', texts().privacyHref);
         expect(errors, 'errores en la consola').toEqual([]);
     });
 
@@ -64,6 +65,6 @@ for (const theme of THEMES) {
 test('privacidad: el nombre del sitio en la cabecera vuelve a la calculadora', async ({ page }) => {
     await openPrivacy(page, 'claro');
     await page.locator('.main-header .site-title').click();
-    await expect(page).toHaveURL(/\/simulador\/$/);
+    await expect(page).toHaveURL(texts().appUrl);
     await expect(page.locator('#expressionInput')).toBeVisible();
 });

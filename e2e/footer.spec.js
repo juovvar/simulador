@@ -3,15 +3,14 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { test, THEMES, openApp, pageOverflow, textContrasts } from './helpers.js';
+import { test, THEMES, openApp, pageOverflow, textContrasts, texts } from './helpers.js';
 
 /**
- * Pie: enlace simple a Ko-fi (sin widget), con el emoji junto a "café"; todo el pie legible (4,5:1) en los 2 temas
- * y sus enlaces (repositorio, licencia, privacidad y Ko-fi) subrayados. El de privacidad lleva a privacidad.html.
+ * Pie: enlace simple a Ko-fi (sin widget), con el emoji junto a "café" ("coffee" en ingles); todo el pie legible (4,5:1) en los 2 temas
+ * y sus enlaces (repositorio, licencia, privacidad y Ko-fi) subrayados. El de privacidad lleva a la privacidad del idioma.
  */
 
 const KOFI = 'https://ko-fi.com/juovvar';
-const TEXT = '¿Te sirvió? Invítame un café ☕';
 const MIN_CONTRAST = 4.5;
 
 for (const theme of THEMES) {
@@ -22,7 +21,7 @@ for (const theme of THEMES) {
         await expect(link).toHaveCount(1);
         await expect(link).toBeVisible();
         // El espacio antes del emoji es de no separacion
-        expect((await link.textContent()).replace(/\u00a0/g, ' ')).toBe(TEXT);
+        expect((await link.textContent()).replace(/\u00a0/g, ' ')).toBe(texts().kofi);
         await expect(link).toHaveAttribute('href', KOFI);
         await expect(link).toHaveAttribute('target', '_blank');
         await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -45,7 +44,7 @@ for (const theme of THEMES) {
         expect(o.scrollWidth, `se salen: ${o.offenders.join(', ')}`).toBeLessThanOrEqual(o.innerWidth);
 
         // El emoji queda en la misma linea que "café"
-        const lines = await link.evaluate(a => {
+        const lines = await link.evaluate((a, word) => {
             const node = a.firstChild;
             const text = node.textContent;
             const range = document.createRange();
@@ -54,14 +53,14 @@ for (const theme of THEMES) {
                 range.setEnd(node, index + 1);
                 return Math.round(range.getClientRects()[0].top);
             };
-            const cafe = text.indexOf('café');
+            const cafe = text.indexOf(word);
             const emoji = text.indexOf('☕');
             const tops = new Set();
             for (let i = 0; i < text.length; i++) if (text[i].trim()) tops.add(top(i));
-            return { cafe: top(cafe + 3), emoji: top(emoji), lines: tops.size };
-        });
+            return { cafe: top(cafe + word.length - 1), emoji: top(emoji), lines: tops.size };
+        }, texts().kofiWord);
         testInfo.annotations.push({ type: 'lineas', description: String(lines.lines) });
-        expect(lines.emoji, 'el emoji ☕ queda en otra linea que "café"').toBe(lines.cafe);
+        expect(lines.emoji, `el emoji ☕ queda en otra linea que "${texts().kofiWord}"`).toBe(lines.cafe);
     });
 }
 
@@ -74,7 +73,7 @@ for (const theme of THEMES) {
             'enlace al repositorio': page.locator('footer .author-link'),
             'copyright': page.locator('footer .copyright'),
             'enlace de la licencia': page.locator('footer .copyright a[href*="LICENSE"]'),
-            'enlace de privacidad': page.locator('footer .copyright a[href="privacidad.html"]'),
+            'enlace de privacidad': page.locator(`footer .copyright a[href="${texts().privacyHref}"]`),
             'enlace de Ko-fi': page.locator('footer .donate a'),
         };
         const measured = {};
@@ -96,11 +95,11 @@ for (const theme of THEMES) {
 
 test('el enlace «Privacidad» del pie lleva a la pagina de privacidad', async ({ page }) => {
     await openApp(page);
-    const link = page.locator('footer .copyright a[href="privacidad.html"]');
-    await expect(link).toHaveText('Privacidad');
+    const link = page.locator(`footer .copyright a[href="${texts().privacyHref}"]`);
+    await expect(link).toHaveText(texts().privacyLink);
     // Abre en la misma pestaña: es una pagina del sitio
     await expect(link).not.toHaveAttribute('target', /.*/);
     await link.click();
-    await expect(page).toHaveURL(/\/simulador\/privacidad\.html$/);
-    await expect(page.locator('h1')).toHaveText('Privacidad');
+    await expect(page).toHaveURL(texts().privacyUrl);
+    await expect(page.locator('h1')).toHaveText(texts().privacyLink);
 });

@@ -3,7 +3,7 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { test, THEMES, openApp } from './helpers.js';
+import { test, THEMES, openApp, device } from './helpers.js';
 
 /**
  * Teclado de 20 botones: dentro de la pantalla, filas 6 · 6 · 4 · 4 en celular y botones de al menos 40 × 40 px.
@@ -40,7 +40,7 @@ for (const theme of THEMES) {
         const layout = rows.map(r => r.count);
         testInfo.annotations.push({ type: 'filas', description: layout.join(' · ') });
 
-        if (testInfo.project.name !== 'desktop') {
+        if (device(testInfo) !== 'desktop') {
             expect(layout, 'distribucion de filas del teclado en celular').toEqual([6, 6, 4, 4]);
         }
     });

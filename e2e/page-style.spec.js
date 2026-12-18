@@ -5,14 +5,13 @@
 import { expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { test, THEMES, openApp } from './helpers.js';
+import { test, THEMES, openApp, texts } from './helpers.js';
 
 /**
  * Fuente del sistema en toda la pagina, campo vacio con texto de ayuda legible (4,5:1), borde del campo
  * visible (3:1 contra la pagina y contra el campo) y boton de tema solo con el icono.
  */
 
-const PLACEHOLDER = 'Ingrese la proposición lógica...';
 const MIN_TEXT = 4.5;
 const MIN_BORDER = 3;
 const COLORS = {
@@ -61,7 +60,7 @@ for (const theme of THEMES) {
         await page.addStyleTag({ content: '*{transition:none!important}' });
         const input = page.locator('#expressionInput');
         await expect(input).toHaveValue('');
-        await expect(input).toHaveAttribute('placeholder', PLACEHOLDER);
+        await expect(input).toHaveAttribute('placeholder', texts().placeholder);
 
         const m = await measureField(page);
         expect(m.textAlign, 'texto del campo y de ayuda centrado').toBe('center');
