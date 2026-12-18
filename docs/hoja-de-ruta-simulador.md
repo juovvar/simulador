@@ -344,7 +344,30 @@ Etiquetas LibreJS, SEO, analítica, las variables `--shadow-dark` y `--shadow-li
 
 ### E (opcional) — Límite de 10 variables
 
-Solo si D está cerrado con todas las pruebas en verde. `MAX_VARIABLES` de 8 a 10 (1.024 filas), sin virtualización ni paginación. Si en algún proyecto generar la tabla (o exportarla) pasa de 1 s o la página deja de responder, no se aplica y se anotan aquí las mediciones. El teclado se queda con 8 variables.
+Solo si D está cerrado con todas las pruebas en verde. `MAX_VARIABLES` de 8 a 10 (1.024 filas), sin virtualización ni paginación. Si en algún proyecto generar la tabla (o exportarla) pasa de 1 s o la página deja de responder, no se aplica y se anotan aquí las mediciones. El teclado se queda con 8 variables. Cambio de decisión (18-12-2026): se aplica aunque WebKit pase de 1 s, con un aviso de espera.
+
+**Resultado (18-12-2026): aplicado, con aviso de espera.** El límite pasa a 10 variables (1.024 filas). La sección explicativa dice «hasta 10 variables» en es y en; el teclado sigue con 8.
+
+- **Primera medición (sin aviso):** en iPhone (WebKit), generar la tabla más pesada tardaba 0,85–0,99 s sola y 1,2–1,6 s con la suite en paralelo, por encima de 1 s. Por eso se agregó el aviso.
+- **Aviso «Generando tabla…» / «Generating table…»** con 9 o 10 variables:
+  - aparece y se pinta un cuadro antes de construir la tabla, en una región `role="status"` con `aria-live`;
+  - «Generar tabla» queda deshabilitado mientras tanto y recupera el foco si lo tenía;
+  - con 8 o menos no aparece;
+  - funciona igual desde el botón, Enter, los ejemplos y `#expr`.
+- **Construcción más eficiente:** las filas se arman como un solo texto HTML en lugar de celda por celda. En WebKit, la parte de JavaScript baja de ~85 a ~55 ms, pero el total casi no cambia: lo que tarda es el diseño (layout) del navegador, ~450 ms en WebKit y ~240 ms en Chromium. Se deja porque mejora un poco en todos los proyectos.
+
+Mediciones con la expresión más pesada que cabe en 50 caracteres (`((a∧b)∨(c∧d))↔((e→f)Δ(~g∨h))∧(~(i→j)∨(a↔~b))∨~c`: 1.024 filas × 27 columnas), desde el clic en «Generar tabla» hasta la tabla pintada, 5 repeticiones:
+
+| Proyecto | Antes, sola (ms) | Antes, en paralelo (ms) | Filas de una vez, sola (ms) | Filas de una vez, en paralelo (ms) | Final con aviso, sola (ms) | Final con aviso, en paralelo (ms) |
+|---|---|---|---|---|---|---|
+| desktop | 370–381 | 576–668 | 366–371 | 575–623 | 386–390 | 618–654 |
+| android | 372–383 | 533–643 | 368–375 | 578–672 | 385–393 | 589–674 |
+| iphone (WebKit) | 834–886 | 1.456–1.573 | 814–844 | 1.401–1.463 | 856–933 | 1.448–1.496 |
+| android-small | 373–379 | 623–678 | 368–382 | 575–651 | 387–416 | 572–651 |
+
+- La columna final incluye el cuadro que se deja para pintar el aviso (unos 16–30 ms).
+- Exportar (copiar tabla, CSV y LaTeX) tarda menos de 17 ms en todos los proyectos.
+- La página no deja de responder: el aviso se ve desde el primer cuadro, y el botón no acepta otro clic hasta que la tabla está lista.
 
 ### Pruebas
 
