@@ -22,30 +22,66 @@ export function isAnalyticsUrl(url) {
     return hostname === 'gc.zgo.at' || hostname === 'goatcounter.com' || hostname.endsWith('.goatcounter.com');
 }
 
+// Encabezado que la intercepcion agrega a su respuesta falsa: una respuesta sin el vino de la red
+const INTERCEPTED_HEADER = 'x-e2e-intercepted';
+
 // Todas las specs importan este test (lo verifica tests/analytics.test.js), no el de @playwright/test
 export const test = base.extend({
     // Idioma de la pagina que abren las pruebas: lo fija cada proyecto de playwright.config.js
     lang: ['es', { option: true }],
-    // Registro de la analitica en la prueba: requests = peticiones que intento la pagina; handled = las que
-    // contesto la intercepcion sin salir a la red (vacio por defecto, o abortadas si la prueba lo pide)
+    // Registro de la analitica en la prueba: requests = URL de las peticiones que intento la pagina; outcomes = el
+    // desenlace de cada una (routed: paso por la intercepcion; marked / unmarked: respuesta con o sin la marca;
+    // failed: fallo, por ejemplo abortada o cancelada al navegar); handled = las que contesto la intercepcion (vacio
+    // por defecto, o abortadas si la prueba lo pide)
     analytics: async ({}, use) => {
-        await use({ requests: [], handled: 0, abort: false });
+        await use({ requests: [], outcomes: [], handled: 0, abort: false });
     },
     context: async ({ context, analytics }, use, testInfo) => {
+        const byRequest = new Map();
         context.on('request', request => {
-            if (isAnalyticsUrl(request.url())) analytics.requests.push(request.url());
+            if (!isAnalyticsUrl(request.url())) return;
+            const entry = { url: request.url() };
+            byRequest.set(request, entry);
+            analytics.requests.push(entry.url);
+            analytics.outcomes.push(entry);
+        });
+        context.on('response', response => {
+            const entry = byRequest.get(response.request());
+            if (!entry) return;
+            if (response.headers()[INTERCEPTED_HEADER] === '1') entry.marked = true;
+            else entry.unmarked = `${response.status()} ${JSON.stringify(response.headers())}`;
+        });
+        context.on('requestfailed', request => {
+            const entry = byRequest.get(request);
+            if (entry) entry.failed = request.failure()?.errorText ?? 'sin detalle';
         });
         await context.route(isAnalyticsUrl, async route => {
             analytics.handled++;
-            // Por defecto un script vacio: sin red y sin errores de consola. Con abort, como si no cargara
+            const entry = byRequest.get(route.request());
+            if (entry) entry.routed = true;
+            // Por defecto un script vacio: sin red y sin errores de consola. Con abort, como si no cargara.
+            // no-store: el navegador no guarda la respuesta falsa, asi que cada peticion pasa por aqui (WebKit, al
+            // cambiar de pagina, podia reutilizar la guardada sin pasar por la intercepcion). La marca distingue una
+            // respuesta de la intercepcion (directa o, si algun navegador la reutiliza igual, guardada) de una de la red
             if (analytics.abort) await route.abort('blockedbyclient');
-            else await route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
+            else await route.fulfill({
+                status: 200,
+                contentType: 'text/javascript',
+                headers: { 'cache-control': 'no-store', [INTERCEPTED_HEADER]: '1' },
+                body: '',
+            });
         });
         await use(context);
         testInfo.annotations.push({ type: 'analitica', description: `${analytics.handled} de ${analytics.requests.length} peticiones interceptadas` });
-        // Toda peticion a la analitica paso por la intercepcion: ninguna llego a la red
-        expect(analytics.handled, `peticiones a la analitica sin interceptar: ${analytics.requests.join(', ')}`)
-            .toBe(analytics.requests.length);
+        // Ninguna peticion a la analitica llego a la red: cada una recibio una respuesta con la marca de la
+        // intercepcion o fallo (abortada o cancelada); ninguna termino con una respuesta sin la marca. Una que paso
+        // por la intercepcion y aun no tiene desenlace tambien cuenta: la contesta la intercepcion
+        const reachedNetwork = analytics.outcomes.filter(e => e.unmarked);
+        expect(reachedNetwork, `respuestas a la analitica sin la marca de la intercepcion (llegaron a la red): ${JSON.stringify(reachedNetwork)}`)
+            .toEqual([]);
+        const unresolved = analytics.outcomes.filter(e => !e.marked && !e.failed && !e.routed);
+        expect(unresolved, `peticiones a la analitica sin respuesta de la intercepcion ni fallo: ${JSON.stringify(unresolved)}`)
+            .toEqual([]);
     },
     page: async ({ page, browserName }, use) => {
         if (CPU_SLOWDOWN > 1 && browserName === 'chromium') {
