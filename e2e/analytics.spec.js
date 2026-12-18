@@ -14,7 +14,14 @@ const SCRIPT_SRC = 'https://gc.zgo.at/count.js';
 const ENDPOINT = 'https://juovvar.goatcounter.com/count';
 
 test('el script de GoatCounter esta en la pagina, asincrono, y su peticion se intercepta', async ({ page, analytics }) => {
+    // La respuesta falsa no se guarda en la cache (cada peticion pasa por la intercepcion) y lleva la marca que la
+    // distingue de una respuesta de la red
+    const response = page.waitForResponse(SCRIPT_SRC);
     await openApp(page);
+    const headers = (await response).headers();
+    expect(headers['cache-control']).toBe('no-store');
+    expect(headers['x-e2e-intercepted']).toBe('1');
+    expect(analytics.outcomes.find(o => o.url === SCRIPT_SRC)).toMatchObject({ routed: true, marked: true });
     const script = page.locator(`script[src="${SCRIPT_SRC}"]`);
     await expect(script).toHaveCount(1);
     await expect(script).toHaveAttribute('data-goatcounter', ENDPOINT);
