@@ -61,6 +61,11 @@ for (const lang of LANGS) {
             assert.ok(page.includes(`href="https://docs.github.com/${lang}/pages/getting-started-with-github-pages/about-github-pages"`));
         });
 
+        test('Explica que la expresion de un enlace compartido va en el fragmento (#expr=) y no sale del navegador', () => {
+            assert.match(page, /<code>…\/simulador\/(en\/)?#expr=[^<]*<\/code>/);
+            assert.ok(page.includes('GitHub Pages') && page.includes('GoatCounter'));
+        });
+
         test('Fecha de ultima actualizacion', () => {
             assert.match(page, info.updated);
         });

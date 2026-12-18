@@ -30,6 +30,14 @@ export default Object.freeze({
         show: 'Mostrar pasos intermedios',
     }),
 
+    // Acciones debajo de la tabla: etiqueta completa (tambien el aria-label) y corta (celular), y confirmaciones
+    actions: Object.freeze({
+        group: 'Acciones de la tabla',
+        copyLink: Object.freeze({ label: 'Copiar enlace', short: 'Enlace' }),
+        linkCopied: 'Enlace copiado',
+        copyFailed: 'No se pudo copiar',
+    }),
+
     // Campo vacio al pedir la tabla
     emptyInput: 'Por favor, ingrese una expresión proposicional.',
 

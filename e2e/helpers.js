@@ -138,10 +138,11 @@ export function device(testInfo = test.info()) {
 // Carpeta ignorada por Git; SHOTS_DIR permite separar "antes" y "despues"
 const SHOTS_ROOT = process.env.SHOTS_DIR || 'e2e-screenshots';
 
-// Abre el simulador en el idioma del proyecto y con el tema indicado (se fija en localStorage antes de cargar)
-export async function openApp(page, theme = 'claro') {
+// Abre el simulador en el idioma del proyecto y con el tema indicado (se fija en localStorage antes de cargar).
+// hash: fragmento opcional de la direccion (p. ej. un enlace compartido, "#expr=...")
+export async function openApp(page, theme = 'claro', hash = '') {
     await page.addInitScript(t => localStorage.setItem('theme', t), theme === 'oscuro' ? 'dark' : 'light');
-    await page.goto(texts().app);
+    await page.goto(texts().app + hash);
     await expect(page.locator('html')).toHaveAttribute('lang', currentLang());
     await expect(page.locator('#expressionInput')).toBeVisible();
     await expect(page.locator('body')).toHaveClass(theme === 'oscuro' ? /dark-mode/ : /^(?!.*dark-mode)/);
@@ -283,4 +284,31 @@ export function textContrasts(locator) {
             return { text: el.textContent, contrast: (hi + 0.05) / (lo + 0.05) };
         });
     });
+}
+
+// Registra lo que la pagina copia al portapapeles (window.__copied), igual en Chromium y WebKit: reemplaza
+// navigator.clipboard.writeText antes de cargar. El portapapeles real se prueba aparte, en Chromium
+export async function recordClipboard(page) {
+    await page.addInitScript(() => {
+        window.__copied = [];
+        if (!navigator.clipboard) {
+            Object.defineProperty(navigator, 'clipboard', { value: {}, configurable: true });
+        }
+        navigator.clipboard.writeText = async text => { window.__copied.push(text); };
+    });
+}
+
+// Ultimo texto copiado (espera a que haya uno nuevo, despues de `count` copias)
+export async function lastCopied(page, count = 0) {
+    await expect.poll(() => page.evaluate(() => window.__copied.length), { message: 'la pagina no copio nada' })
+        .toBeGreaterThan(count);
+    return page.evaluate(() => window.__copied.at(-1));
+}
+
+// Encabezados y valores de la tabla dibujada (para comparar dos tablas)
+export function tableContent(page) {
+    return page.locator('#tableContainer table').evaluate(table => ({
+        headers: [...table.querySelectorAll('thead th')].map(th => th.textContent),
+        rows: [...table.querySelectorAll('tbody tr')].map(tr => [...tr.cells].map(td => td.textContent)),
+    }));
 }

@@ -27,6 +27,13 @@ export default Object.freeze({
         show: 'Show intermediate steps',
     }),
 
+    actions: Object.freeze({
+        group: 'Table actions',
+        copyLink: Object.freeze({ label: 'Copy link', short: 'Link' }),
+        linkCopied: 'Link copied',
+        copyFailed: 'Could not copy',
+    }),
+
     emptyInput: 'Please enter a propositional expression.',
 
     errors: Object.freeze({

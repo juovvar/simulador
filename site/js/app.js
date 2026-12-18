@@ -11,6 +11,8 @@ import { setupExpressionInput } from './ui/expression-input.js';
 import { clearInputError, showInputError } from './ui/input-error.js';
 import { setupKeypad } from './ui/keypad.js';
 import { reveal } from './ui/reveal.js';
+import { showResultActions } from './ui/result-actions.js';
+import { buildShareUrl, readSharedExpression } from './ui/share-link.js';
 import { renderTable } from './ui/table-view.js';
 import { setupTheme } from './ui/theme.js';
 
@@ -61,6 +63,11 @@ function generate() {
     clearInputError(input, errorMessage);
     renderTable(tableContainer, table, messages);
     showClassification(tableContainer, classify(table), messages);
+    // El enlace lleva la expresion de la tabla generada (ya normalizada), aunque despues se edite el campo
+    const expression = table.headers[table.headers.length - 1];
+    showResultActions(tableContainer, messages.actions, {
+        getShareUrl: () => buildShareUrl(window.location, expression),
+    });
 }
 
 // Ejemplos de la seccion explicativa: cargan la expresion, generan la tabla y suben hasta el campo;
@@ -75,5 +82,16 @@ function showError(message) {
     tableContainer.replaceChildren();
     showInputError(input, errorMessage, message);
 }
+
+// Enlace compartido (#expr=...): al abrir la pagina y si el fragmento cambia con la pagina abierta, carga la expresion
+// en el campo y genera la tabla (si es invalida, se ve el error de siempre). La direccion no cambia al escribir
+function loadSharedExpression() {
+    const expr = readSharedExpression(window.location.hash);
+    if (expr === null) return;
+    field.setValue(expr);
+    generate();
+}
+window.addEventListener('hashchange', loadSharedExpression);
+loadSharedExpression();
 
 setupTheme(document.getElementById('themeToggleBtn'), document.getElementById('themeIcon'));

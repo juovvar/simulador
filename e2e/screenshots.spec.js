@@ -3,7 +3,7 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { test, EXPRESSIONS, THEMES, device, openApp, generate, scrollBox, shot, shotPath } from './helpers.js';
+import { test, EXPRESSIONS, THEMES, device, openApp, generate, recordClipboard, scrollBox, shot, shotPath } from './helpers.js';
 
 /**
  * Capturas para revision manual (no comparan contra imagenes de referencia).
@@ -50,6 +50,19 @@ for (const theme of THEMES) {
         await expect(page.locator('#tableContainer .tt-class')).toBeVisible();
         await page.waitForFunction(() => new Promise(r => setTimeout(() => r(true), 800)));
         await shot(page, testInfo, `${theme}-ejemplo-elegido`);
+    });
+
+    // Pildora, botones de la tabla y la confirmacion despues de copiar el enlace
+    test(`captura enlace copiado · ${theme}`, async ({ page }, testInfo) => {
+        await recordClipboard(page);
+        await openApp(page, theme);
+        await page.addStyleTag({ content: '*{transition:none!important}' });
+        await generate(page, '(p∧q)→r');
+        await page.locator('#tableContainer .tt-action[data-action="link"]').click();
+        await expect(page.locator('#tableContainer .tt-status')).not.toHaveText('');
+        const area = page.locator('#tableContainer .tt-actions-area');
+        await area.scrollIntoViewIfNeeded();
+        await page.locator('#tableContainer').screenshot({ path: shotPath(testInfo, `${theme}-enlace-copiado`) });
     });
 
     // Pie de pagina de cerca
