@@ -57,8 +57,8 @@ const ENGLISH_ERRORS = [
     [() => generateTable('pq'), "Missing connective before 'q' at position 2.", 2],
     [() => generateTable('p∧'), "The expression ends without an operand after '∧' at position 2.", 2],
     [() => generateTable('~'), 'The expression must contain at least one propositional variable.', 0],
-    [() => generateTable('a∧b∧c∧d∧e∧f∧g∧h∧i'),
-        `The expression has 9 distinct variables; the maximum allowed is ${MAX_VARIABLES}.`, 0],
+    [() => generateTable('a∧b∧c∧d∧e∧f∧g∧h∧i∧j∧k'),
+        `The expression has 11 distinct variables; the maximum allowed is ${MAX_VARIABLES}.`, 0],
     [() => evaluate(binary(AND, variable('p'), variable('q')), new Map([['p', true]])),
         "Variable 'q' has no assigned value.", 0],
 ];

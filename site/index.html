@@ -132,6 +132,8 @@
 
     <!-- Area de despliegue con contenedor responsivo de la Tabla -->
     <div class="table-responsive-wrapper">
+        <!-- Aviso de espera mientras se dibuja una tabla grande (9 o 10 variables); vacio el resto del tiempo -->
+        <p id="generateStatus" class="generate-status" role="status" aria-live="polite"></p>
         <div id="tableContainer" class="Contvcc">
             <!-- La tabla generada se renderiza aqui -->
         </div>
@@ -143,7 +145,7 @@
 <section class="learn" aria-labelledby="learnTitle">
     <div class="learn-block">
         <h2 id="learnTitle">¿Qué es una tabla de verdad?</h2>
-        <p>Una tabla de verdad muestra el valor (verdadero o falso) de una expresión lógica para cada combinación posible de valores de sus variables. Con n variables hay 2<sup>n</sup> filas, así que permite comprobar de forma sistemática cuándo se cumple una proposición.</p>
+        <p>Una tabla de verdad muestra el valor (verdadero o falso) de una expresión lógica para cada combinación posible de valores de sus variables. Con n variables hay 2<sup>n</sup> filas, así que permite comprobar de forma sistemática cuándo se cumple una proposición. Aquí puedes usar hasta 10 variables (1.024 filas).</p>
     </div>
 
     <div class="learn-block">

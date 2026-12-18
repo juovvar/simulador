@@ -72,7 +72,7 @@ test('ninguna cadena del otro idioma en la calculadora, tampoco en lo que dibuja
     await expectOwnLanguage(page, 'pasos ocultos');
 
     // Errores: de la expresion y del campo vacio
-    for (const expr of ['p∧', '(p]', 'p∧v', 'a∧b∧c∧d∧e∧f∧g∧h∧i']) {
+    for (const expr of ['p∧', '(p]', 'p∧v', 'a∧b∧c∧d∧e∧f∧g∧h∧i∧j∧k']) {
         await page.locator('#expressionInput').fill(expr);
         await page.locator('#btnGenerate').click();
         await expect(page.locator('#expressionError')).toBeVisible();

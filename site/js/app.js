@@ -45,11 +45,26 @@ document.getElementById('btnClear').addEventListener('click', field.clear);
 document.getElementById('btnBackspace').addEventListener('click', field.backspace);
 
 // Accion de generar la tabla
-document.getElementById('btnGenerate').addEventListener('click', generate);
+const generateButton = document.getElementById('btnGenerate');
+generateButton.addEventListener('click', generate);
 
-// Con error no se muestra ninguna tabla
-function generate() {
+// Aviso de espera: con NOTICE_MIN_VARIABLES variables o mas (512 o 1.024 filas) dibujar la tabla tarda; el aviso
+// se muestra y se pinta antes de construirla, con «Generar tabla» deshabilitado hasta que termina
+const NOTICE_MIN_VARIABLES = 9;
+const generateStatus = document.getElementById('generateStatus');
+let busy = null;      // expresion que se esta dibujando, o null
+let pending = false;  // llego otra expresion mientras tanto: se genera al terminar
+
+// Espera a que el navegador pinte un cuadro (el aviso queda a la vista antes del trabajo pesado)
+const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+// Con error no se muestra ninguna tabla. Devuelve una promesa que se cumple cuando la tabla ya esta dibujada
+async function generate() {
     const expr = input.value;
+    if (busy !== null) {
+        if (expr !== busy) pending = true;
+        return;
+    }
     if (!expr.trim()) {
         showError(messages.emptyInput);
         return;
@@ -62,6 +77,32 @@ function generate() {
         return;
     }
     clearInputError(input, errorMessage);
+    if (table.varCount < NOTICE_MIN_VARIABLES) {
+        drawTable(table);
+        return;
+    }
+    busy = expr;
+    const hadFocus = document.activeElement === generateButton;
+    generateButton.disabled = true;
+    tableContainer.replaceChildren();
+    generateStatus.textContent = messages.generating;
+    await nextPaint();
+    try {
+        drawTable(table);
+    } finally {
+        generateStatus.textContent = '';
+        generateButton.disabled = false;
+        if (hadFocus) generateButton.focus();
+        busy = null;
+    }
+    if (pending) {
+        pending = false;
+        await generate();
+    }
+}
+
+// Tabla, clasificacion y acciones de una tabla ya calculada
+function drawTable(table) {
     const view = renderTable(tableContainer, table, messages);
     showClassification(tableContainer, classify(table), messages);
     // El enlace lleva la expresion de la tabla generada (ya normalizada), aunque despues se edite el campo.
@@ -84,9 +125,9 @@ function generate() {
 
 // Ejemplos de la seccion explicativa: cargan la expresion, generan la tabla y suben hasta el campo;
 // si asi la pildora de clasificacion no cabe entera, bajan lo justo para verla con 16 px de margen
-setupExamples(document.querySelectorAll('.example-chip'), expr => {
+setupExamples(document.querySelectorAll('.example-chip'), async expr => {
     field.setValue(expr);
-    generate();
+    await generate();
     reveal(input, tableContainer.querySelector('.tt-class'), 16);
 });
 

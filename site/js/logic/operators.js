@@ -10,8 +10,8 @@
 // Limite de longitud de la expresion, medido sobre el texto ya normalizado
 export const MAX_LENGTH = 50;
 
-// Maximo de variables distintas: 8 variables = 256 filas
-export const MAX_VARIABLES = 8;
+// Maximo de variables distintas: 10 variables = 1.024 filas (el teclado muestra 8; las demas se escriben)
+export const MAX_VARIABLES = 10;
 
 export const LEFT = 'left';
 export const RIGHT = 'right';

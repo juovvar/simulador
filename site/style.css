@@ -206,6 +206,10 @@ body.dark-mode {
    (ancho 0) y ocupa ese mismo ancho (min-width 100%), partiendose en varias lineas si hace falta */
 .input-wrapper {display: flex; flex-direction: column; align-items: center; width: min(800px, max(90%, 75vw));}
 .input-error {width: 0; min-width: 100%; margin: -12px 0 12px; text-align: center; overflow-wrap: anywhere;}
+/* Aviso de espera de las tablas grandes: centrado donde aparecera la tabla; sin texto no ocupa lugar */
+.generate-status {margin: 0; text-align: center; font-size: 15px; font-weight: 600; color: var(--learn-muted);}
+.generate-status:not(:empty) {padding: 12px 0;}
+.Bt4b:disabled {opacity: .6; cursor: progress;}
 /* Texto de las pildoras (resultado de la tabla y clasificacion): mas oscuro en tema claro para llegar a 4,5:1 sobre su fondo tenue.
    Las celdas V/F sin pildora siguen con --v y --f de la tabla */
 :root {--pill-v: #166534; --pill-f: #a82d24;}

@@ -54,6 +54,9 @@ export default Object.freeze({
         fileName: 'tabla-de-verdad',
     }),
 
+    // Aviso mientras se dibuja una tabla grande (9 o 10 variables)
+    generating: 'Generando tabla…',
+
     // Campo vacio al pedir la tabla
     emptyInput: 'Por favor, ingrese una expresión proposicional.',
 

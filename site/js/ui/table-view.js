@@ -72,37 +72,27 @@ export function renderTable(container, data, messages) {
     });
 
     // Filas: se construyen fuera del DOM y se insertan de una sola vez
-    const tbody = table.createTBody();
+    // Filas: se arman como un solo texto HTML y el navegador las crea de una vez (con 1.024 filas es mas rapido que
+    // crear cada celda por separado). Solo llevan clases fijas, numeros y las letras del catalogo (escapadas)
+    const esc = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+    const cell = { true: esc(messages.trueLetter), false: esc(messages.falseLetter) };
+    const html = [];
     data.rows.forEach((row, ri) => {
-        const tr = tbody.insertRow();
-        const idx = tr.insertCell();
-        idx.className = 'idx';
-        idx.textContent = ri + 1;
-
+        html.push(`<tr><td class="idx">${ri + 1}</td>`);
         row.forEach((val, i) => {
-            const td = tr.insertCell();
             // Clases V / F: nombres internos del estilo (colores), iguales en todo idioma; la letra es la del idioma
             const isTrue = val === TRUE_VALUE;
             const cls = isTrue ? 'V' : 'F';
-            const letter = isTrue ? messages.trueLetter : messages.falseLetter;
-            if (i === total - 1) {
-                td.className = colClass[i];
-                const pill = document.createElement('span');
-                pill.className = 'pill ' + cls;
-                pill.textContent = letter;
-                td.appendChild(pill);
-            } else {
-                td.className = colClass[i] + ' ' + cls;
-                td.textContent = letter;
-            }
+            html.push(i === total - 1
+                ? `<td class="${colClass[i]}"><span class="pill ${cls}">${cell[isTrue]}</span></td>`
+                : `<td class="${colClass[i]} ${cls}">${cell[isTrue]}</td>`);
         });
+        html.push('</tr>');
     });
+    table.createTBody().innerHTML = html.join('');
 
     box.appendChild(table);
     wrapper.appendChild(box);
-    // Las filas que se ven bajo la barra vertical son un fondo fijo de la tarjeta (style.css, .tt-box): se corren
-    // con el desplazamiento vertical para seguir alineadas con las de la tabla
-    box.addEventListener('scroll', () => box.style.setProperty('--sy', `${box.scrollTop}px`), { passive: true });
     container.replaceChildren(wrapper);
     return { isShowingSteps: () => state.showSteps };
 }

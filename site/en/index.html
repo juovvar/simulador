@@ -123,6 +123,8 @@
     </div>
 
     <div class="table-responsive-wrapper">
+        <!-- Aviso de espera mientras se dibuja una tabla grande (9 o 10 variables); vacio el resto del tiempo -->
+        <p id="generateStatus" class="generate-status" role="status" aria-live="polite"></p>
         <div id="tableContainer" class="Contvcc">
         </div>
     </div>
@@ -132,7 +134,7 @@
 <section class="learn" aria-labelledby="learnTitle">
     <div class="learn-block">
         <h2 id="learnTitle">What is a truth table?</h2>
-        <p>A truth table shows the value (true or false) of a logical expression for every possible combination of values of its variables. With n variables there are 2<sup>n</sup> rows, so it lets you check systematically when a proposition holds.</p>
+        <p>A truth table shows the value (true or false) of a logical expression for every possible combination of values of its variables. With n variables there are 2<sup>n</sup> rows, so it lets you check systematically when a proposition holds. Here you can use up to 10 variables (1,024 rows).</p>
     </div>
 
     <div class="learn-block">

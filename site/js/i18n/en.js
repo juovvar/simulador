@@ -48,6 +48,8 @@ export default Object.freeze({
         fileName: 'truth-table',
     }),
 
+    generating: 'Generating table…',
+
     emptyInput: 'Please enter a propositional expression.',
 
     errors: Object.freeze({
