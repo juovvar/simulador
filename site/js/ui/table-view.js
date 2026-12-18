@@ -26,18 +26,19 @@ export function formatHeader(text) {
         .replace(/(?<=[^\s ])([)\]}])/g, `${JOIN}$1`);
 }
 
-// Tabla de verdad: variables, pasos intermedios y resultado fijo a la derecha. messages: catalogo del idioma.
+// Tabla de verdad: variables, pasos intermedios y resultado (una columna normal). messages: catalogo del idioma.
 // Devuelve { isShowingSteps() }: si los pasos estan a la vista (las exportaciones usan las columnas visibles)
 export function renderTable(container, data, messages) {
     const total = data.headers.length;
     const varCount = data.varCount ?? total - 1;
     const stepCount = data.stepCount ?? 0;
 
-    // Clase de cada columna, calculada una sola vez
+    // Clase de cada columna, calculada una sola vez. grp: primera columna de un grupo (variables, pasos, resultado),
+    // con el separador grueso a su izquierda; con los pasos ocultos, el resultado sigue separado de las variables
     const colClass = data.headers.map((_, i) => {
-        if (i < varCount) return 'var';
-        if (i === total - 1) return 'res';
-        return i === varCount ? 'sub sub-first' : 'sub';
+        if (i === total - 1) return 'res grp';
+        if (i < varCount) return i === 0 ? 'var grp' : 'var';
+        return i === varCount ? 'sub sub-first grp' : 'sub';
     });
 
     // Los pasos intermedios se ven por defecto
@@ -84,8 +85,8 @@ export function renderTable(container, data, messages) {
             const isTrue = val === TRUE_VALUE;
             const cls = isTrue ? 'V' : 'F';
             const letter = isTrue ? messages.trueLetter : messages.falseLetter;
-            if (colClass[i] === 'res') {
-                td.className = 'res';
+            if (i === total - 1) {
+                td.className = colClass[i];
                 const pill = document.createElement('span');
                 pill.className = 'pill ' + cls;
                 pill.textContent = letter;

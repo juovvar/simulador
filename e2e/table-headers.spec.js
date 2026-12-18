@@ -3,76 +3,70 @@
 // Repositorio: https://github.com/juovvar/simulador
 
 import { expect } from '@playwright/test';
-import { test, EXPRESSIONS, THEMES, openApp, generate } from './helpers.js';
+import { test, EXPRESSIONS, openApp, generate } from './helpers.js';
 
 /**
- * Encabezados largos: en celular respetan su ancho maximo y la linea solo se parte despues de un conectivo;
- * en escritorio siguen en una sola linea. El del resultado tiene el mismo formato que los pasos.
+ * Encabezado de la tabla (decision 1 del mockup 3.3.0): una sola barra azul continua. Ningun encabezado se parte
+ * en varias lineas, con ninguna expresion y en ningun ancho; todos tienen la misma altura y posicion, ninguno queda
+ * cortado y el del resultado muestra la expresion completa, con el mismo formato que los pasos.
+ * (Hasta la 3.2.0, en el celular los encabezados largos se partian despues de un conectivo.)
  */
-
 const EPS = 1.5;
-// Anchos maximos en celular (site/style.css, @media (max-width: 650px))
-const MAX = { sub: 120, res: 128 };
-const LONG = EXPRESSIONS.filter(e => e.slug === 'anidada' || e.slug === 'limite');
+const WIDTHS = [320, 360, 390, 480, 576, 650, 651, 768, 1024, 1440];
 
-// Lineas visuales del texto de cada encabezado (pasos y resultado), medidas caracter a caracter
-function headerLines(page) {
-    return page.locator('#tableContainer thead th.sub, #tableContainer thead th.res').evaluateAll(ths => ths.map(th => {
-        const node = th.firstChild;
-        const text = node.textContent;
+// Por encabezado: texto visible, lineas (caracteres agrupados por su posicion vertical), caja y si se corta
+function headers(page) {
+    return page.locator('#tableContainer thead th').evaluateAll(ths => ths.map(th => {
         const range = document.createRange();
-        const lines = [];
-        let lastTop = null;
-        for (let i = 0; i < text.length; i++) {
-            if (text[i] === '⁠') continue;
-            range.setStart(node, i);
-            range.setEnd(node, i + 1);
-            const rect = range.getClientRects()[0];
-            if (!rect || rect.width === 0) continue;
-            if (lastTop === null || Math.abs(rect.top - lastTop) > 3) {
-                lines.push('');
-                lastTop = rect.top;
+        const tops = new Set();
+        const walker = document.createTreeWalker(th, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            for (let i = 0; i < node.length; i++) {
+                if (/[\s\u2060]/.test(node.data[i])) continue;
+                range.setStart(node, i);
+                range.setEnd(node, i + 1);
+                const rect = range.getClientRects()[0];
+                if (rect && rect.width > 0) tops.add(Math.round(rect.top / 4));
             }
-            lines[lines.length - 1] += text[i];
         }
+        const b = th.getBoundingClientRect();
         return {
             cls: th.className,
-            text: text.replace(/⁠/g, '').replace(/ /g, ' '),
-            width: th.getBoundingClientRect().width,
-            lines: lines.map(l => l.replace(/ /g, ' ').trim()),
+            text: th.textContent.replace(/\u2060/g, '').replace(/\u00a0/g, ' '),
+            lines: tops.size,
+            top: b.top,
+            height: b.height,
+            clipped: th.scrollWidth > th.clientWidth + 1,
         };
     }));
 }
 
-for (const theme of THEMES) {
-    for (const { slug, expr } of LONG) {
-        test(`encabezados largos · ${slug} · ${theme}`, async ({ page }, testInfo) => {
-            await openApp(page, theme);
-            await generate(page, expr);
-            const headers = await headerLines(page);
-            const mobile = page.viewportSize().width <= 650;
-
-            // El resultado tiene espacios alrededor de los conectivos, como los pasos
-            const res = headers.find(h => h.cls.includes('res'));
-            expect(res.text).not.toMatch(/[^ ][∧∨→↔Δ]|[∧∨→↔Δ][^ ]/);
-
-            for (const h of headers) {
-                if (!mobile) {
-                    // Escritorio: sin cambios de diseño, una sola linea
-                    expect(h.lines, `"${h.text}" en escritorio`).toHaveLength(1);
-                    continue;
-                }
-                const max = h.cls.includes('res') ? MAX.res : MAX.sub;
-                expect(h.width, `"${h.text}" supera su ancho maximo`).toBeLessThanOrEqual(max + EPS);
-                h.lines.forEach((line, i) => {
-                    expect(line, `"${h.text}": linea que empieza con conectivo o cierre`).not.toMatch(/^[∧∨→↔Δ)\]}]/);
-                    expect(line, `"${h.text}": linea que termina en apertura o negacion`).not.toMatch(/[([{~]$/);
-                    if (i < h.lines.length - 1) {
-                        expect(line, `"${h.text}": la linea se parte fuera de un conectivo`).toMatch(/[∧∨→↔Δ]$/);
-                    }
-                });
+for (const { slug, expr } of EXPRESSIONS) {
+    test(`encabezados en una sola linea y una sola barra, de 320 a 1440 px · ${slug}`, async ({ page }, testInfo) => {
+        await openApp(page);
+        await generate(page, expr);
+        const heights = {};
+        for (const width of WIDTHS) {
+            await page.setViewportSize({ width, height: 800 });
+            const hs = await headers(page);
+            const where = `${width} px`;
+            for (const h of hs.filter(h => !h.cls.includes('idx'))) {
+                expect(h.lines, `"${h.text}" en ${h.lines} lineas a ${where}`).toBe(1);
+                expect(h.clipped, `"${h.text}" cortado a ${where}`).toBe(false);
             }
-            testInfo.annotations.push({ type: 'lineas', description: headers.map(h => h.lines.join(' / ')).join(' | ') });
-        });
-    }
+            // Una sola barra: misma posicion y altura en todas las celdas
+            for (const h of hs) {
+                expect(Math.abs(h.top - hs[0].top), `"${h.text}" desplazado a ${where}`).toBeLessThanOrEqual(EPS);
+                expect(Math.abs(h.height - hs[0].height), `"${h.text}" de otra altura a ${where}`).toBeLessThanOrEqual(EPS);
+            }
+            heights[width] = Math.round(hs[0].height * 10) / 10;
+
+            // El resultado: la expresion completa, con espacios alrededor de los conectivos, como los pasos
+            const res = hs.find(h => h.cls.includes('res'));
+            expect(res.text.replace(/ /g, '')).toBe(expr);
+            expect(res.text).not.toMatch(/[^ ][∧∨→↔Δ]|[∧∨→↔Δ][^ ]/);
+            expect(res.text).not.toContain('…');
+        }
+        testInfo.annotations.push({ type: 'altura del encabezado', description: JSON.stringify(heights) });
+    });
 }
