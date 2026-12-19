@@ -12,6 +12,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Cambiado
 - La fila de `Δ` en la tabla de conectivos muestra la tecla `Δ` en lugar de «solo el botón Δ» / «only the Δ button».
 - README: se quita `docs/` del árbol de estructura y la referencia a la hoja de ruta.
+- Pruebas: la de la fila de `Δ` (`tests/learn-section.test.js`) ya no depende del texto exacto de la celda, y la de la sección explicativa (`e2e/learn-section.spec.js`) distingue los encabezados con `id` de los dos bloques nuevos.
 
 ### Eliminado
 - La carpeta `docs/` (hoja de ruta y mockups de diseño), que ya no se mantiene.
