@@ -37,7 +37,7 @@ jobs:
 
       - uses: actions/configure-pages@v6
 
-      # Solo la carpeta del sitio: docs/, tests/ y la raiz del repositorio no se publican
+      # Solo la carpeta del sitio: tests/ y la raiz del repositorio no se publican
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/

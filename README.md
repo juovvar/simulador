@@ -4,7 +4,7 @@
 
 Calculadora de tablas de verdad para lógica proposicional, con los pasos intermedios. Es un **sitio 100 % estático**: la expresión se evalúa en el navegador con JavaScript, sin servidor, sin cuentas y sin base de datos. No tiene dependencias externas.
 
-Al generar la tabla, indica si la expresión es una **tautología**, una **contradicción** o una **contingencia**. La tabla se puede **compartir con un enlace**, **copiar** (para Excel o Sheets) y **exportar a CSV y LaTeX**. Debajo de la herramienta, una sección explica qué es una tabla de verdad, resume los conectivos (cómo se escribe cada uno con el teclado y cuándo es verdadero) y ofrece ejemplos que se cargan con un clic.
+Al generar la tabla, indica si la expresión es una **tautología**, una **contradicción** o una **contingencia**. La tabla se puede **compartir con un enlace**, **copiar** (para Excel o Sheets) y **exportar a CSV y LaTeX**. Debajo de la herramienta, una sección explica qué es una tabla de verdad, resume los conectivos (cómo se escribe cada uno con el teclado y cuándo es verdadero), explica la precedencia y el uso de las letras como variables, y ofrece ejemplos que se cargan con un clic.
 
 **Versión en línea:** <https://juovvar.github.io/simulador/> (español) y <https://juovvar.github.io/simulador/en/> (inglés, *Truth Table Calculator*)
 
@@ -84,7 +84,7 @@ Hay que regenerarla si cambian el título, los colores o la tabla de ejemplo. No
 npm run icons   # regenera los 3 íconos en site/img/
 ```
 
-El logo se centra sin deformarlo y el resto del cuadrado se rellena con su mismo azul (se estiran su primera y su última fila, porque el azul tiene un degradado), así que los 3 íconos son opacos. Una prueba unitaria comprueba sus medidas y que `index.html` los enlace. Como el origen mide 106 × 79 px, los de 192 y 180 px quedan algo suaves; redibujar el logo en SVG está en la hoja de ruta.
+El logo se centra sin deformarlo y el resto del cuadrado se rellena con su mismo azul (se estiran su primera y su última fila, porque el azul tiene un degradado), así que los 3 íconos son opacos. Una prueba unitaria comprueba sus medidas y que `index.html` los enlace. Como el origen mide 106 × 79 px, los de 192 y 180 px quedan algo suaves; redibujar el logo en SVG mejoraría su nitidez.
 
 ---
 
@@ -131,7 +131,7 @@ Cuando algo no es válido, el error indica **qué carácter o token falló y en 
 
 ### Operadores
 
-De mayor a menor precedencia (se aplica antes el de mayor precedencia):
+De mayor a menor precedencia (se aplica antes el de mayor precedencia). Entre operadores del mismo nivel se evalúa de izquierda a derecha, excepto `→`, que es asociativa a la derecha: `p→q→r` equivale a `p→(q→r)` (la negación `~` también agrupa a la derecha, como se ve en la tabla). Ante la duda, usa paréntesis.
 
 | Símbolo | Operación | Precedencia | Asociatividad |
 |:---:|---|:---:|---|
@@ -149,8 +149,8 @@ Ejemplos: `p∧q∨r` = `(p∧q)∨r`; `~p∧q` = `(~p)∧q`; `p→q↔r` = `(p�
 `( )`, `[ ]` y `{ }` agrupan igual; cada uno debe cerrar con su pareja (`[p∨q]∧{r}` es válido, `(p]` no).
 
 ### Variables y límites
-
-* Variables: **cualquier letra de la `a` a la `z` excepto la `v`**, que se reserva para la disyunción `∨`. Los botones ofrecen `p q r s t u w x`.
+* Variables: se recomiendan las letras de los botones (`p q r s t u w x`), por ser las más comunes, pero se acepta **cualquier letra de la `a` a la `z` excepto la `v`**, que se reserva para la disyunción `∨` (al escribirla se reemplaza por `∨`).
+* Mayúsculas y minúsculas son la misma variable (`P` y `p`). `T` y `F` **no** son constantes lógicas: son las variables `t` y `f`.
 * Máximo **10 variables distintas** (1.024 filas) y **50 caracteres**, contados sobre la expresión ya convertida. Con 9 o 10 variables, la tabla tarda un poco más en dibujarse y se muestra el aviso «Generando tabla…».
 
 ### Lectura de la tabla
@@ -214,7 +214,6 @@ simulador/
 ├── e2e/                         Pruebas con Playwright y servidor estático de pruebas
 ├── tools/og-image/              Generador de la imagen para redes (npm run og-image; no se publica)
 ├── tools/icons/                 Generador de los íconos y su origen, logo.png (npm run icons; no se publica)
-├── docs/                        Hoja de ruta y mockups
 ├── .github/workflows/           Integración continua (ci.yml) y publicación en GitHub Pages (pages.yml)
 ├── .github/FUNDING.yml          Enlace de donación (Ko-fi) del botón «Sponsor»
 ├── playwright.config.js         Proyectos de Playwright (escritorio, Android, iPhone, 360 px; cada uno en español y en inglés)

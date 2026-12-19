@@ -148,7 +148,7 @@
                     <tr><td class="connective-symbol">~</td><td>Negation</td><td><kbd>~</kbd> <kbd>!</kbd> <kbd>¬</kbd></td><td>p is false</td></tr>
                     <tr><td class="connective-symbol">∧</td><td>Conjunction</td><td><kbd>&amp;</kbd> <kbd>^</kbd></td><td>p and q are both true</td></tr>
                     <tr><td class="connective-symbol">∨</td><td>Disjunction</td><td><kbd>|</kbd> <kbd>v</kbd> <kbd>V</kbd></td><td>at least one is true</td></tr>
-                    <tr><td class="connective-symbol">Δ</td><td>Exclusive disjunction</td><td>only the Δ button</td><td>exactly one is true</td></tr>
+                    <tr><td class="connective-symbol">Δ</td><td>Exclusive disjunction</td><td><kbd>Δ</kbd></td><td>exactly one is true</td></tr>
                     <tr><td class="connective-symbol">→</td><td>Conditional</td><td><kbd>-&gt;</kbd> <kbd>=&gt;</kbd></td><td>p is false or q is true</td></tr>
                     <tr><td class="connective-symbol">↔</td><td>Biconditional</td><td><kbd>&lt;-&gt;</kbd> <kbd>&lt;=&gt;</kbd></td><td>p and q have the same value</td></tr>
                 </tbody>
@@ -156,6 +156,16 @@
         </div>
     </div>
 
+    <div class="learn-block">
+        <h2>Precedence and associativity</h2>
+        <p>Without parentheses, connectives are applied from highest to lowest precedence: ~, ∧, ∨, Δ, →, ↔ (the first one is applied first). Operators at the same level are evaluated left to right, except →, which is right-associative: p→q→r is the same as p→(q→r). When in doubt, use parentheses.</p>
+    </div>
+
+    <div class="learn-block">
+        <h2>Variables and letters</h2>
+        <p>The letters on the buttons (p, q, r, s, t, u, w, x) are recommended because they are the most common, but any letter from a to z except v is accepted. Uppercase and lowercase are the same variable (P and p). T and F are not logical constants: they are the variables t and f. The letter v is replaced by ∨ "o".</p>
+    </div>
+    
     <div class="learn-block">
         <h2 id="examplesTitle">Examples</h2>
         <div class="example-chips" role="group" aria-labelledby="examplesTitle">

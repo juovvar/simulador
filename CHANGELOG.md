@@ -6,6 +6,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [No publicado]
 
+### Agregado
+- **Sección explicativa ampliada** (`site/index.html` y `site/en/index.html`, con los mismos elementos en los dos idiomas): «Precedencia y asociatividad» (orden `~`, `∧`, `∨`, `Δ`, `→`, `↔`; izquierda a derecha salvo `→`, asociativa a la derecha; recomendación de usar paréntesis) y «Variables y letras» (letras de los botones recomendadas, `a`–`z` excepto `v`, mayúsculas iguales a minúsculas, `T` y `F` son las variables `t` y `f`, la `v` se reemplaza por `∨`). El README lo documenta en «Sintaxis de las expresiones».
+
+### Cambiado
+- La fila de `Δ` en la tabla de conectivos dice «el botón Δ (no tiene sinónimo)» / «the Δ button (it has no synonym)», en lugar de «solo el botón Δ».
+- README: se quita `docs/` del árbol de estructura y la referencia a la hoja de ruta.
+
+### Eliminado
+- La carpeta `docs/` (hoja de ruta y mockups de diseño), que ya no se mantiene.
+
 ## [3.3.0] - 2026-12-18
 
 ### Agregado
@@ -19,7 +29,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 - **Límite de 10 variables distintas** (1.024 filas), antes 8. El teclado sigue con 8 variables y la sección explicativa lo menciona. Las filas se arman de una vez, lo que es algo más rápido con tablas grandes.
-- **Tabla nueva** (`docs/mockups/mockup-v3.3.0.md`):
+- **Tabla nueva:**
   - Encabezado en una sola barra y una sola línea, en cualquier ancho.
   - La columna del resultado es una columna normal (ya no queda fija), con la expresión completa.
   - Cuadrícula con líneas verticales continuas y separadores de 2 px entre número de fila, variables, pasos y resultado.

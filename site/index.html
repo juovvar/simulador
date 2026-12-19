@@ -160,7 +160,7 @@
                     <tr><td class="connective-symbol">~</td><td>Negación</td><td><kbd>~</kbd> <kbd>!</kbd> <kbd>¬</kbd></td><td>p es falso</td></tr>
                     <tr><td class="connective-symbol">∧</td><td>Conjunción</td><td><kbd>&amp;</kbd> <kbd>^</kbd></td><td>p y q son verdaderos</td></tr>
                     <tr><td class="connective-symbol">∨</td><td>Disyunción</td><td><kbd>|</kbd> <kbd>v</kbd> <kbd>V</kbd></td><td>al menos uno es verdadero</td></tr>
-                    <tr><td class="connective-symbol">Δ</td><td>Disyunción exclusiva</td><td>solo el botón Δ</td><td>exactamente uno es verdadero</td></tr>
+                    <tr><td class="connective-symbol">Δ</td><td>Disyunción exclusiva</td><td><kbd>Δ</kbd></td><td>exactamente uno es verdadero</td></tr>
                     <tr><td class="connective-symbol">→</td><td>Condicional</td><td><kbd>-&gt;</kbd> <kbd>=&gt;</kbd></td><td>p es falso o q es verdadero</td></tr>
                     <tr><td class="connective-symbol">↔</td><td>Bicondicional</td><td><kbd>&lt;-&gt;</kbd> <kbd>&lt;=&gt;</kbd></td><td>p y q tienen el mismo valor</td></tr>
                 </tbody>
@@ -168,6 +168,16 @@
         </div>
     </div>
 
+    <div class="learn-block">
+        <h2>Precedencia y asociatividad</h2>
+        <p>Sin paréntesis, los conectivos se aplican de mayor a menor precedencia: ~, ∧, ∨, Δ, →, ↔ (el primero se aplica antes). Entre operadores del mismo nivel se evalúa de izquierda a derecha, excepto →, que es asociativa a la derecha: p→q→r equivale a p→(q→r). Ante la duda, usa paréntesis.</p>
+    </div>
+
+    <div class="learn-block">
+        <h2>Variables y letras</h2>
+        <p>Se recomiendan las letras de los botones (p, q, r, s, t, u, w, x) por ser las más comunes, pero se acepta cualquier letra de la a a la z excepto la v. Mayúsculas y minúsculas son la misma variable (P y p). T y F no son constantes lógicas: son las variables t y f. La v se reemplaza por ∨ "o".</p>
+    </div>
+    
     <div class="learn-block">
         <h2 id="examplesTitle">Ejemplos</h2>
         <!-- Cada boton carga su expresion (data-expr) en el campo y genera la tabla -->
