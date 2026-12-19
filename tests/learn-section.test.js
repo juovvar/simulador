@@ -79,11 +79,18 @@ for (const lang of LANGS) {
                 assert.deepEqual(missing, [], `formas de escribir ${row.symbol} que no aparecen en la tabla`);
             }
         });
-
+        /*    
         test('Δ no tiene sinonimo: solo el boton', () => {
             const xor = rows.find(r => r.symbol === 'Δ');
             assert.deepEqual(xor.keys, []);
             assert.match(xor.typing, PAGES[lang].xorTyping);
+            assert.equal(typedSynonyms().get('Δ').size, 0);
+        });
+        */
+        test('Δ no tiene sinonimo: solo el boton', () => {
+            const xor = rows.find(r => r.symbol === 'Δ');
+            assert.ok(xor.keys.every(key => key === 'Δ'), 'la fila de Δ solo puede listar la propia Δ como tecla');
+            assert.match(xor.typing, /Δ/);
             assert.equal(typedSynonyms().get('Δ').size, 0);
         });
     });

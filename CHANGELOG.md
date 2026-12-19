@@ -10,7 +10,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - **Sección explicativa ampliada** (`site/index.html` y `site/en/index.html`, con los mismos elementos en los dos idiomas): «Precedencia y asociatividad» (orden `~`, `∧`, `∨`, `Δ`, `→`, `↔`; izquierda a derecha salvo `→`, asociativa a la derecha; recomendación de usar paréntesis) y «Variables y letras» (letras de los botones recomendadas, `a`–`z` excepto `v`, mayúsculas iguales a minúsculas, `T` y `F` son las variables `t` y `f`, la `v` se reemplaza por `∨`). El README lo documenta en «Sintaxis de las expresiones».
 
 ### Cambiado
-- La fila de `Δ` en la tabla de conectivos dice «el botón Δ (no tiene sinónimo)» / «the Δ button (it has no synonym)», en lugar de «solo el botón Δ».
+- La fila de `Δ` en la tabla de conectivos muestra la tecla `Δ` en lugar de «solo el botón Δ» / «only the Δ button».
 - README: se quita `docs/` del árbol de estructura y la referencia a la hoja de ruta.
 
 ### Eliminado
