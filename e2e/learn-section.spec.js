@@ -39,7 +39,10 @@ for (const theme of THEMES) {
     test(`seccion explicativa ubicada y sin desbordar · ${theme}`, async ({ page }, testInfo) => {
         await openApp(page, theme);
         const section = page.locator('section.learn');
-        await expect(section.locator('h2')).toHaveText(texts().learnTitles);
+        //await expect(section.locator('h2')).toHaveText(texts().learnTitles);
+        await expect(section.locator('h2[id]')).toHaveText(texts().learnTitles);
+        // Bloques de precedencia y de variables: encabezados sin id, entre «Conectivos» y «Ejemplos»
+        await expect(section.locator('h2:not([id])')).toHaveCount(2);
         await expect(section.locator('table.connectives tbody tr')).toHaveCount(6);
 
         // Debajo de la herramienta y antes del pie
