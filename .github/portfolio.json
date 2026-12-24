@@ -1,5 +1,10 @@
 {
   "name": "Truth Table Calculator",
   "description_en": "Static propositional logic truth table generator that runs entirely in the browser. Available in Spanish and English, it classifies each expression as a tautology, contradiction or contingency, shares tables by link, exports them to CSV and LaTeX, and includes a short guide to the connectives with clickable examples.",
-  "stack": ["JavaScript", "HTML", "CSS"]
+  "stack": ["JavaScript", "HTML", "CSS"],
+  "published": {
+    "es": "https://juovvar.github.io/simulador/",
+    "en": "https://juovvar.github.io/simulador/en/"
+  },
+  "demo": "https://simulador-445j.onrender.com/"
 }
